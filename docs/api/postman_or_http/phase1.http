@@ -1,0 +1,214 @@
+### Phase 1 API smoke & RBAC checks (use with IntelliJ HTTP Client / VS Code REST Client)
+### Replace baseUrl with your backend LAN IP when testing from a real phone on Wi-Fi.
+@baseUrl = http://localhost:8080
+
+### Seeded demo IDs from backend/src/main/resources/seed_demo.sql
+@originId = 30000000-0000-0000-0000-000000000001
+@destinationId = 30000000-0000-0000-0000-000000000002
+@trip1Id = 50000000-0000-0000-0000-000000000001
+@trip2Id = 50000000-0000-0000-0000-000000000002
+@trip3Id = 50000000-0000-0000-0000-000000000003
+@trip4Id = 50000000-0000-0000-0000-000000000004
+@demoPassword = REPLACE_WITH_LOCAL_DEMO_PASSWORD
+
+### ---------------------------------------------------------
+### 1. Public discovery (no Authorization header required)
+### ---------------------------------------------------------
+
+### 1.1 Active locations (expected 200)
+GET {{baseUrl}}/locations
+Accept: application/json
+
+### 1.2 Search trips DEMO-TRIP-3 with 1 remaining seat (expected 200, availableSeats=1)
+GET {{baseUrl}}/trips?originId={{originId}}&destinationId={{destinationId}}&date=2027-02-04
+Accept: application/json
+
+### 1.3 Search trips DEMO-TRIP-4 full (expected 200, availableSeats=0)
+GET {{baseUrl}}/trips?originId={{originId}}&destinationId={{destinationId}}&date=2027-02-05
+Accept: application/json
+
+### 1.4 Search date with no trips (expected 200, items=[])
+GET {{baseUrl}}/trips?originId={{originId}}&destinationId={{destinationId}}&date=2027-03-01
+Accept: application/json
+
+### 1.5 Search past date (expected 422 VALIDATION_ERROR)
+GET {{baseUrl}}/trips?originId={{originId}}&destinationId={{destinationId}}&date=2020-01-01
+Accept: application/json
+
+### 1.6 Trip detail (expected 200, stops ordered by sequenceNo, no customer data)
+GET {{baseUrl}}/trips/{{trip3Id}}
+Accept: application/json
+
+### ---------------------------------------------------------
+### 2. Auth: register (U01) & login (C01)
+### ---------------------------------------------------------
+
+### 2.1 Register new customer; extra "role" MUST NOT grant staff privileges (expected 201)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "phase1-test@example.test",
+  "password": "TestPassword123!",
+  "displayName": "Khách Test Phase 1",
+  "phone": "0912345678",
+  "role": "OPERATOR"
+}
+
+### 2.2 Register duplicate email (expected 409 EMAIL_ALREADY_EXISTS)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "customer1@example.test",
+  "password": "TestPassword123!",
+  "displayName": "Trùng Email",
+  "phone": "0912345679"
+}
+
+### 2.3 Login customer1 (expected 200, staffAssignments=[])
+# @name loginCustomer1
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer1@example.test",
+  "password": "{{demoPassword}}"
+}
+
+### 2.4 Login staff1 - Operator A, ALL_TRIPS (expected 200)
+# @name loginStaff1
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "staff1@example.test",
+  "password": "{{demoPassword}}"
+}
+
+### 2.5 Login staff2 - Operator B, ASSIGNED_TRIPS trip2 only (expected 200)
+# @name loginStaff2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "staff2@example.test",
+  "password": "{{demoPassword}}"
+}
+
+### 2.6 Wrong password (expected 401 UNAUTHORIZED, generic message)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer1@example.test",
+  "password": "wrong-password-123"
+}
+
+### ---------------------------------------------------------
+### 3. Profile (U02) & Logout (C02)
+### ---------------------------------------------------------
+
+@customerToken = {{loginCustomer1.response.body.accessToken}}
+@staff1Token = {{loginStaff1.response.body.accessToken}}
+@staff2Token = {{loginStaff2.response.body.accessToken}}
+
+### 3.1 Get current user profile without token (expected 401 UNAUTHORIZED)
+GET {{baseUrl}}/me
+Accept: application/json
+
+### 3.2 Get customer1 profile (expected 200, staffAssignments=[])
+GET {{baseUrl}}/me
+Authorization: Bearer {{customerToken}}
+Accept: application/json
+
+### 3.3 Update profile with Idempotency-Key (expected 200, rowVersion incremented)
+PATCH {{baseUrl}}/me
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+Idempotency-Key: 11111111-1111-4111-8111-111111111101
+
+{
+  "displayName": "Khách A",
+  "phone": "0900000001",
+  "expectedRowVersion": 1
+}
+
+### 3.4 Replay same Idempotency-Key & same payload (expected 200, same result)
+PATCH {{baseUrl}}/me
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+Idempotency-Key: 11111111-1111-4111-8111-111111111101
+
+{
+  "displayName": "Khách A",
+  "phone": "0900000001",
+  "expectedRowVersion": 1
+}
+
+### 3.5 Same Idempotency-Key with DIFFERENT payload (expected 409 KEY_PAYLOAD_CONFLICT)
+PATCH {{baseUrl}}/me
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+Idempotency-Key: 11111111-1111-4111-8111-111111111101
+
+{
+  "displayName": "Khách A Sửa Khác",
+  "phone": "0900000001",
+  "expectedRowVersion": 1
+}
+
+### 3.6 New key with stale expectedRowVersion (expected 409 VERSION_CONFLICT)
+PATCH {{baseUrl}}/me
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+Idempotency-Key: 11111111-1111-4111-8111-111111111102
+
+{
+  "displayName": "Khách A Cũ",
+  "phone": "0900000001",
+  "expectedRowVersion": 1
+}
+
+### 3.7 Logout (expected 204)
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{customerToken}}
+
+### ---------------------------------------------------------
+### 4. Staff trips read & RBAC checks (N01 read, AT08)
+### ---------------------------------------------------------
+
+### 4.1 Customer calling staff endpoint (expected 403 FORBIDDEN)
+GET {{baseUrl}}/staff/trips
+Authorization: Bearer {{customerToken}}
+Accept: application/json
+
+### 4.2 staff1 ALL_TRIPS Operator A (expected 200, sees DEMO-TRIP-1, 3, 4; NOT trip2)
+GET {{baseUrl}}/staff/trips
+Authorization: Bearer {{staff1Token}}
+Accept: application/json
+
+### 4.3 staff2 ASSIGNED_TRIPS Operator B (expected 200, sees ONLY DEMO-TRIP-2)
+GET {{baseUrl}}/staff/trips
+Authorization: Bearer {{staff2Token}}
+Accept: application/json
+
+### 4.4 staff2 reading trip2 assigned to them (expected 200)
+GET {{baseUrl}}/staff/trips/{{trip2Id}}
+Authorization: Bearer {{staff2Token}}
+Accept: application/json
+
+### 4.5 staff2 reading trip1 belonging to Operator A (expected 403 FORBIDDEN)
+GET {{baseUrl}}/staff/trips/{{trip1Id}}
+Authorization: Bearer {{staff2Token}}
+Accept: application/json
+
+### 4.6 staff1 reading trip2 belonging to Operator B (expected 403 FORBIDDEN)
+GET {{baseUrl}}/staff/trips/{{trip2Id}}
+Authorization: Bearer {{staff1Token}}
+Accept: application/json
+
+### 4.7 staff1 filter invalid status (expected 422 VALIDATION_ERROR)
+GET {{baseUrl}}/staff/trips?status=INVALID
+Authorization: Bearer {{staff1Token}}
+Accept: application/json
