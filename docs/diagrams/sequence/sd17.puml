@@ -1,0 +1,36 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD17 — Liên hệ và chia sẻ chuyến qua Android
+actor "Người dùng" as u
+participant "Ứng dụng Android" as a
+participant "Dữ liệu chuyến được phép xem" as c
+participant "Ứng dụng hệ điều hành" as o
+u -> a : Chọn Liên hệ hoặc Chia sẻ
+a -> c : Đọc thông tin đang được phép xem
+c --> a : Chuyến / liên hệ / thời điểm cập nhật
+alt Liên hệ
+u -> a : Chọn số nhà xe hoặc nhập số người thân
+a -> a : Kiểm tra số điện thoại
+a -> o : Mở trình quay số với số đã chọn
+o --> u : Hiển thị số; người dùng tự quyết định gọi
+else Chia sẻ
+a -> a : Tạo tóm tắt; bỏ tài chính và dữ liệu khách khác
+a --> u : Cho xem trước nội dung
+u -> a : Xác nhận chia sẻ
+a -> o : Mở bảng chia sẻ Android
+o --> u : Chọn ứng dụng/người nhận hoặc hủy
+end
+opt Không có ứng dụng hệ điều hành phù hợp
+a --> u : Thông báo; cho sao chép số/nội dung an toàn
+end
+note over u, o
+Không gọi/gửi tự động, không yêu cầu danh bạ/vị trí cho luồng này. Số sai phải sửa trước khi mở
+trình gọi. Cache ngoại tuyến có dấu thời gian; mở trình gọi/bảng chia sẻ không chứng minh gọi/gửi
+thành công.
+end note
+@enduml

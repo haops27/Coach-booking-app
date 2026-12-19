@@ -1,0 +1,34 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD04 — Xem và sửa hồ sơ
+actor "Người dùng" as u
+participant "Ứng dụng Android" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+u -> a : Mở hồ sơ
+a -> s : Lấy hồ sơ của phiên hiện tại
+s -> d : Đọc hồ sơ theo chủ sở hữu
+d --> s : Hồ sơ và phiên bản
+s --> a : Hồ sơ
+a --> u : Hiển thị tên và liên hệ
+u -> a : Sửa và xác nhận lưu
+a -> s : Cập nhật hồ sơ kèm phiên bản và mã thao tác
+alt Dữ liệu hợp lệ, quyền và phiên bản đúng
+s -> d : Lưu phiên bản mới
+d --> s : Đã lưu
+s --> a : Hồ sơ mới
+a --> u : Cập nhật hoàn tất
+else Dữ liệu sai hoặc đã được sửa ở phiên khác
+s --> a : Lỗi / yêu cầu tải lại
+a --> u : Giữ phần nhập; cho rà soát lại
+end
+note over u, d
+Không sửa ngầm thông tin liên hệ trong đơn cũ. Offline: giữ nháp riêng theo tài khoản; không báo đã
+đồng bộ.
+end note
+@enduml

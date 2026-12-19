@@ -1,0 +1,60 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD08 — Gửi yêu cầu đặt chỗ và phục hồi mất mạng
+actor "Người dùng" as u
+participant "Ứng dụng Android" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+u -> a : Chọn chuyến, điểm đón/trả, người đi cùng, số chỗ, hành lý
+a -> a : Kiểm tra theo chính sách; lưu nháp đúng tài khoản
+a --> u : Xem lại; chưa giữ chỗ
+u -> a : Gửi yêu cầu
+a -> a : Tạo và lưu mã thao tác k trước khi gửi
+alt Biết chắc chưa có mạng / chưa gửi
+a --> u : Chưa gửi; giữ nháp
+else Có thể gửi tới máy chủ
+a -> s : Gửi yêu cầu(payload, k, phiên bản chính sách)
+critical Kiểm tra quyền, mã thao tác và ghi đơn nhất quán
+s -> d : Nếu k đã xử lý: lấy kết quả cũ; nếu mới: kiểm tra chuyến/dữ liệu rồi ghi đơn + k
+d --> s : Mã yêu cầu cũ/mới hoặc lỗi điều kiện
+end
+alt Dữ liệu/quyền/chuyến không hợp lệ
+s --> a : Từ chối; không tạo đơn
+a --> u : Giữ nháp; sửa hoặc chọn chuyến khác
+else Đã ghi và nhận được phản hồi
+s --> a : Mã yêu cầu; Chờ nhà xe
+a --> u : Đã gửi; chưa phải vé
+else Mất phản hồi: kết quả gửi chưa rõ
+note over u, d
+Phản hồi không tới ứng dụng. Máy chủ có thể đã cam kết; không được coi timeout là thất bại chắc
+chắn.
+end note
+a --> u : Chưa xác định kết quả gửi
+u -> a : Có mạng lại / mở lại ứng dụng
+a -> s : Tra kết quả theo đúng chủ sở hữu và k
+s -> d : Đọc kết quả thao tác k
+d --> s : Đã xử lý / đang xử lý / chưa thấy
+alt Đã xử lý
+s --> a : Trả kết quả đơn đã ghi
+else Đang xử lý
+s --> a : Chờ; tra lại sau, không tạo thao tác mới
+else Chưa thấy kết quả
+s --> a : Cho thử lại cùng k
+a -> s : Gửi lại cùng payload và k
+note over u, d
+Máy chủ vẫn chống trùng ngay cả nếu lần gửi trước tới muộn. Payload thay đổi phải được xử lý như
+phiên bản/thao tác mới sau đối soát.
+end note
+end
+end
+end
+note over u, d
+Không giảm sức chứa ở luồng này. Sửa đơn chưa xác nhận phải làm mất hiệu lực phần duyệt/báo giá bị
+ảnh hưởng; đơn đã xác nhận chuyển quy trình đổi SD14.
+end note
+@enduml

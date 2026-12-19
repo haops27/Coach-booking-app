@@ -1,0 +1,81 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Phiên đăng nhập và tích hợp Android
+interface AuthRepository <<interface>> {
+--
++ signIn(credentials): AuthOutcome
++ register(command): AuthOutcome
++ signOut(): Unit
+}
+class DefaultAuthRepository <<data implementation>> {
+- api: AuthApi
+- session: SessionStore
+--
++ signIn(credentials): AuthOutcome
++ register(command): AuthOutcome
++ signOut(): Unit
+}
+interface AuthApi <<remote interface>> {
+--
++ signIn(credentials): SessionDto
++ register(command): AccountDto
++ revokeCurrentSession(): Unit
+}
+class LogoutUseCase <<domain use case>> {
+- auth: AuthRepository
+- boundary: SessionBoundary
+- local: AccountLocalStore
+--
++ invoke(owner: UserId): Unit
+}
+class SessionBoundary <<data guard>> {
+- session: SessionStore
+--
++ capture(): SessionStamp
++ assertCurrent(stamp): Boolean
++ invalidate(): Unit
+}
+interface SessionStore <<interface>> {
+--
++ currentOwner(): UserId?
++ sessionGeneration(): Long
++ clear(): Unit
+}
+interface AccountLocalStore <<interface>> {
+--
++ isolateAndClear(owner: UserId): Unit
++ retainProtectedUnresolved(owner): Unit
+}
+interface AndroidIntentLauncher <<interface>> {
+--
++ openDialer(number: String): LaunchResult
++ share(preview: SharePreview): LaunchResult
+}
+class AndroidIntentAdapter <<platform implementation>> {
+--
++ openDialer(number): LaunchResult
++ share(preview): LaunchResult
+}
+class BookingScreen <<UI boundary>> {
+--
++ render(state: BookingUiState): Unit
++ dispatch(action: BookingAction): Unit
+}
+class TripShareUseCase <<domain use case>> {
+--
++ build(trip: Trip, detail): SharePreview
+}
+DefaultAuthRepository ..|> AuthRepository : implements
+DefaultAuthRepository ..> AuthApi : authenticate / revoke
+DefaultAuthRepository ..> SessionStore : protected session
+LogoutUseCase ..> AuthRepository : sign out
+LogoutUseCase ..> SessionBoundary : invalidate first
+LogoutUseCase ..> AccountLocalStore : isolate owner data
+SessionBoundary ..> SessionStore : generation + owner
+AndroidIntentAdapter ..|> AndroidIntentLauncher : implements
+BookingScreen ..> TripShareUseCase : preview
+BookingScreen ..> AndroidIntentLauncher : launch on user action
+@enduml

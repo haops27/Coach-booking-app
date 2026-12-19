@@ -1,0 +1,80 @@
+TASK 4 — USER STORIES VÀ TIÊU CHÍ CHẤP NHẬN
+Đề tài D4 | Nhóm New Folder | 15/11/2026
+
+Cơ sở: nhật ký phỏng vấn mô phỏng 29 lượt, Task 1–3 và personas P01–P06. Cấu trúc theo hướng dẫn 2-User stories .docx: là một vai trò, tôi muốn một khả năng để đạt lợi ích. Một persona có nhiều nhu cầu nên có thể liên kết nhiều story. Các tiêu chí dưới đây là đề xuất, chưa được stakeholder nghiệm thu. Ưu tiên bắt buộc/nên có/giai đoạn sau do nhóm đề xuất. Các mã FR/N theo báo cáo Task 4; UR/B theo Task 1; UC03 theo Task 3.
+
+US01 — Chuẩn bị khi chưa biết ngày
+Là công nhân chưa biết lịch nghỉ, tôi muốn ghi quê đến và ngày dự kiến hoặc chưa xác định để chuẩn bị chuyến trước khi có lịch chính thức.
+Persona/nguồn: P01,P02; PV2,15,22. FR01, N01, B01. Bắt buộc.
+Tiêu chí: (1) Cho lưu nhu cầu khi ngày chưa xác định; không yêu cầu tạo yêu cầu chuyến cụ thể. (2) Hiển thị “Nhu cầu dự kiến — chưa giữ chỗ”. (3) Khi biết ngày, cho chọn chuyến và kiểm tra lại trước gửi; không tự biến nhu cầu thành vé.
+
+US02 — Tham gia nhóm xe khách
+Là công nhân đi cùng người cùng quê, tôi muốn tạo hoặc tham gia nhóm theo nơi đến/ngày dự kiến để thống nhất chuyến và điểm hẹn.
+Vai trò/nguồn: người tổ chức nhóm; đề bài, PV6–9,26–27 chỉ là nguồn tương tự về đồng hành. FR02,N07,B01,B06. Bắt buộc.
+Tiêu chí: (1) Nhóm có nơi đến, ngày hoặc nhãn dự kiến và thông tin hẹn nếu đã chốt. (2) Liên kết mở được trang thông tin phù hợp với quyền, không làm lộ dữ liệu thành viên ngoài quyền. (3) Tham gia nhóm không cấp xác nhận chỗ. (4) Người điều phối không mặc định xem tiền/điện thoại của mọi người. Quy tắc mời và duyệt thành viên cần xác nhận trước thiết kế chi tiết.
+
+US03 — Gửi yêu cầu cho gia đình
+Là người đi cùng con, tôi muốn khai báo người đi cùng và nhu cầu chỗ trong một yêu cầu để kiểm tra đầy đủ chuyến của gia đình.
+Persona/nguồn: P02; PV11–15. FR03,FR04,N06; UC03; UR01,UR03. Bắt buộc.
+Tiêu chí: (1) Chọn ngày/tuyến/chuyến và xem điểm đón/trả. (2) Nhập người đi cùng/số chỗ theo quy tắc trẻ em được công bố; không bắt trẻ có tài khoản. (3) Xem lại và sửa trước gửi. (4) Sau máy chủ tiếp nhận, có mã và “Đã gửi yêu cầu — chờ nhà xe xử lý”, không báo đã có vé.
+
+US04 — Khai báo và kiểm tra hành lý
+Là người mang nhiều đồ, tôi muốn khai báo hành lý và biết nhà xe nhận phần nào để tránh phải thương lượng khi lên xe.
+Persona/nguồn: P02; PV11,20. FR04,FR05,N05; UC03; UR01–UR03. Bắt buộc.
+Tiêu chí: (1) Ghi số kiện/mô tả, không buộc nhập số kg chưa được chính sách quy định. (2) Phản hồi tách phần đang chờ, được nhận hoặc không nhận và phí tương ứng. (3) Nếu không nhận, cho sửa/chọn phương án khác, không tự bỏ đồ của khách khỏi yêu cầu. (4) Không coi còn ghế là hành lý đã được duyệt. Chính sách đồ đặc biệt cần chốt.
+
+US05 — Hiểu tổng chi phí trước đồng ý
+Là người đặt chuyến, tôi muốn thấy giá vé, phụ thu và phí hành lý để quyết định dựa trên tổng chi phí rõ ràng.
+Persona/nguồn: P01,P02; PV3,19,21. FR05,N04,B04; UC03; UR02. Bắt buộc.
+Tiêu chí: (1) Các khoản đã xác định cộng đúng thành tổng; hiển thị khoản trả trước, còn lại và người nhận khi áp dụng. (2) Khoản chưa rõ có nhãn, chưa trình bày như tổng cuối và chưa yêu cầu đồng ý tổng cuối. (3) Thay đổi làm đổi phí phải đưa nội dung mới cho khách đồng ý lại. (4) Nội dung đã đồng ý có thể xem lại.
+
+US06 — Biết ai nhận tiền và trạng thái giao dịch
+Là người ngại chuyển tiền cho bên lạ, tôi muốn biết nhà xe/người nhận và trạng thái xác nhận để kiểm tra mình đã hoàn thành điều kiện giữ chỗ hay chưa.
+Persona/nguồn: P01,P03; PV7,10,17,21. FR06,N03,B01,B02,B05; UC03; UR02,UR03. Bắt buộc.
+Tiêu chí: (1) Hiển thị phương thức chuyến cho phép, thông tin nhận tiền và điều kiện. (2) Tự khai chuyển khoản chỉ là chờ kiểm tra. (3) Số đã nhận/còn trả được ghi riêng với chỗ; chỉ người có quyền xác nhận tiền. (4) Nếu cho phép trả khi lên xe, có thể xác nhận chỗ còn tiền phải trả khi các điều kiện khác đã đạt. Không dùng ví giữ tiền riêng.
+
+US07 — Nhà xe duyệt đúng yêu cầu
+Là nhân viên nhà xe, tôi muốn kiểm tra chỗ, hành lý và gửi chi phí cho đúng khách để xác nhận chuyến theo khả năng vận chuyển.
+Persona/nguồn: P03; PV17,20,21. FR05,FR06,N03–N06,B03,B09; UC03; UR06. Bắt buộc.
+Tiêu chí: (1) Màn hình có mã yêu cầu, khách, chuyến/ngày, số chỗ, người và đồ. (2) Không xác nhận vượt khả năng chỗ hiện tại. (3) Gửi báo giá chuyển sang chờ khách xác nhận, không tự xác nhận tiền. (4) Chỉ xác nhận chỗ sau khách đồng ý, hành lý được duyệt, điều kiện chuyến hoàn tất và chỗ được kiểm tra lại. (5) Ghi người/thời điểm thay đổi để đối soát.
+
+US08 — Tiếp tục sau mất mạng
+Là công nhân dùng mạng chập chờn, tôi muốn biết kết quả gửi và tiếp tục mà không nhập lại toàn bộ để tránh gửi trùng hoặc tưởng đã có vé.
+Persona/nguồn: P01,P05; PV1,25; rủi ro phân tích Task 1–3. FR07,N02,B08,B09; UC03; UR04. Bắt buộc.
+Tiêu chí: (1) Nếu chưa biết máy chủ nhận chưa, hiển thị “Chưa xác định kết quả gửi”. (2) Khi có mạng, kiểm tra yêu cầu đã nhận trước khi gửi lại. (3) Cùng thao tác gửi lại không sinh nhiều yêu cầu. (4) Giữ dữ liệu nhập phù hợp trong phiên, thông tin lưu cũ có dấu thời gian/ngoại tuyến; không dùng dữ liệu cũ để bảo đảm chỗ. Cơ chế chống trùng phải kiểm thử kỹ thuật.
+
+US09 — Cập nhật tình trạng chuyến
+Là nhân viên được nhà xe phân công, tôi muốn cập nhật điểm đón, thay đổi giờ hoặc sự cố để khách có thông tin phối hợp.
+Persona/nguồn: P03; nhu cầu khách PV5,14; phân công cập nhật là đề xuất. FR08,N08,B08. Bắt buộc.
+Tiêu chí: (1) Cập nhật đúng chuyến có thời điểm và nội dung rõ. (2) Khách xem được bản cập nhật gần nhất, dữ liệu ngoại tuyến có nhãn. (3) Nếu chưa biết giờ đến thì ghi chưa xác định, không tự tạo ETA. (4) Vai trò không được phân quyền không sửa chuyến. Không yêu cầu tài xế cập nhật khi đang lái.
+
+US10 — Báo người thân khi xe chậm
+Là người đang đi xe, tôi muốn dễ tìm thao tác gọi người thân và chia sẻ thông tin chuyến để gia đình không phải chờ trong lo lắng.
+Persona/nguồn: P01,P02; PV5,14. FR09,N08,B07,B10; UR05. Bắt buộc.
+Tiêu chí: (1) Có thao tác mở trình quay số với liên hệ do người dùng chọn/nhập, không tự thực hiện cuộc gọi. (2) Có thể xem điểm trả và cập nhật bằng chữ. (3) Người thân không cần tài khoản để nhận cuộc gọi. (4) Tóm tắt chủ động chia sẻ không chứa khách khác hay thông tin tài chính. (5) Không hứa gọi thành công khi mất sóng; thử nghiệm dừng trước gọi số thật.
+
+US11 — Đặt một chiều và hiểu quyền chia sẻ
+Là công nhân chưa quyết định quay lại, tôi muốn đặt chuyến về độc lập và biết ai xem lịch trình để giữ quyền lựa chọn sau Tết.
+Persona/nguồn: P05; PV23–24,28–29. FR10,N09,B06,B07; UR07. Bắt buộc.
+Tiêu chí: (1) Hoàn thành luồng chuyến về không cần ngày/vé quay lại. (2) Không gắn nhãn nghỉ việc vì chưa đặt. (3) Có thông tin quyền chia sẻ dễ tìm. (4) Công đoàn không mặc định truy cập lịch trình cá nhân; nhà xe chỉ xem chuyến mình phụ trách; kiểm tra cả truy cập trực tiếp ngoài giao diện. (5) Chuyến quay lại có thể lập sau, độc lập.
+
+US12 — Xem tổng hợp phục vụ điều phối
+Là cán bộ công đoàn, tôi muốn xem nhu cầu vận chuyển tổng hợp theo tuyến/ngày và trạng thái để trao đổi nguồn lực phù hợp.
+Persona/nguồn: P04; PV22–24; chuyển từ mong muốn nhân sự sang thống kê vận chuyển là giải pháp đề xuất cần đồng thuận. FR11,N10,B06. Nên có.
+Tiêu chí: (1) Phân biệt nhu cầu dự kiến, yêu cầu và chỗ xác nhận, ghi đơn vị/thời điểm. (2) Không đặt tên số đăng ký quay lại là số người chắc chắn đi làm. (3) Không cho truy ngược cá nhân hoặc lọc nhóm nhỏ làm lộ dữ liệu theo quy tắc bảo vệ được thống nhất. (4) Ngưỡng nhóm nhỏ và chiều lọc cần xác nhận trước triển khai.
+
+US13 — Yêu cầu đổi hoặc hủy
+Là người không thể đi theo kế hoạch, tôi muốn xem điều kiện và gửi yêu cầu đổi/hủy để biết chỗ và tiền được xử lý thế nào.
+Persona/nguồn: P01,P02,P03; PV18, ràng buộc cọc từ đề bài. FR12,N11. Bắt buộc nếu triển khai cọc; chi tiết chờ chính sách.
+Tiêu chí: (1) Điều kiện áp dụng xem được trước đồng ý giữ chỗ. (2) Gửi yêu cầu có trạng thái đang xử lý; không tự báo đã hủy/hoàn tiền nếu chưa xác nhận. (3) Phản hồi nêu tác động tới chỗ/chi phí và người xử lý. (4) Đổi chuyến làm đổi giá cần đồng ý lại. Không tự đặt phí, hạn hoặc tỷ lệ hoàn khi chưa thống nhất.
+
+US14 — Phối hợp nhóm xe máy (GIAI ĐOẠN SAU)
+Là người đi xe máy với bạn, tôi muốn thống nhất điểm nghỉ và báo đã tới khi dừng để phối hợp khi tách nhóm.
+Persona/nguồn: P06,P05; PV6–9,26–27. N07, ngoài FR phiên bản đầu.
+Tiêu chí định hướng để xác nhận sau: nhóm biết điểm chờ; cập nhật tự nguyện tại điểm dừng; không bắt tương tác khi lái; không mặc định GPS liên tục. Không dùng story này để mở rộng UC03 hoặc tuyên bố phiên bản đầu hỗ trợ xe máy.
+
+LIÊN KẾT ĐÁNH GIÁ
+
+UR01: US03/04; UR02: US05/06; UR03: US03/06 và kết quả US07; UR04: US08; UR05: US10; UR06: US07; UR07: US11. UR08 đánh giá hài lòng sau toàn bộ bộ tác vụ đã định trong Task 1, không chỉ một story. Giữ nguyên ngưỡng, mẫu và điều kiện của Task 1/D4-Usability-Requirements.txt; tiêu chí chức năng ở đây không thay thế usability hoặc kiểm thử kỹ thuật.
+
+Nguồn: D4-NewFolder-nhat-ky-giang-vien.txt; D4-Task1-Existing-systems-and-usability.txt; Task-2-Human-and-Computer.md; D4-Task3-Interaction-Paradigm.md; đề bài D4; hướng dẫn 2-User stories .docx. Tất cả kết quả nghiệm thu/đánh giá hiện chưa thực hiện.

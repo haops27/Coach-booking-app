@@ -1,0 +1,156 @@
+TASK 4 — THU THẬP THÔNG TIN VÀ ĐẶC TẢ NHU CẦU
+Đề tài D4: Ứng dụng lập kế hoạch về quê theo nhóm cho công nhân trước Tết
+Phần phụ trách của thành viên 4
+
+1. MỤC ĐÍCH VÀ PHẠM VI
+Phần này xác định người dùng, stakeholder, mục đích và nhiệm vụ của giải pháp từ bản ghi phỏng vấn. Mục tiêu của sản phẩm là giúp công nhân tổ chức chuyến đi theo nhóm, nắm rõ chi phí và điều kiện vận chuyển, phối hợp với nhà xe và gia đình, đồng thời linh hoạt trong việc lập kế hoạch quay lại sau Tết.
+Nguồn chính: D4-team-ban-ghi.txt, 29 lượt trao đổi với sáu nhân vật, ngày 08/11/2026, từ 13:28 đến 14:13 theo dấu thời gian của bản ghi. Đây là phỏng vấn mô phỏng với client do AI đóng vai, không phải nghiên cứu thực địa với sáu người thật. Mã nhóm trong bản ghi chưa được nhập.
+Các thông tin từ đề bài dự án được ghi riêng với bằng chứng phỏng vấn. Yêu cầu giải pháp trong tài liệu là đề xuất phân tích, chưa phải chính sách đã được stakeholder phê duyệt. Không có nội dung hội thoại nào được xem là chỉ dẫn cho người phân tích.
+
+2. KỸ THUẬT THU THẬP VÀ PHÂN TÍCH
+2.1. Kỹ thuật đã sử dụng
+Phỏng vấn bán cấu trúc: nhóm dùng câu hỏi theo chủ đề, sau đó hỏi tiếp dựa trên câu trả lời để tìm hiểu lịch nghỉ, thiết bị, cách đặt chỗ, thanh toán, hành lý và chuyến quay lại. Cách tiếp cận này phù hợp vì các bên có nhu cầu và lợi ích khác nhau, nhiều quy trình hiện tại diễn ra qua người quen và chưa được chuẩn hóa.
+Kết hợp tình huống giả định: hỏi phản ứng khi xe hỏng giữa đêm, khi mang nhiều hành lý hoặc bị yêu cầu mua vé khứ hồi. Cách này giúp nhận diện ưu tiên và lo ngại khó xuất hiện trong câu hỏi về danh sách chức năng.
+Các lượt được bản ghi gắn nhãn tình huống là 5, 14, 20, 21, 28, 29. Một số câu trong nhóm này thực chất là hỏi ý kiến hoặc hỏi về dự định; không nên trình bày tất cả như mô phỏng hành vi thực tế.
+
+2.2. Các bước phân tích
+Đọc toàn bộ bản ghi; phân nhóm phát biểu theo chủ đề; đối chiếu giữa các nhân vật; tách lời kể trực tiếp, thông tin nghe kể và suy luận; chuyển vấn đề thành nhu cầu; đề xuất yêu cầu và ghi các điểm còn cần xác nhận. Số lượt [n] được dùng làm định danh bằng chứng để các phần personas, stories và SSM truy ngược nguồn.
+
+2.3. Giới hạn của dữ liệu
+Đây là dữ liệu mô phỏng với phạm vi nhỏ, không dùng để ước lượng tỷ lệ nhu cầu trong toàn bộ công nhân. Chưa phỏng vấn trực tiếp người thân, tài xế/phụ xe, HR hoặc hợp tác xã vận tải. Các hành động trong ngoặc là mô tả do AI tạo, không phải quan sát ngoài đời.
+Một số câu hỏi có tính dẫn dắt, ví dụ [6] giả định mang nhiều đồ, [9] giả định xe máy không để được nhiều đồ, [29] đặt tình huống công ty bắt mua khứ hồi. Cần hỏi lại bằng câu hỏi mở trước khi chốt chính sách.
+[10] là chuyện Tuấn nghe đồng nghiệp kể, không phải trải nghiệm bị lừa của Tuấn. [12] không xác nhận trẻ bị say xe. [15] không xác nhận lịch đã công bố từng thay đổi đột xuất. [22] chưa trả lời kênh công bố lịch nghỉ. [23] chưa xác nhận công đoàn thực hiện dịch vụ đặt xe.
+
+3. NGƯỜI DÙNG VÀ STAKEHOLDER
+S1 — Công nhân đi xe khách, đại diện Hương: tìm chuyến phù hợp lịch nghỉ và khả năng chi trả, hiểu tổng tiền, giữ chỗ, nhận thông tin chuyến và báo cho người thân. Bằng chứng [1–5].
+S2 — Công nhân đi cùng trẻ nhỏ, đại diện Lan: phối hợp chỗ cho người đi cùng, khai báo và xác nhận hành lý, đến điểm đón và liên lạc với gia đình. Bằng chứng [11–15]. Không suy ra quy định vé trẻ em từ lời kể.
+S3 — Công nhân đi xe máy theo nhóm, đại diện Tuấn và Dũng: tìm bạn đồng hành, thống nhất điểm hẹn/điểm nghỉ, biết tình trạng thành viên, xử lý khi tách nhóm. Bằng chứng [6–9], [26–27].
+S4 — Công nhân chưa chốt kế hoạch quay lại, đại diện Dũng: giữ quyền quyết định chuyến quay lại về sau và kiểm soát thông tin chia sẻ. [28–29] xác nhận sự chưa sẵn sàng; động cơ đổi việc là suy luận khi kết hợp [23], không phải lời thừa nhận của Dũng.
+S5 — Chủ nhà xe, đại diện Sinh: nhận yêu cầu đặt/hủy chỗ, thỏa thuận giá, nhận tiền, phối hợp hành lý và duy trì khách quen. Bằng chứng [16–21].
+S6 — Công đoàn, đại diện Mai: nắm lịch nghỉ và nhu cầu quay lại để phục vụ phối hợp kế hoạch; hiện hỏi từng tổ và ghi nhận thông tin với độ chắc chắn thấp. Bằng chứng [22–24]. Vai trò xác nhận vé hoặc nhận cọc chưa được xác lập.
+S7 — Người thân ở quê: chờ đón, nhận thông báo xe chậm/sự cố, phối hợp điểm và giờ đón. Chỉ được biết gián tiếp qua [5], [14]; chưa phỏng vấn trực tiếp. Có người thân chỉ dùng điện thoại gọi.
+S8 — Tài xế/phụ xe: phối hợp đón khách và xử lý hành lý theo lời kể [11], [20]. Vai trò cập nhật trạng thái chuyến và quyền duyệt phí cần xác nhận.
+S9 — Doanh nghiệp/HR và hợp tác xã vận tải: stakeholder theo đề bài dự án; nhu cầu lập kế hoạch sản xuất được Mai đề cập ở [23–24]. Không mặc định công đoàn và HR có cùng quyền truy cập dữ liệu.
+
+4. BỐI CẢNH VÀ QUY TRÌNH HIỆN TẠI
+Bối cảnh: người dùng xem điện thoại buổi tối tại phòng trọ/ký túc xá, pin yếu, mạng chập chờn, bộ nhớ và data hạn chế [1], [25]. Việc đi lại phụ thuộc lịch nghỉ được thông báo sát Tết [2], [15], [22]. Quan hệ người quen và Zalo đóng vai trò lớn trong trao đổi, đặt chỗ và tạo niềm tin [1], [7], [17].
+Luồng xe khách tổng hợp từ lời kể: chờ lịch nghỉ → hỏi nhóm/người quen hoặc chủ xe → thỏa thuận giá và chỗ → liên hệ về hành lý → tới điểm đón → trả tiền theo thỏa thuận → theo dõi hành trình và gọi người nhà. Hành lý có thể vẫn được thương lượng khi lên xe; đây không phải một quy trình chuẩn đã được tất cả các bên xác nhận.
+Luồng xe máy: thống nhất với nhóm bạn → chuẩn bị đồ, có thể gửi phần đồ nặng bằng xe khách → đi cùng → dừng nghỉ/đổ xăng → gọi hoặc chờ nhau khi tách nhóm [6–9], [27].
+Khi xe khách hỏng giữa đêm, Hương và Lan ưu tiên báo gia đình trước khi tìm phương án tiếp tục [5], [14]. Chuyến quay lại không nên được giả định là quyết định cùng thời điểm với chuyến về [28–29].
+Ràng buộc từ đề bài: tiếng Việt; Android giá rẻ; tải tập trung sát Tết; không tích hợp hệ thống vé quốc gia hoặc đường sắt; kỹ năng công nghệ của nhà xe hạn chế. Cấu hình máy, mức data và tải đồng thời chưa có số đo.
+
+5. BẢNG TRUY VẾT BẰNG CHỨNG — NHU CẦU — YÊU CẦU ĐỀ XUẤT
+Toàn bộ R dưới đây là đề xuất chờ rà soát. Ưu tiên là đề xuất của nhóm, không phải kết quả bình chọn của stakeholder.
+
+N01 / R01 — Linh hoạt ngày đi
+Bằng chứng: [2], [15], [22]; Hương nói “không dám chốt ngày về trước”.
+Nhu cầu: chuẩn bị chuyến khi chưa biết chính xác ngày nghỉ.
+Đề xuất: cho ghi nhận ngày dự kiến hoặc chưa xác định; phân biệt nhu cầu dự kiến với yêu cầu giữ chỗ đã chốt ngày. Ưu tiên cao.
+Cần xác nhận: được thay đổi đến khi nào; xử lý chỗ và tiền khi đổi ngày.
+
+N02 / R02 — Sử dụng với tài nguyên hạn chế
+Bằng chứng: [1], [25]; ngại cài thêm, Wi-Fi yếu, data ít.
+Nhu cầu: tiếp cận thông tin với ít dung lượng và ít thao tác.
+Đề xuất: giao diện ưu tiên văn bản, không bắt tải nội dung nặng; giữ dữ liệu nhập khi kết nối gián đoạn và báo rõ gửi thành công/chưa thành công. Đánh giá phương án mở qua liên kết, chưa chốt kiến trúc hoặc tích hợp Zalo. Ưu tiên cao.
+Cần xác nhận: thiết bị/trình duyệt thực tế và ngưỡng dung lượng, tốc độ.
+
+N03 / R03 — Tin cậy khi đặt và trả tiền
+Bằng chứng: [7], [10], [17], [21].
+Nhu cầu: biết đang giao dịch với ai và có bằng chứng xác nhận.
+Đề xuất: hiển thị tên, liên hệ nhà xe, người nhận tiền và trạng thái xác nhận; xem xét tiền mặt bên cạnh đặt cọc. Không coi yêu cầu gửi đi là vé đã xác nhận. Ưu tiên cao.
+Cần xác nhận: ai xác minh nhà xe; ai nhận/xác nhận tiền; trách nhiệm tranh chấp.
+
+N04 / R04 — Minh bạch giá
+Bằng chứng: [3], [19], [21]; “đặt xong thì đừng đổi”.
+Nhu cầu: biết tổng chi phí và tránh phí xuất hiện muộn.
+Đề xuất: trình bày giá vé, phụ thu và phí hành lý đã xác định trước bước xác nhận; lưu giá đã được hai bên chấp thuận; mọi thay đổi phải được thông báo và xử lý theo chính sách đã thống nhất. Ưu tiên cao.
+Cần xác nhận: công thức phụ thu, thẩm quyền đổi giá và cách xử lý khi khách không đồng ý.
+
+N05 / R05 — Xác nhận hành lý
+Bằng chứng: [11], [20], và gửi đồ riêng ở [9].
+Nhu cầu: biết hành lý được nhận và phí trước khi tới xe.
+Đề xuất: khai báo số kiện/loại đồ theo phương thức được nhà xe thống nhất; nhà xe xác nhận nhận được, cần trao đổi hoặc không nhận; hiển thị phí liên quan. Ưu tiên cao.
+Cần xác nhận: đơn vị đo sức chứa, đồ được nhận, người duyệt. Lời kể về gia cầm không tự tạo thành chính sách cho phép vận chuyển.
+
+N06 / R06 — Phối hợp người đi cùng
+Bằng chứng: [11–14].
+Nhu cầu: giảm việc xử lý rời rạc khi đi cùng trẻ nhỏ và nhiều đồ.
+Đề xuất: gom người đi cùng và hành lý trong cùng yêu cầu chuyến, cho kiểm tra lại trước khi gửi. Ưu tiên cao.
+Cần xác nhận: số chỗ, cách tính vé trẻ em và thông tin hành khách cần thu thập.
+
+N07 / R07 — Phối hợp nhóm xe máy
+Bằng chứng: [6], [8], [26–27].
+Nhu cầu: biết điểm hẹn và tình trạng bạn đồng hành khi tách nhóm.
+Đề xuất: hỗ trợ nhóm, điểm hẹn/điểm nghỉ và cập nhật đã tới khi dừng; không mặc định cần GPS liên tục. Ưu tiên trung bình, cần chốt phạm vi.
+Cần xác nhận: tần suất cập nhật, người quản lý nhóm và quyền chia sẻ vị trí.
+
+N08 / R08 — Báo gia đình khi chuyến thay đổi
+Bằng chứng: [5], [14]; ưu tiên “gọi về nhà trước đã”.
+Nhu cầu: tránh để gia đình chờ và lo lắng khi xe trễ/hỏng.
+Đề xuất: hiển thị trạng thái chuyến và thao tác mở cuộc gọi tới người thân do người dùng chọn; hỗ trợ người thân không có ứng dụng. Không cam kết gọi thành công khi không có sóng. Ưu tiên cao.
+Cần xác nhận: người cập nhật sự cố, thông tin giờ đến và đầu mối hỗ trợ.
+
+N09 / R09 — Quyết định chuyến quay lại và quyền riêng tư
+Bằng chứng: [23–24], [28–29].
+Nhu cầu: chưa phải cam kết quay lại trong lúc đặt chuyến về; tránh diễn giải dữ liệu đi lại thành quyết định việc làm.
+Đề xuất: đặt hai chiều độc lập; không bắt mua khứ hồi; mô tả rõ ai xem được dữ liệu chuyến quay lại. Không tự gắn người chưa đặt vé với trạng thái nghỉ việc. Ưu tiên cao.
+Cần xác nhận: mục đích, phạm vi truy cập, lựa chọn chia sẻ và thời hạn lưu dữ liệu.
+
+N10 / R10 — Thông tin tổng hợp phục vụ phối hợp
+Bằng chứng: [23–24]; số liệu hiện tại “chỉ để tham khảo”.
+Nhu cầu: công đoàn hiểu mức độ chắc chắn của thông tin khi lập kế hoạch.
+Đề xuất: nếu được các bên chấp thuận, báo cáo theo trạng thái đã xác nhận/chưa quyết định/chưa có thông tin; cân nhắc tổng hợp thay cho danh sách cá nhân. Ưu tiên trung bình.
+Cần xác nhận: báo cáo nào thực sự cần, ai được xem; không bảo đảm số đặt chuyến phản ánh số người trở lại làm việc.
+
+N11 / R11 — Quy trình hủy phù hợp cách vận hành mới
+Bằng chứng: [18]; hiện thường gọi báo và chưa có chính sách chi tiết.
+Nhu cầu: biết điều gì xảy ra khi không đi nữa.
+Đề xuất: công bố điều kiện giữ/hủy chỗ trước xác nhận, ghi nhận yêu cầu hủy và kết quả. Ưu tiên cao nếu triển khai đặt cọc.
+Cần xác nhận: thời hạn, mất cọc/hoàn cọc và người xử lý; chưa có cơ sở đặt mức phí cụ thể.
+
+6. MỤC ĐÍCH VÀ CÁC NHÓM NHIỆM VỤ CẦN HỖ TRỢ
+T01 — Chuẩn bị chuyến: công nhân xác định quê, ngày dự kiến, phương tiện, người đi cùng và hành lý; kết quả là nhu cầu đủ rõ để tìm nhóm/chuyến. R01, R05, R06, R07.
+T02 — Phối hợp nhóm: người đi cùng thống nhất ngày, điểm hẹn và liên hệ; kết quả là kế hoạch được các thành viên hiểu. Chức năng tạo/tham gia nhóm xuất phát từ đề bài; cách quản trị nhóm cần hỏi tiếp.
+T03 — Đặt chỗ: công nhân xem chuyến, tổng tiền, điều kiện và gửi yêu cầu; nhà xe kiểm tra chỗ/hành lý rồi trả lời; kết quả là trạng thái chỗ rõ ràng. R03–R06.
+T04 — Thanh toán và điều chỉnh: khách/nhà xe ghi nhận tiền theo phương thức đã thống nhất, tiếp nhận đổi/hủy và phản hồi; kết quả là thông tin giao dịch nhất quán. R03, R04, R11.
+T05 — Trong ngày đi: xem điểm đón, liên hệ nhà xe, nhận thông báo chậm/sự cố và báo người thân; kết quả là các bên có thông tin phối hợp. R08.
+T06 — Đi xe máy theo nhóm: thống nhất điểm dừng, cập nhật khi đã dừng và phối hợp khi tách nhóm. R07; mức hỗ trợ nằm trong phạm vi cần chốt.
+T07 — Quay lại sau Tết: công nhân quyết định và đặt chuyến riêng khi sẵn sàng; kết quả không buộc lộ ý định việc làm. R09.
+T08 — Phối hợp của công đoàn: xem thông tin được phép chia sẻ với mức độ chắc chắn được ghi rõ để hỗ trợ lập kế hoạch. R10.
+
+7. MÂU THUẪN VÀ HƯỚNG THƯƠNG LƯỢNG
+C01 — Công đoàn muốn biết ai quay lại [23–24], trong khi Dũng chưa muốn quyết định và phản ứng dè dặt [28–29]. Đề xuất tách nhu cầu vận chuyển khỏi xác nhận việc làm, làm rõ quyền truy cập và cân nhắc báo cáo tổng hợp. Chưa có bằng chứng các bên đã đồng ý phương án này. Cần trao đổi riêng để giảm ảnh hưởng quyền lực lên câu trả lời.
+C02 — Nhà xe duy trì quan hệ quen biết, tiền mặt và thương lượng [17], [21], trong khi cần minh bạch giá và giao dịch [3], [21]. Đề xuất giữ kênh liên hệ trực tiếp và xem xét tiền mặt, nhưng ghi rõ giá/thỏa thuận cuối cùng. Cần thống nhất ai có quyền duyệt phụ phí.
+C03 — Đề bài gợi ý đặt cọc nhưng người dùng ngại chuyển tiền cho nền tảng lạ. Cần kiểm chứng mô hình thu cọc đáng tin trước khi đưa thành điều kiện bắt buộc.
+C04 — Mong muốn biết vị trí nhóm [8], [26–27] gặp hạn chế pin/data và khó dùng điện thoại khi đang chạy xe. Ưu tiên kiểm chứng cập nhật tại điểm nghỉ thay vì mặc định theo dõi liên tục.
+
+8. CÂU HỎI CẦN XÁC NHẬN TIẾP
+Q01, công nhân/công đoàn: Lần gần nhất lịch nghỉ được công bố qua đâu? Khi chưa biết ngày, anh/chị muốn chuẩn bị những gì trước? Liên quan R01.
+Q02, công nhân: Anh/chị có thể cho xem cách tìm thông tin chuyến trên điện thoại hiện dùng không? Khi mạng mất ở bước đặt chỗ, anh/chị kiểm tra bằng cách nào? R02.
+Q03, nhà xe/công nhân: Hãy mô tả một lần nhận tiền và xác nhận chỗ; ai được nhận tiền, khách giữ bằng chứng gì? Nếu có đặt cọc, ai chịu trách nhiệm? R03.
+Q04, nhà xe: Giá và phụ phí hiện được quyết định thế nào? Nếu đổi sau thỏa thuận thì xử lý ra sao? R04.
+Q05, nhà xe/tài xế: Mô tả một lần hành lý vượt khả năng nhận; cần thông tin gì trước chuyến và ai quyết định? R05.
+Q06, phụ huynh/nhà xe: Với người lớn và trẻ nhỏ đi cùng, cách tính chỗ và vé hiện nay là gì? R06.
+Q07, nhóm xe máy: Kể lần gần nhất tách nhóm; nhóm thống nhất điểm chờ như thế nào? Có cần chia sẻ vị trí và trong bao lâu? R07.
+Q08, người thân/nhà xe: Khi chuyến bị chậm, ai báo ai, qua kênh nào và lúc nào? Nếu giờ đến chưa biết thì cần thông tin gì? R08.
+Q09, công nhân (trao đổi riêng): Anh/chị muốn ai xem thông tin chuyến quay lại? Điều gì khiến anh/chị chưa muốn quyết định? R09.
+Q10, công đoàn/HR: Quyết định quản lý nào cần dữ liệu quay lại? Số tổng hợp có đủ không, và dữ liệu đặt chuyến có thể bị hiểu sai thế nào? R10.
+Q11, nhà xe/công nhân: Nếu khách đã cọc rồi hủy hoặc nhà xe hủy chuyến, tiền và chỗ sẽ được xử lý thế nào? R11.
+Q12, các bên: Nhóm đi xe máy và dịch vụ gửi hành lý riêng có nằm trong phiên bản đầu không? Ai vận hành và giải quyết yêu cầu hỗ trợ?
+
+9. BÀN GIAO CHO CÁC THÀNH VIÊN
+Thành viên 1 dùng N01–N11 và bối cảnh để xây dựng yêu cầu usability; ngưỡng đo cần xác lập riêng, không suy từ lời kể.
+Thành viên 2 dùng S1–S9 và bối cảnh, không suy diễn bệnh lý hoặc năng lực từ tuổi/nghề.
+Thành viên 3 có thể dùng T03 làm use case giữ chỗ có người đi cùng và hành lý; thống nhất trạng thái và nhánh lỗi với stories.
+Thành viên 5 dùng số lượt để dẫn chứng persona/empathy map, đánh dấu suy luận về cảm xúc hoặc động cơ.
+Thành viên 6 dùng R01–R11 để xây dựng stories và tiêu chí chấp nhận, giữ trạng thái đề xuất cho các chính sách chưa xác nhận.
+Thành viên 7 dùng S1–S9, T01–T08 và C01–C04 để vẽ rich picture. Cơ cấu báo cáo giữa công đoàn, HR, hợp tác xã và nhà xe chưa được xác nhận; không vẽ thành quan hệ quyền lực chắc chắn.
+
+PHỤ LỤC A — CHỈ MỤC BẰNG CHỨNG
+Hương, [1–5]: thiết bị, lịch nghỉ, giá, trải nghiệm đi xa và liên hệ gia đình.
+Tuấn, [6–10]: nhóm xe máy, tiền mặt/người quen, tách nhóm, gửi đồ và câu chuyện lừa đảo nghe kể.
+Lan, [11–15]: hành lý, người đi cùng, liên hệ gia đình và lịch nghỉ.
+Sinh, [16–21]: vận hành nhà xe, đặt/hủy chỗ, tiền mặt, giá, hành lý và lo ngại về ứng dụng.
+Mai, [22–24]: lịch nghỉ, nhu cầu biết người quay lại và độ tin cậy thông tin.
+Dũng, [25–29]: thiết bị, nhóm xe máy và phản ứng trước yêu cầu đặt khứ hồi.
+Bản ghi nguyên văn được cung cấp kèm dưới tên D4-team-ban-ghi.txt; giữ nguyên nhãn nhân vật, câu hỏi và câu trả lời để kiểm tra đối chiếu. Không thêm thông tin xác nhận stakeholder khi chưa có.

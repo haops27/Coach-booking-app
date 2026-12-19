@@ -1,0 +1,32 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD07 — Tìm và xem chi tiết chuyến
+actor "Người dùng" as u
+participant "Ứng dụng Android" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+u -> a : Chọn tuyến và ngày đi
+a -> a : Kiểm tra tuyến/ngày; không chọn ngày đã qua
+a -> s : Tìm chuyến công bố theo bộ lọc
+s -> d : Đọc chuyến phù hợp
+d --> s : Danh sách chuyến
+s --> a : Chuyến, giá cơ sở, chỗ và thời điểm cập nhật
+alt Có chuyến phù hợp
+a --> u : Hiển thị kết quả
+u -> a : Mở chi tiết
+a -> s : Lấy chi tiết và chính sách hiện hành
+s --> a : Điểm đón/trả, giá, hành lý, tiền, đổi/hủy
+a --> u : Xem và chọn gửi yêu cầu
+else Không có chuyến
+a --> u : Cho sửa bộ lọc hoặc lưu kế hoạch
+end
+note over u, d
+Không cần đăng nhập để xem chuyến công bố. Offline chỉ đọc cache có dấu thời gian. Chuyến vừa
+đóng/hủy/khởi hành không được nhận đơn mới. Chiều quay lại dùng cùng luồng, tạo yêu cầu độc lập.
+end note
+@enduml

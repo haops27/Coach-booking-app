@@ -1,0 +1,45 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD15 — Ghi nhận hoàn tiền thủ công
+actor "Nhà xe" as n
+participant "Android nhà xe" as b
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+n -> b : Mở hồ sơ có nghĩa vụ hoàn tiền
+b -> s : Lấy số phải hoàn, đã hoàn, còn hoàn và phân bổ tiền
+s -> d : Kiểm tra quyền; đọc số dư hiện hành
+s --> b : Thông tin đối soát
+alt Chưa thực hiện hoàn bên ngoài
+n -> b : Ghi chú tiến độ
+b -> s : Lưu ghi chú; giữ Chờ xử lý
+else Đã hoàn và có thông tin đối soát
+note over n, d
+Demo dùng giao dịch giả lập. Nhân viên kiểm tra người nhận, số tiền và tham chiếu trước khi ghi đã
+hoàn.
+end note
+n -> b : Nhập số thực hoàn, người nhận, thời điểm, tham chiếu
+b -> s : Ghi nhận hoàn tiền với mã thao tác k
+critical Chống hoàn trùng và vượt số dư
+s -> d : Kiểm tra quyền, k/tham chiếu, số dư chung với khoản chuyển sang đơn thay thế
+alt Hợp lệ và chưa ghi
+s -> d : Ghi hoàn, cập nhật số đã hoàn/còn hoàn và lịch sử; COMMIT
+d --> s : Hoàn một phần / đã hoàn đủ
+else Cùng giao dịch đã ghi
+d --> s : Kết quả cũ; không cộng lần hai
+else Sai người nhận / vượt số dư / xung đột
+d --> s : Không ghi xác nhận thường; cần đối soát
+end
+end
+s --> b : Kết quả và số dư hiện hành
+end
+note over n, d
+Hai nhân viên cùng xử lý phải kiểm tra số dư trong giao dịch. Khoản đã hoàn thừa bên ngoài cần hồ sơ
+sự cố/điều chỉnh có thẩm quyền, không che số âm. Timeout không phải lý do chuyển lại tiền. Không tác
+động lại sức chứa.
+end note
+@enduml

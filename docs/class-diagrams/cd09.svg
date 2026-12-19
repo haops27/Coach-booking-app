@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1670" height="2360" viewBox="0 0 1670 2360">
+<rect width="100%" height="100%" fill="white"/>
+<text x="835.0" y="36" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#17324D">CD09 — Phiên đăng nhập và tích hợp Android</text>
+<text x="835.0" y="76" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">+ public · - private · # protected · ?: nullable · Thuộc tính/phương thức tiêu biểu</text>
+<text x="835.0" y="106" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">Mũi tên UML: dependency nét đứt; realization tam giác rỗng nét đứt; generalization tam giác rỗng; composition thoi đặc.</text>
+<polyline points="630,290 610,290 610,310 480,310 460,310" fill="none" stroke="#895987" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="475,303 460,310 475,317 475,303" fill="none" stroke="#895987" stroke-width="1.8"/>
+<rect x="531.0" y="302.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="310.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#895987">R01</text>
+<polyline points="1040,350 1060,350 1190,350 1210,350" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,354.79425538604204 1210,350 1201.2241743810962,345.20574461395796" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1111.0" y="342.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="350.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R02</text>
+<polyline points="1040,400 1060,400 1060,800 1190,800 1210,800" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,804.794255386042 1210,800 1201.2241743810962,795.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1046.0" y="592.0" width="28.0" height="18" fill="white"/>
+<text x="1060.0" y="600.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R03</text>
+<polyline points="460,780 480,780 480,380 460,380" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,375.20574461395796 460,380 468.77582561890375,384.79425538604204" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="466.0" y="572.0" width="28.0" height="18" fill="white"/>
+<text x="480.0" y="580.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R04</text>
+<polyline points="460,840 480,840 480,800 610,800 630,800" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="621.2241743810963,804.794255386042 630,800 621.2241743810963,795.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="531.0" y="792.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="800.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R05</text>
+<polyline points="460,890 480,890 480,1330 460,1330" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,1325.205744613958 460,1330 468.77582561890375,1334.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="466.0" y="1102.0" width="28.0" height="18" fill="white"/>
+<text x="480.0" y="1110.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R06</text>
+<polyline points="1040,870 1060,870 1190,870 1210,870" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,874.794255386042 1210,870 1201.2241743810962,865.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1111.0" y="862.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="870.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R07</text>
+<polyline points="1210,1330 1190,1330 1190,1290 1060,1290 1040,1290" fill="none" stroke="#895987" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1055,1283 1040,1290 1055,1297 1055,1283" fill="none" stroke="#895987" stroke-width="1.8"/>
+<rect x="1111.0" y="1282.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="1290.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#895987">R08</text>
+<polyline points="460,1780 480,1780 480,1820 610,1820 630,1820" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="621.2241743810963,1824.794255386042 630,1820 621.2241743810963,1815.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="531.0" y="1812.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="1820.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R09</text>
+<polyline points="460,1850 480,1850 610,1850 610,1360 630,1360" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="621.2241743810963,1364.794255386042 630,1360 621.2241743810963,1355.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="596.0" y="1597.0" width="28.0" height="18" fill="white"/>
+<text x="610.0" y="1605.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R10</text>
+<rect x="50" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="150" width="410" height="62" fill="#E9F0FA" stroke="#57718A"/>
+<text x="255.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«interface»</text>
+<text x="255.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">AuthRepository</text>
+<polyline points="50,295 460,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ signIn(credentials): AuthOutcome</text>
+<text x="64" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ register(command): AuthOutcome</text>
+<text x="64" y="369" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ signOut(): Unit</text>
+<rect x="630" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="150" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«data implementation»</text>
+<text x="835.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">DefaultAuthRepository</text>
+<text x="644" y="233" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- api: AuthApi</text>
+<text x="644" y="257" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- session: SessionStore</text>
+<polyline points="630,295 1040,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ signIn(credentials): AuthOutcome</text>
+<text x="644" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ register(command): AuthOutcome</text>
+<text x="644" y="369" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ signOut(): Unit</text>
+<rect x="1210" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="150" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="1415.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«remote interface»</text>
+<text x="1415.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">AuthApi</text>
+<polyline points="1210,295 1620,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ signIn(credentials): SessionDto</text>
+<text x="1224" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ register(command): AccountDto</text>
+<text x="1224" y="369" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ revokeCurrentSession(): Unit</text>
+<rect x="50" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="640" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="255.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«domain use case»</text>
+<text x="255.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">LogoutUseCase</text>
+<text x="64" y="723" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- auth: AuthRepository</text>
+<text x="64" y="747" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- boundary: SessionBoundary</text>
+<text x="64" y="771" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- local: AccountLocalStore</text>
+<polyline points="50,798 460,798" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="818" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ invoke(owner: UserId): Unit</text>
+<rect x="630" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="640" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«data guard»</text>
+<text x="835.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">SessionBoundary</text>
+<text x="644" y="723" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- session: SessionStore</text>
+<polyline points="630,785 1040,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ capture(): SessionStamp</text>
+<text x="644" y="832" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ assertCurrent(stamp): Boolean</text>
+<text x="644" y="859" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ invalidate(): Unit</text>
+<rect x="1210" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="640" width="410" height="62" fill="#E9F0FA" stroke="#57718A"/>
+<text x="1415.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«interface»</text>
+<text x="1415.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">SessionStore</text>
+<polyline points="1210,785 1620,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ currentOwner(): UserId?</text>
+<text x="1224" y="832" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ sessionGeneration(): Long</text>
+<text x="1224" y="859" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ clear(): Unit</text>
+<rect x="50" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="1130" width="410" height="62" fill="#E9F0FA" stroke="#57718A"/>
+<text x="255.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«interface»</text>
+<text x="255.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">AccountLocalStore</text>
+<polyline points="50,1275 460,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ isolateAndClear(owner: UserId): Unit</text>
+<text x="64" y="1322" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ retainProtectedUnresolved(owner): Unit</text>
+<rect x="630" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="1130" width="410" height="62" fill="#E9F0FA" stroke="#57718A"/>
+<text x="835.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«interface»</text>
+<text x="835.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">AndroidIntentLauncher</text>
+<polyline points="630,1275 1040,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ openDialer(number: String): LaunchResult</text>
+<text x="644" y="1322" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ share(preview: SharePreview): LaunchResult</text>
+<rect x="1210" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="1130" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="1415.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«platform implementation»</text>
+<text x="1415.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">AndroidIntentAdapter</text>
+<polyline points="1210,1275 1620,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ openDialer(number): LaunchResult</text>
+<text x="1224" y="1322" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ share(preview): LaunchResult</text>
+<rect x="50" y="1620" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="1620" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="255.0" y="1638" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«UI boundary»</text>
+<text x="255.0" y="1662" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">BookingScreen</text>
+<polyline points="50,1765 460,1765" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="1785" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ render(state: BookingUiState): Unit</text>
+<text x="64" y="1812" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ dispatch(action: BookingAction): Unit</text>
+<rect x="630" y="1620" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="1620" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="1638" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«domain use case»</text>
+<text x="835.0" y="1662" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">TripShareUseCase</text>
+<polyline points="630,1765 1040,1765" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="1785" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ build(trip: Trip, detail): SharePreview</text>
+<text x="55" y="2015" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17324D">Quan hệ UML trong góc nhìn này:</text>
+<text x="55.0" y="2055" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R01  DefaultAuthRepository → AuthRepository  [realization]</text>
+<text x="890.0" y="2055" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R02  DefaultAuthRepository → AuthApi  [dependency]</text>
+<text x="55.0" y="2095" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R03  DefaultAuthRepository → SessionStore  [dependency]</text>
+<text x="890.0" y="2095" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R04  LogoutUseCase → AuthRepository  [dependency]</text>
+<text x="55.0" y="2135" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R05  LogoutUseCase → SessionBoundary  [dependency]</text>
+<text x="890.0" y="2135" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R06  LogoutUseCase → AccountLocalStore  [dependency]</text>
+<text x="55.0" y="2175" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R07  SessionBoundary → SessionStore  [dependency]</text>
+<text x="890.0" y="2175" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R08  AndroidIntentAdapter → AndroidIntentLauncher  [realization]</text>
+<text x="55.0" y="2215" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R09  BookingScreen → TripShareUseCase  [dependency]</text>
+<text x="890.0" y="2215" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R10  BookingScreen → AndroidIntentLauncher  [dependency]</text>
+<text x="835.0" y="2335" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#52647A">Thiết kế logic đề xuất · Chữ ký rút gọn, tác vụ I/O dùng suspend · Không phải mã Android đã triển khai</text>
+</svg>

@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1910" height="1907" viewBox="0 0 1910 1907">
+<rect width="100%" height="100%" fill="white"/>
+<text x="955.0" y="36" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#17324D">SD14 — Đổi chuyến và giữ chỗ cũ tới khi chốt</text>
+<text x="955.0" y="74" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#52647A">Sequence diagram · U13, N09; N03, N04, U10, N07 · Thiết kế logic MVP</text>
+<polyline points="130,192 130,1860" fill="none" stroke="#A3B3C4" stroke-width="1.4" stroke-dasharray="6 6"/>
+<rect x="18" y="117" width="224" height="75" fill="#EDF8F2" stroke="#17324D"/>
+<text x="130" y="135" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«actor»</text>
+<text x="130" y="158" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">Người dùng</text>
+<polyline points="460,192 460,1860" fill="none" stroke="#A3B3C4" stroke-width="1.4" stroke-dasharray="6 6"/>
+<rect x="348" y="117" width="224" height="75" fill="#EAF2FA" stroke="#17324D"/>
+<text x="460" y="135" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«participant»</text>
+<text x="460" y="158" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">Android khách</text>
+<polyline points="790,192 790,1860" fill="none" stroke="#A3B3C4" stroke-width="1.4" stroke-dasharray="6 6"/>
+<rect x="678" y="117" width="224" height="75" fill="#EAF2FA" stroke="#17324D"/>
+<text x="790" y="135" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«participant»</text>
+<text x="790" y="158" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">Dịch vụ nghiệp vụ</text>
+<polyline points="1120,192 1120,1860" fill="none" stroke="#A3B3C4" stroke-width="1.4" stroke-dasharray="6 6"/>
+<rect x="1008" y="117" width="224" height="75" fill="#EAF2FA" stroke="#17324D"/>
+<text x="1120" y="135" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«database»</text>
+<text x="1120" y="158" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">Cơ sở dữ liệu</text>
+<polyline points="1450,192 1450,1860" fill="none" stroke="#A3B3C4" stroke-width="1.4" stroke-dasharray="6 6"/>
+<rect x="1338" y="117" width="224" height="75" fill="#EAF2FA" stroke="#17324D"/>
+<text x="1450" y="135" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«participant»</text>
+<text x="1450" y="158" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">Android nhà xe</text>
+<polyline points="1780,192 1780,1860" fill="none" stroke="#A3B3C4" stroke-width="1.4" stroke-dasharray="6 6"/>
+<rect x="1668" y="117" width="224" height="75" fill="#EDF8F2" stroke="#17324D"/>
+<text x="1780" y="135" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«actor»</text>
+<text x="1780" y="158" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">Nhà xe</text>
+<rect x="224.66666666666669" y="231.5" width="140.66666666666666" height="23" fill="white"/>
+<text x="295.0" y="242" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">1. Gửi đề nghị đổi</text>
+<rect x="191.33333333333331" y="254.5" width="207.33333333333334" height="23" fill="white"/>
+<text x="295.0" y="265" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">chuyến/ngày/người/chỗ/đồ</text>
+<polyline points="130,288 460,288" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="451.22417438109625,292.79425538604204 460,288 451.22417438109625,283.20574461395796" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="493.33333333333337" y="305.5" width="263.3333333333333" height="23" fill="white"/>
+<text x="625.0" y="316" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">2. Tạo đề nghị đổi với mã thao tác</text>
+<polyline points="460,339 790,339" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="781.2241743810963,343.79425538604204 790,339 781.2241743810963,334.20574461395796" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="836.0" y="356.5" width="238.0" height="23" fill="white"/>
+<text x="955.0" y="367" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">3. Lưu đề nghị; giữ đơn/chỗ cũ</text>
+<polyline points="790,390 1120,390" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="1111.2241743810962,394.79425538604204 1120,390 1111.2241743810962,385.20574461395796" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="490.0" y="407.5" width="270.0" height="23" fill="white"/>
+<text x="625.0" y="418" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">4. Chờ nhà xe; chỗ cũ còn hiệu lực</text>
+<polyline points="790,441 460,441" fill="none" stroke="#17324D" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,436.20574461395796 460,441 468.77582561890375,445.79425538604204" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="1474.0" y="458.5" width="282.0" height="23" fill="white"/>
+<text x="1615.0" y="469" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">5. Chọn phương án chuyến thay thế,</text>
+<rect x="1520.3333333333333" y="481.5" width="189.33333333333334" height="23" fill="white"/>
+<text x="1615.0" y="492" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">duyệt nhu cầu và lập giá</text>
+<polyline points="1780,515 1450,515" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="1458.7758256189038,510.20574461395796 1450,515 1458.7758256189038,519.794255386042" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="965.6666666666666" y="532.5" width="308.6666666666667" height="23" fill="white"/>
+<text x="1120.0" y="543" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">6. Gửi phương án + báo giá phiên bản q</text>
+<polyline points="1450,566 790,566" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="798.7758256189037,561.205744613958 790,566 798.7758256189037,570.794255386042" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="815.3333333333334" y="583.5" width="279.3333333333333" height="23" fill="white"/>
+<text x="955.0" y="594" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">7. Lưu trong hồ sơ đổi, không ghi đè</text>
+<rect x="901.0" y="606.5" width="108.0" height="23" fill="white"/>
+<text x="955.0" y="617" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">thỏa thuận cũ</text>
+<polyline points="790,640 1120,640" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="1111.2241743810962,644.794255386042 1120,640 1111.2241743810962,635.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="205.33333333333331" y="657.5" width="179.33333333333334" height="23" fill="white"/>
+<text x="295.0" y="668" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">8. Mở, đọc và đồng ý q</text>
+<polyline points="130,691 460,691" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="451.22417438109625,695.794255386042 460,691 451.22417438109625,686.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="495.3333333333333" y="708.5" width="259.33333333333337" height="23" fill="white"/>
+<text x="625.0" y="719" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">9. Đồng ý phương án q hiện hành</text>
+<polyline points="460,742 790,742" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="781.2241743810963,746.794255386042 790,742 781.2241743810963,737.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="835.3333333333334" y="759.5" width="239.33333333333334" height="23" fill="white"/>
+<text x="955.0" y="770" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">10. Lưu đồng ý và điều kiện trả</text>
+<rect x="889.6666666666666" y="782.5" width="130.66666666666669" height="23" fill="white"/>
+<text x="955.0" y="793" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">thêm/chênh lệch</text>
+<polyline points="790,816 1120,816" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="1111.2241743810962,820.794255386042 1120,816 1111.2241743810962,811.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="55" y="835" width="1800" height="43" fill="#FFF8E7" stroke="#D7C38A"/>
+<text x="955.0" y="851" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#625328">Nếu cần trả thêm, xử lý và xác nhận tiền qua SD10. Chưa thu đủ theo điều kiện thì chưa chốt đổi.</text>
+<rect x="1566.3333333333333" y="884.5" width="97.33333333333333" height="23" fill="white"/>
+<text x="1615.0" y="895" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">11. Chốt đổi</text>
+<polyline points="1780,918 1450,918" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="1458.7758256189038,913.205744613958 1450,918 1458.7758256189038,922.794255386042" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="958.0" y="935.5" width="324.0" height="23" fill="white"/>
+<text x="1120.0" y="946" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">12. Chốt thay thế(đơn cũ, phương án q, k)</text>
+<polyline points="1450,969 790,969" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="798.7758256189037,964.205744613958 790,969 798.7758256189037,973.794255386042" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="36" y="985" width="1838" height="579" fill="none" stroke="#6E8299"/>
+<rect x="37" y="986" width="1836" height="43" fill="#F0F4F8" stroke="#F0F4F8"/>
+<text x="53" y="1005" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">critical [Đổi hai đơn và phân bổ tiền trong một giao dịch]</text>
+<rect x="818.0" y="1033.5" width="274.0" height="23" fill="white"/>
+<text x="955.0" y="1044" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">13. Kiểm tra lại quyền, k, đơn cũ, q,</text>
+<rect x="809.6666666666666" y="1056.5" width="290.6666666666667" height="23" fill="white"/>
+<text x="955.0" y="1067" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">hành lý, tiền và sức chứa chuyến mới</text>
+<polyline points="790,1090 1120,1090" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="1111.2241743810962,1094.794255386042 1120,1090 1111.2241743810962,1085.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="52" y="1106" width="1806" height="438" fill="none" stroke="#6E8299"/>
+<rect x="53" y="1107" width="1804" height="43" fill="#F0F4F8" stroke="#F0F4F8"/>
+<text x="69" y="1126" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">alt [Đủ điều kiện và còn chỗ mới]</text>
+<rect x="808.3333333333334" y="1154.5" width="293.3333333333333" height="23" fill="white"/>
+<text x="955.0" y="1165" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">14. Giải phóng chỗ cũ + xác nhận đơn</text>
+<rect x="854.3333333333334" y="1177.5" width="201.33333333333334" height="23" fill="white"/>
+<text x="955.0" y="1188" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">thay thế + liên kết hai đơn</text>
+<polyline points="790,1211 1120,1211" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="1111.2241743810962,1215.794255386042 1120,1211 1111.2241743810962,1206.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="801.0" y="1228.5" width="308.0" height="23" fill="white"/>
+<text x="955.0" y="1239" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">15. Phân bổ tiền/ghi chênh lệch có tham</text>
+<rect x="859.0" y="1251.5" width="192.0" height="23" fill="white"/>
+<text x="955.0" y="1262" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">chiếu; lưu k và COMMIT</text>
+<polyline points="790,1285 1120,1285" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="1111.2241743810962,1289.794255386042 1120,1285 1111.2241743810962,1280.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="801.6666666666666" y="1302.5" width="306.6666666666667" height="23" fill="white"/>
+<text x="955.0" y="1313" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">16. Mã xác nhận mới, nghĩa vụ tiền mới</text>
+<polyline points="1120,1336 790,1336" fill="none" stroke="#17324D" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="798.7758256189037,1331.205744613958 790,1336 798.7758256189037,1340.794255386042" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="52,1352 1858,1352" fill="none" stroke="#A3B3C4" stroke-width="1.4" stroke-dasharray="6 6"/>
+<rect x="53" y="1353" width="1804" height="43" fill="#F0F4F8" stroke="#F0F4F8"/>
+<text x="69" y="1372" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">else [Hết chỗ / thiếu tiền / q lỗi thời / lỗi ghi]</text>
+<rect x="802.0" y="1400.5" width="306.0" height="23" fill="white"/>
+<text x="955.0" y="1411" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">17. Không cam kết thay thế; giữ nguyên</text>
+<rect x="878.3333333333334" y="1423.5" width="153.33333333333334" height="23" fill="white"/>
+<text x="955.0" y="1434" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">chỗ cũ còn hiệu lực</text>
+<polyline points="790,1457 1120,1457" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="1111.2241743810962,1461.794255386042 1120,1457 1111.2241743810962,1452.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="868.0" y="1474.5" width="174.0" height="23" fill="white"/>
+<text x="955.0" y="1485" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">18. Lý do chưa thể đổi</text>
+<polyline points="1120,1508 790,1508" fill="none" stroke="#17324D" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="798.7758256189037,1503.205744613958 790,1508 798.7758256189037,1512.794255386042" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="987.0" y="1565.5" width="266.0" height="23" fill="white"/>
+<text x="1120.0" y="1576" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">19. Kết quả chốt hoặc cần xử lý lại</text>
+<polyline points="790,1599 1450,1599" fill="none" stroke="#17324D" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1441.2241743810962,1603.794255386042 1450,1599 1441.2241743810962,1594.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="201.33333333333331" y="1616.5" width="187.33333333333334" height="23" fill="white"/>
+<text x="295.0" y="1627" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">20. Mở/làm mới kết quả</text>
+<polyline points="130,1650 460,1650" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="451.22417438109625,1654.794255386042 460,1650 451.22417438109625,1645.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="486.33333333333337" y="1667.5" width="277.3333333333333" height="23" fill="white"/>
+<text x="625.0" y="1678" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">21. Lấy đơn cũ, đơn thay thế và tiền</text>
+<polyline points="460,1701 790,1701" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<polyline points="781.2241743810963,1705.794255386042 790,1701 781.2241743810963,1696.205744613958" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="477.33333333333337" y="1718.5" width="295.3333333333333" height="23" fill="white"/>
+<text x="625.0" y="1729" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">22. Trạng thái nhất quán; không có hai</text>
+<rect x="563.3333333333334" y="1741.5" width="123.33333333333333" height="23" fill="white"/>
+<text x="625.0" y="1752" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#17324D">khoản thu trùng</text>
+<polyline points="790,1775 460,1775" fill="none" stroke="#17324D" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,1770.205744613958 460,1775 468.77582561890375,1779.794255386042" fill="none" stroke="#17324D" stroke-width="1.4"/>
+<rect x="55" y="1794" width="1800" height="43" fill="#FFF8E7" stroke="#D7C38A"/>
+<text x="955.0" y="1810" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#625328">Nếu khách không đồng ý hoặc chưa đủ chính sách: giữ đề nghị chờ/từ chối, không chốt. Hoàn và chuyển tiền sang đơn mới phải dùng chung số dư; không dùng một khoản tiền hai lần. Timeout phải tra cùng k.</text>
+<text x="955.0" y="1885" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#52647A">Đọc từ trên xuống · Nét đứt: phản hồi · alt/opt: nhánh điều kiện · critical: xử lý nhất quán</text>
+</svg>

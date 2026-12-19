@@ -1,0 +1,89 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Đổi/hủy và dữ liệu tài chính
+class ChangeRequest <<read model>> {
++ id: ChangeId
++ bookingId: BookingId
++ kind: ChangeKind
++ status: ChangeStatus
+--
+}
+class Booking <<aggregate read model>> {
++ id: BookingId
++ status: BookingStatus
++ rowVersion: Int
++ currentRevision: BookingRevision?
+--
++ hasConfirmedSeat(): Boolean
+}
+class ChangeProposal <<immutable offered snapshot>> {
++ id: ProposalId
++ version: Int
++ replacementBookingId: BookingId?
++ acceptedAt: Instant?
+--
+}
+class ChargeEntry <<server entity>> {
++ bookingId: BookingId
++ delta: SignedVnd
++ kind: ChargeKind
+--
+}
+class MoneySummary <<read projection>> {
++ due: MoneyVnd
++ netFunds: MoneyVnd
++ remaining: MoneyVnd
++ excess: MoneyVnd
+--
+}
+class PaymentClaim <<read model>> {
++ id: ClaimId
++ bookingId: BookingId
++ claimed: MoneyVnd
++ status: ClaimStatus
+--
+}
+class RefundObligation <<restricted read model>> {
++ id: ObligationId
++ bookingId: BookingId
++ authorized: MoneyVnd
++ status: RefundStatus
+--
+}
+class PaymentReceipt <<restricted read model>> {
++ id: ReceiptId
++ originalBookingId: BookingId
++ amount: MoneyVnd
++ confirmedAt: Instant
+--
+}
+class FundPosting <<server entity>> {
++ receiptId: ReceiptId
++ bookingId: BookingId
++ delta: SignedVnd
++ movementKey: UUID?
+--
+}
+class RefundPayment <<restricted read model>> {
++ id: RefundId
++ obligationId: ObligationId
++ amount: MoneyVnd
++ paidAt: Instant
+--
+}
+Booking "1" -- "0..*" ChangeRequest : requests
+ChangeRequest "1" -- "0..*" ChangeProposal : versions
+ChangeProposal "0..*" -- "0..1" Booking : replacement
+Booking "1" -- "0..*" PaymentClaim : self-report
+Booking "1" -- "0..*" PaymentReceipt : original receipt
+Booking "1" -- "0..1" MoneySummary : projection
+Booking "1" -- "0..*" ChargeEntry : due ledger
+Booking "1" -- "0..*" RefundObligation : authorized refund
+RefundObligation "1" -- "0..*" RefundPayment : actual refunds
+PaymentReceipt "1" -- "1..*" FundPosting : source funds
+Booking "1" -- "0..*" FundPosting : allocated funds
+RefundPayment "0..1" -- "1..*" FundPosting : refund debits
+@enduml

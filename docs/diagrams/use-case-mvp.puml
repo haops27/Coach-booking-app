@@ -1,0 +1,74 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+actor "Người dùng" as User
+actor "Nhà xe" as Operator
+
+rectangle "ỨNG DỤNG ANDROID ĐẶT VÉ XE KHÁCH — MVP" {
+  usecase "Đăng nhập / đăng xuất" as Auth
+  usecase "Đăng ký / quản lý hồ sơ" as Account
+  usecase "Lập / sửa kế hoạch dự kiến" as Plan
+  usecase "Tạo / tham gia / quản lý\nnhóm cùng quê" as Group
+  usecase "Tìm và xem chi tiết chuyến" as Search
+  usecase "Gửi yêu cầu đặt chỗ" as Book
+  usecase "Khai báo người đi cùng,\nsố chỗ và hành lý" as Declare
+  usecase "Xem và phản hồi báo giá" as Accept
+  usecase "Khai báo đã chuyển tiền" as Payment
+  usecase "Xem yêu cầu, vé\nvà cập nhật chuyến" as MyTrips
+  usecase "Yêu cầu đổi / hủy\nvà xem kết quả" as Change
+  usecase "Liên hệ / chia sẻ\nthông tin chuyến" as Share
+
+  usecase "Quản lý chuyến, giá\nvà chính sách" as Manage
+  usecase "Xem danh sách /\nchi tiết yêu cầu" as Requests
+  usecase "Duyệt chỗ yêu cầu\nvà hành lý" as Review
+  usecase "Lập / gửi báo giá" as Quote
+  usecase "Xác nhận tiền đã nhận" as VerifyPay
+  usecase "Xác nhận chỗ" as Confirm
+  usecase "Kiểm tra sức chứa\nvà điều kiện xác nhận" as Conditions
+  usecase "Cập nhật giờ đi, điểm đón\nvà tình trạng chuyến" as Update
+  usecase "Xử lý yêu cầu đổi / hủy" as ProcessChange
+  usecase "Ghi nhận hoàn tiền\nthủ công" as Refund
+}
+
+User -- Auth
+Operator -- Auth
+User -- Account
+User -- Plan
+User -- Group
+User -- Search
+User -- Book
+User -- Accept
+User -- Payment
+User -- MyTrips
+User -- Change
+User -- Share
+
+Operator -- Manage
+Operator -- Requests
+Operator -- Review
+Operator -- Quote
+Operator -- VerifyPay
+Operator -- Confirm
+Operator -- Update
+Operator -- ProcessChange
+Operator -- Refund
+
+Book ..> Declare : <<include>>
+Confirm ..> Conditions : <<include>>
+
+note bottom of Conditions
+  Kiểm tra lại chỗ còn khả dụng;
+  khách đã đồng ý báo giá hiện hành;
+  hành lý và điều kiện tiền đã đạt.
+end note
+note bottom of Book
+  Đặt mỗi chiều bằng yêu cầu riêng.
+  Gửi yêu cầu chưa phải có vé.
+end note
+@enduml

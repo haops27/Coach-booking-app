@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2090" height="1840" viewBox="0 0 2090 1840">
+<rect width="100%" height="100%" fill="white"/>
+<text x="1045.0" y="37" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#17324D">ERD tổng quan nghiệp vụ</text>
+<text x="1045.0" y="80" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK: khóa chính · FK: khóa ngoại · ?: cho phép NULL · 1 / 0..1 / 0..N: số lượng tại mỗi đầu quan hệ</text>
+<text x="1045.0" y="112" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#52647A">Thuộc tính tiêu biểu; xem từ điển dữ liệu và ERD đầy đủ để có mọi trường, FK vai trò và con trỏ phiên bản.</text>
+<polyline points="420,690 430,690 580,690 590,690" fill="none" stroke="#346A9C" stroke-width="1.7"/>
+<rect x="443.6666666666667" y="672.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="450" y="680" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">1</text>
+<rect x="546.0" y="692.0" width="28.0" height="18" fill="white"/>
+<text x="560" y="700" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">0..N</text>
+<rect x="491.0" y="682.0" width="28.0" height="18" fill="white"/>
+<text x="505.0" y="690.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">R01</text>
+<polyline points="420,300 430,300 430,240 580,240 590,240" fill="none" stroke="#8A5A83" stroke-width="1.7"/>
+<rect x="443.6666666666667" y="282.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="450" y="290" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">1</text>
+<rect x="546.0" y="242.0" width="28.0" height="18" fill="white"/>
+<text x="560" y="250" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">0..N</text>
+<rect x="491.0" y="232.0" width="28.0" height="18" fill="white"/>
+<text x="505.0" y="240.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">R02</text>
+<polyline points="960,730 970,730 970,260 960,260" fill="none" stroke="#2D7A6B" stroke-width="1.7"/>
+<rect x="983.6666666666666" y="712.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="990" y="720" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">1</text>
+<rect x="976.0" y="262.0" width="28.0" height="18" fill="white"/>
+<text x="990" y="270" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">0..N</text>
+<rect x="956.0" y="487.0" width="28.0" height="18" fill="white"/>
+<text x="970.0" y="495.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">R03</text>
+<polyline points="960,280 970,280 1120,280 1120,260 1130,260" fill="none" stroke="#8D6B37" stroke-width="1.7"/>
+<rect x="983.6666666666666" y="262.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="990" y="270" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">1</text>
+<rect x="1086.0" y="262.0" width="28.0" height="18" fill="white"/>
+<text x="1100" y="270" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">0..N</text>
+<rect x="1031.0" y="272.0" width="28.0" height="18" fill="white"/>
+<text x="1045.0" y="280.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">R04</text>
+<polyline points="1500,300 1510,300 1660,300 1670,300" fill="none" stroke="#346A9C" stroke-width="1.7"/>
+<rect x="1523.6666666666667" y="282.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1530" y="290" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">1</text>
+<rect x="1627.0" y="302.0" width="26.0" height="18" fill="white"/>
+<text x="1640" y="310" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">0..1</text>
+<rect x="1571.0" y="292.0" width="28.0" height="18" fill="white"/>
+<text x="1585.0" y="300.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">R05</text>
+<polyline points="960,300 970,300 1120,300 1120,690 1130,690" fill="none" stroke="#8A5A83" stroke-width="1.7"/>
+<rect x="983.6666666666666" y="282.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="990" y="290" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">1</text>
+<rect x="1087.0" y="692.0" width="26.0" height="18" fill="white"/>
+<text x="1100" y="700" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">0..1</text>
+<rect x="1106.0" y="487.0" width="28.0" height="18" fill="white"/>
+<text x="1120.0" y="495.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">R06</text>
+<polyline points="960,780 970,780 1120,780 1120,730 1130,730" fill="none" stroke="#2D7A6B" stroke-width="1.7"/>
+<rect x="983.6666666666666" y="762.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="990" y="770" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">1</text>
+<rect x="1086.0" y="732.0" width="28.0" height="18" fill="white"/>
+<text x="1100" y="740" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">0..N</text>
+<rect x="1031.0" y="772.0" width="28.0" height="18" fill="white"/>
+<text x="1045.0" y="780.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">R07</text>
+<polyline points="1500,350 1510,350 1510,780 1500,780" fill="none" stroke="#8D6B37" stroke-width="1.7"/>
+<rect x="1523.6666666666667" y="332.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1530" y="340" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">1</text>
+<rect x="1516.0" y="782.0" width="28.0" height="18" fill="white"/>
+<text x="1530" y="790" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">0..N</text>
+<rect x="1496.0" y="557.0" width="28.0" height="18" fill="white"/>
+<text x="1510.0" y="565.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">R08</text>
+<polyline points="960,310 970,310 1110,310 1110,570 1660,570 1660,690 1670,690" fill="none" stroke="#346A9C" stroke-width="1.7"/>
+<rect x="983.6666666666666" y="292.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="990" y="300" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">1</text>
+<rect x="1626.0" y="692.0" width="28.0" height="18" fill="white"/>
+<text x="1640" y="700" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">0..N</text>
+<rect x="1371.0" y="562.0" width="28.0" height="18" fill="white"/>
+<text x="1385.0" y="570.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">R09</text>
+<polyline points="420,730 430,730 430,1120 420,1120" fill="none" stroke="#8A5A83" stroke-width="1.7"/>
+<rect x="443.6666666666667" y="712.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="450" y="720" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">1</text>
+<rect x="436.0" y="1122.0" width="28.0" height="18" fill="white"/>
+<text x="450" y="1130" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">0..N</text>
+<rect x="416.0" y="917.0" width="28.0" height="18" fill="white"/>
+<text x="430.0" y="925.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">R10</text>
+<polyline points="590,330 580,330 580,1160 430,1160 420,1160" fill="none" stroke="#2D7A6B" stroke-width="1.7"/>
+<rect x="553.6666666666666" y="312.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="560" y="320" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">1</text>
+<rect x="436.0" y="1162.0" width="28.0" height="18" fill="white"/>
+<text x="450" y="1170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">0..N</text>
+<rect x="566.0" y="737.0" width="28.0" height="18" fill="white"/>
+<text x="580.0" y="745.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">R11</text>
+<polyline points="960,350 970,350 1100,350 1100,1120 1120,1120 1130,1120" fill="none" stroke="#8D6B37" stroke-width="1.7"/>
+<rect x="983.6666666666666" y="332.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="990" y="340" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">1</text>
+<rect x="1086.0" y="1122.0" width="28.0" height="18" fill="white"/>
+<text x="1100" y="1130" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">0..N</text>
+<rect x="1086.0" y="727.0" width="28.0" height="18" fill="white"/>
+<text x="1100.0" y="735.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">R12</text>
+<polyline points="1670,730 1660,730 1660,1160 1510,1160 1500,1160" fill="none" stroke="#346A9C" stroke-width="1.7"/>
+<rect x="1627.0" y="712.0" width="26.0" height="18" fill="white"/>
+<text x="1640" y="720" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">0..1</text>
+<rect x="1517.0" y="1162.0" width="26.0" height="18" fill="white"/>
+<text x="1530" y="1170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">0..1</text>
+<rect x="1646.0" y="937.0" width="28.0" height="18" fill="white"/>
+<text x="1660.0" y="945.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">R13</text>
+<polyline points="1500,1210 1510,1210 1510,1120 1660,1120 1670,1120" fill="none" stroke="#8A5A83" stroke-width="1.7"/>
+<rect x="1523.6666666666667" y="1192.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1530" y="1200" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">1</text>
+<rect x="1626.0" y="1122.0" width="28.0" height="18" fill="white"/>
+<text x="1640" y="1130" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">0..N</text>
+<rect x="1571.0" y="1112.0" width="28.0" height="18" fill="white"/>
+<text x="1585.0" y="1120.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">R14</text>
+<polyline points="420,780 430,780 570,780 570,1000 1650,1000 1650,1160 1660,1160 1670,1160" fill="none" stroke="#2D7A6B" stroke-width="1.7"/>
+<rect x="443.6666666666667" y="762.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="450" y="770" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">1</text>
+<rect x="1626.0" y="1162.0" width="28.0" height="18" fill="white"/>
+<text x="1640" y="1170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">0..N</text>
+<rect x="1096.0" y="992.0" width="28.0" height="18" fill="white"/>
+<text x="1110.0" y="1000.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">R15</text>
+<polyline points="420,1210 430,1210 530,1210 530,1110 580,1110 590,1110" fill="none" stroke="#8D6B37" stroke-width="1.7"/>
+<rect x="443.6666666666667" y="1192.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="450" y="1200" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">1</text>
+<rect x="546.0" y="1112.0" width="28.0" height="18" fill="white"/>
+<text x="560" y="1120" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">0..N</text>
+<rect x="466.0" y="1202.0" width="28.0" height="18" fill="white"/>
+<text x="480.0" y="1210.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8D6B37">R16</text>
+<polyline points="960,370 970,370 980,370 980,1150 970,1150 960,1150" fill="none" stroke="#346A9C" stroke-width="1.7"/>
+<rect x="983.6666666666666" y="352.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="990" y="360" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">1</text>
+<rect x="976.0" y="1152.0" width="28.0" height="18" fill="white"/>
+<text x="990" y="1160" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">0..N</text>
+<rect x="966.0" y="752.0" width="28.0" height="18" fill="white"/>
+<text x="980.0" y="760.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">R17</text>
+<polyline points="1670,780 1660,780 1520,780 1520,990 990,990 990,1180 970,1180 960,1180" fill="none" stroke="#8A5A83" stroke-width="1.7"/>
+<rect x="1627.0" y="762.0" width="26.0" height="18" fill="white"/>
+<text x="1640" y="770" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">0..1</text>
+<rect x="976.0" y="1182.0" width="28.0" height="18" fill="white"/>
+<text x="990" y="1190" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">0..N</text>
+<rect x="1241.0" y="982.0" width="28.0" height="18" fill="white"/>
+<text x="1255.0" y="990.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">R18</text>
+<polyline points="1670,1210 1660,1210 1660,1310 970,1310 970,1220 960,1220" fill="none" stroke="#2D7A6B" stroke-width="1.7"/>
+<rect x="1627.0" y="1192.0" width="26.0" height="18" fill="white"/>
+<text x="1640" y="1200" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">0..1</text>
+<rect x="976.0" y="1222.0" width="28.0" height="18" fill="white"/>
+<text x="990" y="1230" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">0..N</text>
+<rect x="1301.0" y="1302.0" width="28.0" height="18" fill="white"/>
+<text x="1315.0" y="1310.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">R19</text>
+<rect x="50" y="150" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="50" y="150" width="370" height="39" fill="#E8F1FA" stroke="#536C86"/>
+<text x="235.0" y="170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">users</text>
+<text x="64" y="210" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="64" y="234" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    auth_subject</text>
+<text x="64" y="258" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    email_normalized</text>
+<text x="64" y="282" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    display_name</text>
+<text x="64" y="306" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="235.0" y="426" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">9 trường · identity</text>
+<rect x="590" y="150" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="590" y="150" width="370" height="39" fill="#EEF0FD" stroke="#536C86"/>
+<text x="775.0" y="170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">bookings</text>
+<text x="604" y="210" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="604" y="234" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  owner_id</text>
+<text x="604" y="258" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  trip_id</text>
+<text x="604" y="282" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  current_revision_id?</text>
+<text x="604" y="306" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  current_quote_id?</text>
+<text x="604" y="330" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="775.0" y="426" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">12 trường · booking</text>
+<rect x="1130" y="150" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="1130" y="150" width="370" height="39" fill="#F4EDFA" stroke="#536C86"/>
+<text x="1315.0" y="170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">quotes</text>
+<text x="1144" y="210" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="1144" y="234" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  booking_id</text>
+<text x="1144" y="258" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  revision_id</text>
+<text x="1144" y="282" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    version_no</text>
+<text x="1144" y="306" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    total_vnd?</text>
+<text x="1144" y="330" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    prepay_vnd?</text>
+<text x="1144" y="354" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="1315.0" y="426" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">12 trường · quote</text>
+<rect x="1670" y="150" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="1670" y="150" width="370" height="39" fill="#F4EDFA" stroke="#536C86"/>
+<text x="1855.0" y="170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">quote_acceptances</text>
+<text x="1684" y="210" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="1684" y="234" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  quote_id</text>
+<text x="1684" y="258" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  accepted_by</text>
+<text x="1684" y="282" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    accepted_at</text>
+<text x="1855.0" y="426" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">5 trường · quote</text>
+<rect x="50" y="580" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="50" y="580" width="370" height="39" fill="#E8F1FA" stroke="#536C86"/>
+<text x="235.0" y="600" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">operators</text>
+<text x="64" y="640" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="64" y="664" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    name</text>
+<text x="64" y="688" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    contact_phone</text>
+<text x="64" y="712" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="64" y="736" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    row_version</text>
+<text x="235.0" y="856" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">7 trường · identity</text>
+<rect x="590" y="580" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="590" y="580" width="370" height="39" fill="#E8F6F5" stroke="#536C86"/>
+<text x="775.0" y="600" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">trips</text>
+<text x="604" y="640" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="604" y="664" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  operator_id</text>
+<text x="604" y="688" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  route_id</text>
+<text x="604" y="712" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    departure_at</text>
+<text x="604" y="736" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    sellable_capacity</text>
+<text x="604" y="760" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="775.0" y="856" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">13 trường · travel</text>
+<rect x="1130" y="580" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="1130" y="580" width="370" height="39" fill="#EEF0FD" stroke="#536C86"/>
+<text x="1315.0" y="600" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">seat_allocations</text>
+<text x="1144" y="640" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="1144" y="664" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  booking_id</text>
+<text x="1144" y="688" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  trip_id</text>
+<text x="1144" y="712" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  revision_id</text>
+<text x="1144" y="736" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    seat_count</text>
+<text x="1144" y="760" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="1315.0" y="856" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">12 trường · booking</text>
+<rect x="1670" y="580" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="1670" y="580" width="370" height="39" fill="#FFF3DF" stroke="#536C86"/>
+<text x="1855.0" y="600" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">change_requests</text>
+<text x="1684" y="640" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="1684" y="664" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  booking_id</text>
+<text x="1684" y="688" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    kind</text>
+<text x="1684" y="712" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  accepted_proposal_id?</text>
+<text x="1684" y="736" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="1855.0" y="856" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">11 trường · change</text>
+<rect x="50" y="1010" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="50" y="1010" width="370" height="39" fill="#FCEDED" stroke="#536C86"/>
+<text x="235.0" y="1030" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">payment_receipts</text>
+<text x="64" y="1070" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="64" y="1094" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  operator_id</text>
+<text x="64" y="1118" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  original_booking_id</text>
+<text x="64" y="1142" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    amount_vnd</text>
+<text x="64" y="1166" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    dedupe_reference</text>
+<text x="235.0" y="1286" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">10 trường · money</text>
+<rect x="590" y="1010" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="590" y="1010" width="370" height="39" fill="#FCEDED" stroke="#536C86"/>
+<text x="775.0" y="1030" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">fund_postings</text>
+<text x="604" y="1070" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="604" y="1094" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  receipt_id</text>
+<text x="604" y="1118" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  booking_id</text>
+<text x="604" y="1142" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    delta_vnd</text>
+<text x="604" y="1166" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    kind</text>
+<text x="604" y="1190" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    movement_key?</text>
+<text x="604" y="1214" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  refund_payment_id?</text>
+<text x="775.0" y="1286" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">10 trường · money</text>
+<rect x="1130" y="1010" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="1130" y="1010" width="370" height="39" fill="#FCEDED" stroke="#536C86"/>
+<text x="1315.0" y="1030" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">refund_obligations</text>
+<text x="1144" y="1070" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="1144" y="1094" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  booking_id</text>
+<text x="1144" y="1118" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  change_request_id?</text>
+<text x="1144" y="1142" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    authorized_vnd</text>
+<text x="1144" y="1166" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="1315.0" y="1286" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">9 trường · money</text>
+<rect x="1670" y="1010" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="1670" y="1010" width="370" height="39" fill="#FCEDED" stroke="#536C86"/>
+<text x="1855.0" y="1030" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">refund_payments</text>
+<text x="1684" y="1070" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="1684" y="1094" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  obligation_id</text>
+<text x="1684" y="1118" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    amount_vnd</text>
+<text x="1684" y="1142" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    dedupe_reference</text>
+<text x="1855.0" y="1286" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">10 trường · money</text>
+<text x="55" y="1340" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">Danh sách quan hệ trong góc nhìn này (Rxx trên đường nối):</text>
+<text x="55.0" y="1380" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R01  operators.id — trips.operator_id</text>
+<text x="1100.0" y="1380" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R02  users.id — bookings.owner_id</text>
+<text x="55.0" y="1418" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R03  trips.id — bookings.trip_id</text>
+<text x="1100.0" y="1418" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R04  bookings.id — quotes.booking_id</text>
+<text x="55.0" y="1456" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R05  quotes.id — quote_acceptances.quote_id</text>
+<text x="1100.0" y="1456" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R06  bookings.id — seat_allocations.booking_id</text>
+<text x="55.0" y="1494" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R07  trips.id — seat_allocations.trip_id</text>
+<text x="1100.0" y="1494" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R08  quotes.id — seat_allocations.quote_id</text>
+<text x="55.0" y="1532" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R09  bookings.id — change_requests.booking_id</text>
+<text x="1100.0" y="1532" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R10  operators.id — payment_receipts.operator_id</text>
+<text x="55.0" y="1570" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R11  bookings.id — payment_receipts.original_booking_id</text>
+<text x="1100.0" y="1570" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R12  bookings.id — refund_obligations.booking_id</text>
+<text x="55.0" y="1608" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R13  change_requests.id — refund_obligations.change_request_id</text>
+<text x="1100.0" y="1608" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R14  refund_obligations.id — refund_payments.obligation_id</text>
+<text x="55.0" y="1646" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R15  operators.id — refund_payments.operator_id</text>
+<text x="1100.0" y="1646" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R16  payment_receipts.id — fund_postings.receipt_id</text>
+<text x="55.0" y="1684" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R17  bookings.id — fund_postings.booking_id</text>
+<text x="1100.0" y="1684" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R18  change_requests.id — fund_postings.change_request_id</text>
+<text x="55.0" y="1722" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R19  refund_payments.id — fund_postings.refund_payment_id</text>
+<text x="1045.0" y="1820" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#52647A">Thiết kế MVP · FK ghép và ràng buộc tổng hợp xem schema.postgresql.sql / DATABASE_DESIGN.md</text>
+</svg>

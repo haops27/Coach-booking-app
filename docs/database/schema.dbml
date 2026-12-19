@@ -1,0 +1,459 @@
+// Logical ERD. PostgreSQL SQL is authoritative for CHECK, partial indexes, composite FK and triggers.
+Table users {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  auth_subject text [not null, note: 'Định danh duy nhất của tài khoản trong Auth']
+  email_normalized text [not null, note: 'Email đã chuẩn hóa lowercase/trim']
+  display_name text [not null]
+  phone text [not null]
+  status text [not null, note: 'Trạng thái: ACTIVE LOCKED DISABLED']
+  row_version integer [not null, note: 'Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ']
+  updated_at timestamptz [not null, note: 'Dịch vụ phải cập nhật khi thay đổi']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table operators {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  name text [not null]
+  contact_phone text [not null]
+  status text [not null, note: 'Trạng thái: ACTIVE SUSPENDED']
+  row_version integer [not null, note: 'Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ']
+  updated_at timestamptz [not null, note: 'Dịch vụ phải cập nhật khi thay đổi']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table operator_staff {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  operator_id uuid [not null, note: 'Khóa ngoại tới operators']
+  user_id uuid [not null, note: 'Khóa ngoại tới users']
+  scope text [not null]
+  can_manage_trips boolean [not null]
+  can_review boolean [not null]
+  can_confirm_seats boolean [not null]
+  can_receive_money boolean [not null]
+  can_refund boolean [not null]
+  can_process_changes boolean [not null]
+  can_update_trip boolean [not null]
+  status text [not null, note: 'Trạng thái: ACTIVE REVOKED']
+  row_version integer [not null, note: 'Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table locations {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  code text [not null]
+  name text [not null]
+  parent_id uuid [note: 'Khóa ngoại tới locations']
+  status text [not null, note: 'Trạng thái: ACTIVE INACTIVE']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table routes {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  origin_id uuid [not null, note: 'Khóa ngoại tới locations']
+  destination_id uuid [not null, note: 'Khóa ngoại tới locations']
+  name text [not null]
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table trips {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  operator_id uuid [not null, note: 'Khóa ngoại tới operators']
+  route_id uuid [not null, note: 'Khóa ngoại tới routes']
+  code text [not null]
+  departure_at timestamptz [not null]
+  arrival_estimate_at timestamptz
+  sellable_capacity integer [not null]
+  base_fare_vnd bigint [not null]
+  current_policy_id uuid [note: 'Khóa ngoại tới trip_policies']
+  status text [not null, note: 'Trạng thái: DRAFT OPEN CLOSED DEPARTED COMPLETED CANCELLED']
+  row_version integer [not null, note: 'Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ']
+  updated_at timestamptz [not null, note: 'Dịch vụ phải cập nhật khi thay đổi']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table trip_staff {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  operator_id uuid [not null, note: 'Khóa ngoại tới operators']
+  staff_id uuid [not null, note: 'Khóa ngoại tới operator_staff']
+  trip_id uuid [not null, note: 'Khóa ngoại tới trips']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table trip_stops {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  trip_id uuid [not null, note: 'Khóa ngoại tới trips']
+  sequence_no integer [not null]
+  name text [not null]
+  address_text text [not null]
+  can_pickup boolean [not null]
+  can_dropoff boolean [not null]
+  planned_at timestamptz
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table trip_policies {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  trip_id uuid [not null, note: 'Khóa ngoại tới trips']
+  version_no integer [not null]
+  child_rules text [not null]
+  luggage_rules text [not null]
+  change_cancel_rules text [not null]
+  allow_cash_on_board boolean [not null]
+  allow_bank_transfer boolean [not null]
+  prepay_required boolean [not null]
+  payee_snapshot jsonb [not null, note: 'Chủ thể nhận tiền và thông tin công bố; dữ liệu mẫu trong demo']
+  created_by uuid [not null, note: 'Khóa ngoại tới users']
+  published_at timestamptz
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table travel_plans {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  owner_id uuid [not null, note: 'Khóa ngoại tới users']
+  origin_id uuid [not null, note: 'Khóa ngoại tới locations']
+  destination_id uuid [not null, note: 'Khóa ngoại tới locations']
+  expected_date date [note: 'NULL = chưa biết ngày']
+  expected_people integer
+  status text [not null, note: 'Trạng thái: ACTIVE DELETED']
+  row_version integer [not null, note: 'Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ']
+  updated_at timestamptz [not null, note: 'Dịch vụ phải cập nhật khi thay đổi']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table travel_groups {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  owner_id uuid [not null, note: 'Khóa ngoại tới users']
+  destination_id uuid [not null, note: 'Khóa ngoại tới locations']
+  name text [not null]
+  expected_date date
+  meeting_point text
+  invite_code_hash text [not null, note: 'Hash mã mời ngẫu nhiên đủ mạnh; không lưu mã dễ đoán']
+  status text [not null, note: 'Trạng thái: OPEN CLOSED']
+  row_version integer [not null, note: 'Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ']
+  updated_at timestamptz [not null, note: 'Dịch vụ phải cập nhật khi thay đổi']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table group_members {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  group_id uuid [not null, note: 'Khóa ngoại tới travel_groups']
+  user_id uuid [not null, note: 'Khóa ngoại tới users']
+  status text [not null, note: 'Trạng thái: ACTIVE LEFT']
+  left_at timestamptz
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table bookings {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  owner_id uuid [not null, note: 'Khóa ngoại tới users']
+  trip_id uuid [not null, note: 'Khóa ngoại tới trips']
+  group_id uuid [note: 'Khóa ngoại tới travel_groups']
+  plan_id uuid [note: 'Khóa ngoại tới travel_plans']
+  code text [not null]
+  current_revision_id uuid [note: 'Khóa ngoại tới booking_revisions']
+  current_quote_id uuid [note: 'Khóa ngoại tới quotes']
+  status text [not null, note: 'Trạng thái: DRAFT PENDING_REVIEW NEEDS_EDIT WAITING_CUSTOMER WAITING_CONFIRMATION CONFIRMED REJECTED CANCELLED COMPLETED']
+  row_version integer [not null, note: 'Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ']
+  updated_at timestamptz [not null, note: 'Dịch vụ phải cập nhật khi thay đổi']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table booking_revisions {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  booking_id uuid [not null, note: 'Khóa ngoại tới bookings']
+  trip_id uuid [not null, note: 'Khóa ngoại tới trips']
+  revision_no integer [not null]
+  policy_id uuid [not null, note: 'Khóa ngoại tới trip_policies']
+  pickup_stop_id uuid [not null, note: 'Khóa ngoại tới trip_stops']
+  dropoff_stop_id uuid [not null, note: 'Khóa ngoại tới trip_stops']
+  contact_name text [not null]
+  contact_phone text [not null]
+  seat_count integer [not null]
+  stop_snapshot jsonb [not null, note: 'Tên/địa chỉ/giờ đón trả tại lúc gửi']
+  submitted_by uuid [not null, note: 'Khóa ngoại tới users']
+  submitted_at timestamptz [not null]
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table passengers {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  revision_id uuid [not null, note: 'Khóa ngoại tới booking_revisions']
+  sequence_no integer [not null]
+  display_name text [not null]
+  age_band text [note: 'Chỉ thu khi chính sách cần; không bắt ngày sinh/giấy tờ']
+  is_booker boolean [not null]
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table luggage_items {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  revision_id uuid [not null, note: 'Khóa ngoại tới booking_revisions']
+  item_no integer [not null]
+  piece_count integer [not null]
+  description text [not null]
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table booking_reviews {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  revision_id uuid [not null, note: 'Khóa ngoại tới booking_revisions']
+  reviewed_by uuid [not null, note: 'Khóa ngoại tới users']
+  review_no integer [not null]
+  decision text [not null]
+  reason text
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table luggage_decisions {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  review_id uuid [not null, note: 'Khóa ngoại tới booking_reviews']
+  revision_id uuid [not null, note: 'Khóa ngoại tới booking_revisions']
+  luggage_item_id uuid [not null, note: 'Khóa ngoại tới luggage_items']
+  accepted_pieces integer [not null]
+  decision text [not null]
+  note text
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table quotes {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  booking_id uuid [not null, note: 'Khóa ngoại tới bookings']
+  revision_id uuid [not null, note: 'Khóa ngoại tới booking_revisions']
+  review_id uuid [not null, note: 'Khóa ngoại tới booking_reviews']
+  version_no integer [not null]
+  total_vnd bigint
+  prepay_vnd bigint
+  terms_snapshot jsonb [not null, note: 'Điều kiện tiền, người nhận, đổi/hủy đã công bố cho báo giá này']
+  created_by uuid [not null, note: 'Khóa ngoại tới users']
+  status text [not null, note: 'Trạng thái: DRAFT OFFERED SUPERSEDED WITHDRAWN']
+  offered_at timestamptz
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table quote_lines {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  quote_id uuid [not null, note: 'Khóa ngoại tới quotes']
+  line_no integer [not null]
+  kind text [not null]
+  description text [not null]
+  amount_vnd bigint
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table quote_acceptances {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  quote_id uuid [not null, note: 'Khóa ngoại tới quotes']
+  accepted_by uuid [not null, note: 'Khóa ngoại tới users']
+  accepted_at timestamptz [not null]
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table seat_allocations {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  booking_id uuid [not null, note: 'Khóa ngoại tới bookings']
+  trip_id uuid [not null, note: 'Khóa ngoại tới trips']
+  revision_id uuid [not null, note: 'Khóa ngoại tới booking_revisions']
+  quote_id uuid [not null, note: 'Khóa ngoại tới quotes']
+  seat_count integer [not null]
+  confirmation_code text [not null]
+  status text [not null, note: 'Trạng thái: ACTIVE RELEASED CONSUMED']
+  confirmed_by uuid [not null, note: 'Khóa ngoại tới users']
+  confirmed_at timestamptz [not null]
+  released_at timestamptz
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table change_requests {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  booking_id uuid [not null, note: 'Khóa ngoại tới bookings']
+  requested_by uuid [not null, note: 'Khóa ngoại tới users']
+  kind text [not null]
+  reason text [not null]
+  accepted_proposal_id uuid [note: 'Khóa ngoại tới change_proposals']
+  status text [not null, note: 'Trạng thái: PENDING WAITING_CUSTOMER ACCEPTED REJECTED WITHDRAWN']
+  resolved_by uuid [note: 'Khóa ngoại tới users']
+  resolved_at timestamptz
+  row_version integer [not null, note: 'Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table change_proposals {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  change_request_id uuid [not null, note: 'Khóa ngoại tới change_requests']
+  version_no integer [not null]
+  replacement_booking_id uuid [note: 'Khóa ngoại tới bookings']
+  replacement_quote_id uuid [note: 'Khóa ngoại tới quotes']
+  cancellation_fee_vnd bigint [not null]
+  refund_estimate_vnd bigint [not null]
+  terms text [not null]
+  created_by uuid [not null, note: 'Khóa ngoại tới users']
+  accepted_by uuid [note: 'Khóa ngoại tới users']
+  accepted_at timestamptz
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table payment_claims {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  booking_id uuid [not null, note: 'Khóa ngoại tới bookings']
+  claimed_by uuid [not null, note: 'Khóa ngoại tới users']
+  claimed_vnd bigint [not null]
+  claimed_paid_at timestamptz [not null]
+  reference_text text [not null]
+  status text [not null, note: 'Trạng thái: PENDING NEEDS_REVIEW MATCHED REJECTED']
+  review_note text
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table payment_receipts {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  operator_id uuid [not null, note: 'Khóa ngoại tới operators']
+  original_booking_id uuid [not null, note: 'Khóa ngoại tới bookings']
+  claim_id uuid [note: 'Khóa ngoại tới payment_claims']
+  amount_vnd bigint [not null]
+  method text [not null]
+  dedupe_reference text [not null, note: 'Khóa giao dịch chuẩn hóa trong phạm vi nhà xe/phương thức; tiền mặt dùng số biên nhận']
+  received_at timestamptz [not null]
+  confirmed_by uuid [not null, note: 'Khóa ngoại tới users']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table charge_entries {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  booking_id uuid [not null, note: 'Khóa ngoại tới bookings']
+  delta_vnd bigint [not null, note: 'Có dấu: khởi tạo giá, điều chỉnh hủy/đổi']
+  kind text [not null]
+  quote_id uuid [note: 'Khóa ngoại tới quotes']
+  change_request_id uuid [note: 'Khóa ngoại tới change_requests']
+  reason text [not null]
+  created_by uuid [not null, note: 'Khóa ngoại tới users']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table refund_obligations {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  booking_id uuid [not null, note: 'Khóa ngoại tới bookings']
+  change_request_id uuid [note: 'Khóa ngoại tới change_requests']
+  authorized_vnd bigint [not null]
+  reason text [not null]
+  authorized_by uuid [not null, note: 'Khóa ngoại tới users']
+  status text [not null, note: 'Trạng thái: OPEN CLOSED VOID']
+  row_version integer [not null, note: 'Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table refund_payments {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  obligation_id uuid [not null, note: 'Khóa ngoại tới refund_obligations']
+  operator_id uuid [not null, note: 'Khóa ngoại tới operators']
+  amount_vnd bigint [not null]
+  method text [not null]
+  dedupe_reference text [not null]
+  recipient_snapshot jsonb [not null]
+  paid_at timestamptz [not null]
+  confirmed_by uuid [not null, note: 'Khóa ngoại tới users']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table fund_postings {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  receipt_id uuid [not null, note: 'Khóa ngoại tới payment_receipts']
+  booking_id uuid [not null, note: 'Khóa ngoại tới bookings']
+  delta_vnd bigint [not null, note: 'ALLOCATE/TRANSFER_IN dương; TRANSFER_OUT/REFUND âm']
+  kind text [not null]
+  movement_key uuid [note: 'Ghép cặp chuyển OUT/IN theo từng receipt']
+  change_request_id uuid [note: 'Khóa ngoại tới change_requests']
+  refund_payment_id uuid [note: 'Khóa ngoại tới refund_payments']
+  created_by uuid [not null, note: 'Khóa ngoại tới users']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table trip_updates {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  trip_id uuid [not null, note: 'Khóa ngoại tới trips']
+  created_by uuid [not null, note: 'Khóa ngoại tới users']
+  kind text [not null]
+  message text [not null]
+  arrival_estimate_at timestamptz
+  corrects_update_id uuid [note: 'Khóa ngoại tới trip_updates']
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table operation_requests {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  actor_id uuid [not null, note: 'Khóa ngoại tới users']
+  operation_type text [not null]
+  client_key text [not null]
+  payload_hash text [not null]
+  status text [not null, note: 'Trạng thái: PROCESSING SUCCEEDED FAILED']
+  result_payload jsonb [note: 'Kết quả tối thiểu để trả lại đúng actor; không chứa token/mật khẩu']
+  completed_at timestamptz
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Table audit_events {
+  id uuid [pk, note: 'UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ']
+  actor_id uuid [note: 'Khóa ngoại tới users']
+  operation_id uuid [note: 'Khóa ngoại tới operation_requests']
+  action text [not null]
+  entity_type text [not null]
+  entity_id uuid [not null, note: 'Tham chiếu đa hình có chủ ý, không FK; không dùng để cấp quyền']
+  before_data jsonb
+  after_data jsonb
+  created_at timestamptz [not null, note: 'Thời điểm tạo, lưu có múi giờ']
+}
+Ref: operators.id < operator_staff.operator_id
+Ref: users.id < operator_staff.user_id
+Ref: locations.id < locations.parent_id
+Ref: locations.id < routes.origin_id
+Ref: locations.id < routes.destination_id
+Ref: operators.id < trips.operator_id
+Ref: routes.id < trips.route_id
+Ref: trip_policies.id < trips.current_policy_id
+Ref: operators.id < trip_staff.operator_id
+Ref: operator_staff.id < trip_staff.staff_id
+Ref: trips.id < trip_staff.trip_id
+Ref: trips.id < trip_stops.trip_id
+Ref: trips.id < trip_policies.trip_id
+Ref: users.id < trip_policies.created_by
+Ref: users.id < travel_plans.owner_id
+Ref: locations.id < travel_plans.origin_id
+Ref: locations.id < travel_plans.destination_id
+Ref: users.id < travel_groups.owner_id
+Ref: locations.id < travel_groups.destination_id
+Ref: travel_groups.id < group_members.group_id
+Ref: users.id < group_members.user_id
+Ref: users.id < bookings.owner_id
+Ref: trips.id < bookings.trip_id
+Ref: travel_groups.id < bookings.group_id
+Ref: travel_plans.id < bookings.plan_id
+Ref: booking_revisions.id < bookings.current_revision_id
+Ref: quotes.id < bookings.current_quote_id
+Ref: bookings.id < booking_revisions.booking_id
+Ref: trips.id < booking_revisions.trip_id
+Ref: trip_policies.id < booking_revisions.policy_id
+Ref: trip_stops.id < booking_revisions.pickup_stop_id
+Ref: trip_stops.id < booking_revisions.dropoff_stop_id
+Ref: users.id < booking_revisions.submitted_by
+Ref: booking_revisions.id < passengers.revision_id
+Ref: booking_revisions.id < luggage_items.revision_id
+Ref: booking_revisions.id < booking_reviews.revision_id
+Ref: users.id < booking_reviews.reviewed_by
+Ref: booking_reviews.id < luggage_decisions.review_id
+Ref: booking_revisions.id < luggage_decisions.revision_id
+Ref: luggage_items.id < luggage_decisions.luggage_item_id
+Ref: bookings.id < quotes.booking_id
+Ref: booking_revisions.id < quotes.revision_id
+Ref: booking_reviews.id < quotes.review_id
+Ref: users.id < quotes.created_by
+Ref: quotes.id < quote_lines.quote_id
+Ref: quotes.id - quote_acceptances.quote_id
+Ref: users.id < quote_acceptances.accepted_by
+Ref: bookings.id - seat_allocations.booking_id
+Ref: trips.id < seat_allocations.trip_id
+Ref: booking_revisions.id < seat_allocations.revision_id
+Ref: quotes.id < seat_allocations.quote_id
+Ref: users.id < seat_allocations.confirmed_by
+Ref: bookings.id < change_requests.booking_id
+Ref: users.id < change_requests.requested_by
+Ref: change_proposals.id < change_requests.accepted_proposal_id
+Ref: users.id < change_requests.resolved_by
+Ref: change_requests.id < change_proposals.change_request_id
+Ref: bookings.id < change_proposals.replacement_booking_id
+Ref: quotes.id < change_proposals.replacement_quote_id
+Ref: users.id < change_proposals.created_by
+Ref: users.id < change_proposals.accepted_by
+Ref: bookings.id < payment_claims.booking_id
+Ref: users.id < payment_claims.claimed_by
+Ref: operators.id < payment_receipts.operator_id
+Ref: bookings.id < payment_receipts.original_booking_id
+Ref: payment_claims.id - payment_receipts.claim_id
+Ref: users.id < payment_receipts.confirmed_by
+Ref: bookings.id < charge_entries.booking_id
+Ref: quotes.id < charge_entries.quote_id
+Ref: change_requests.id < charge_entries.change_request_id
+Ref: users.id < charge_entries.created_by
+Ref: bookings.id < refund_obligations.booking_id
+Ref: change_requests.id - refund_obligations.change_request_id
+Ref: users.id < refund_obligations.authorized_by
+Ref: refund_obligations.id < refund_payments.obligation_id
+Ref: operators.id < refund_payments.operator_id
+Ref: users.id < refund_payments.confirmed_by
+Ref: payment_receipts.id < fund_postings.receipt_id
+Ref: bookings.id < fund_postings.booking_id
+Ref: change_requests.id < fund_postings.change_request_id
+Ref: refund_payments.id < fund_postings.refund_payment_id
+Ref: users.id < fund_postings.created_by
+Ref: trips.id < trip_updates.trip_id
+Ref: users.id < trip_updates.created_by
+Ref: trip_updates.id < trip_updates.corrects_update_id
+Ref: users.id < operation_requests.actor_id
+Ref: users.id < audit_events.actor_id
+Ref: operation_requests.id < audit_events.operation_id

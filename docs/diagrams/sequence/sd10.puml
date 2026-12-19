@@ -1,0 +1,50 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD10 — Khai báo chuyển tiền và xác nhận thực nhận
+actor "Người dùng" as u
+participant "Android khách" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+participant "Android nhà xe" as b
+actor "Nhà xe" as n
+u -> a : Xem người nhận và điều kiện thanh toán
+note over u, n
+Chuyển tiền thực hiện bên ngoài ứng dụng; demo dùng dữ liệu giả. Không gọi cổng thanh toán, không
+giữ tiền nền tảng.
+end note
+u -> a : Nhập số tiền, thời điểm, tham chiếu; gửi khai báo
+a -> s : Khai báo tiền với mã thao tác
+s -> d : Kiểm tra quyền; lưu Chờ kiểm tra, chưa tăng tiền đã nhận
+s --> a : Đã nhận khai báo; chưa xác nhận chỗ
+n -> b : Mở yêu cầu/khai báo
+b -> s : Lấy hồ sơ đối soát theo quyền
+s --> b : Tổng, đã nhận, còn trả và khai báo
+note over u, n
+Nhân viên kiểm tra khoản tiền thực nhận ngoài ứng dụng trước khi xác nhận.
+end note
+alt Đã xác minh khoản nhận
+n -> b : Xác nhận tiền thực nhận và tham chiếu
+b -> s : Ghi nhận giao dịch với mã thao tác
+critical Chống ghi trùng giao dịch và cập nhật số dư
+s -> d : Kiểm tra quyền thu; tham chiếu, số tiền, số dư; ghi giao dịch một lần
+d --> s : Kết quả đã ghi / bản ghi cũ / cần đối soát
+end
+s --> b : Tiền đã nhận; chỗ giữ nguyên
+else Chưa xác minh hoặc dữ liệu không khớp
+n -> b : Ghi cần bổ sung / tiếp tục kiểm tra
+b -> s : Lưu kết quả đối soát; không cộng tiền
+s -> d : Cập nhật hồ sơ chờ kiểm tra
+end
+u -> a : Làm mới yêu cầu
+a -> s : Lấy trạng thái tiền
+s --> a : Đã nhận, còn phải trả hoặc khoản thừa
+note over u, n
+Tiền tới sau hủy/hết chỗ vẫn phải được ghi và đối soát, không tự khôi phục vé. Tiền mặt hợp lệ dùng
+cùng bước ghi thực nhận. Timeout: đối soát như SD08; không yêu cầu chuyển tiền lần nữa.
+end note
+@enduml

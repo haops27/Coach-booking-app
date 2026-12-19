@@ -1,0 +1,34 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD05 — Lập, sửa và xóa kế hoạch dự kiến
+actor "Người dùng" as u
+participant "Ứng dụng Android" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+u -> a : Nhập nơi đi/đến; ngày hoặc Chưa biết ngày
+a -> a : Kiểm tra và lưu nháp theo tài khoản
+alt Có mạng; người dùng chọn lưu
+a -> s : Tạo/sửa kế hoạch với mã thao tác và phiên bản
+s -> d : Kiểm tra chủ sở hữu, dữ liệu; lưu kế hoạch
+d --> s : Mã kế hoạch / phiên bản
+s --> a : Đã lưu
+a --> u : Nhu cầu dự kiến — chưa giữ chỗ
+else Offline
+a --> u : Đã lưu nháp — chưa đồng bộ
+end
+opt Người dùng xóa kế hoạch và xác nhận
+u -> a : Xác nhận xóa
+a -> s : Xóa kế hoạch của mình
+s -> d : Kiểm tra quyền; đánh dấu xóa
+s --> a : Đã xóa; đơn đặt chỗ cũ giữ nguyên
+end
+note over u, d
+Khi đã biết ngày: mở tìm chuyến với bộ lọc điền sẵn (SD07). Dữ liệu sai phải sửa trước lưu. Timeout
+sau gửi: đối soát như SD08, không tạo kế hoạch trùng.
+end note
+@enduml

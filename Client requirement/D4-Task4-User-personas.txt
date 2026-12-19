@@ -1,0 +1,100 @@
+TASK 4 — USER PERSONAS
+Đề tài D4 | Nhóm New Folder | 15/11/2026
+
+1. CƠ SỞ VÀ CÁCH SỬ DỤNG
+
+Các persona phân tích dưới đây đại diện những nhu cầu khác nhau, dựa trên sáu nhân vật của phiên phỏng vấn mô phỏng. Tên/tuổi là thông tin nhân vật; đây không phải hồ sơ người thật hay phân khúc đã được nghiên cứu đại diện. Đặc điểm nền từ đề bài được ghi riêng; không bổ sung thu nhập, học vấn, tình trạng sức khỏe hoặc thói quen chưa có dữ liệu. Một người thực tế có thể đồng thời thuộc nhiều nhóm nhu cầu.
+
+[PVn] chỉ lượt n trong D4-NewFolder-nhat-ky-giang-vien.txt. FR/N/US tham chiếu báo cáo Task 4 và tài liệu stories kèm theo. Những hệ quả thiết kế là đề xuất, chưa được người dùng xác nhận. Cấu trúc dựa trên hướng dẫn 1-User personas.docx: người dùng là ai, mục tiêu chính và rào cản; bổ sung bối cảnh, hành vi và nhu cầu để phục vụ thiết kế.
+
+P01 — HƯƠNG: NGƯỜI ĐẶT CHUYẾN CẦN LINH HOẠT VÀ GIÁ RÕ
+
+Hồ sơ nền: nhân vật 24 tuổi; công nhân điện tử quê Nghệ An, làm tại Bắc Ninh theo hồ sơ đề bài. Không suy diễn số năm chưa về quê từ lời kể không nhất quán giữa đề bài và PV4.
+Mục tiêu chính: tìm chuyến phù hợp ngày nghỉ, biết trước số tiền cần trả và báo người nhà khi lịch trình thay đổi.
+Bối cảnh: dùng điện thoại rẻ vào tối muộn ở phòng ở chung; ít data, bộ nhớ đầy, pin yếu và Wi-Fi chập chờn [PV1].
+Hành vi: xem giá/nhắn tin trên Zalo; đợi công ty báo lịch trước khi chốt; trong tình huống xe hỏng sẽ gọi mẹ trước [PV1,2,5].
+Động lực: về gặp gia đình và giảm bất định về lịch/chi phí; đây là tổng hợp từ PV2–5.
+Rào cản: chưa biết ngày nghỉ sớm; ngại cài thêm ứng dụng; mất tin tưởng khi giá thay đổi hoặc có phí muộn [PV1–3].
+Trích dẫn: “Cái em sợ là giá không rõ ràng thôi.” [PV3]
+Nhu cầu thiết kế: nhu cầu dự kiến không chiếm chỗ; tổng phí dễ kiểm tra; trạng thái rõ; tiếp tục được khi mất mạng; gọi người thân dễ tìm.
+Tình huống sử dụng đề xuất: ghi ngày dự kiến, trở lại chọn chuyến khi có lịch nghỉ, kiểm tra báo giá và xác nhận; xem tin chuyến trước khi gọi nhà.
+Liên kết: N01–N04,N08; FR01,FR03,FR05–FR09; US01,US05,US06,US08,US10.
+Cần kiểm chứng: khả năng hiểu trạng thái và phí; thiết bị thực tế; nhu cầu mở liên kết trong Zalo.
+
+P02 — LAN: PHỤ HUYNH ĐI CÙNG CON VÀ NHIỀU HÀNH LÝ
+
+Hồ sơ nền: nhân vật 38 tuổi, công nhân kiểm tra chất lượng theo đề bài; đi với hai con được xác nhận trong hội thoại mô phỏng [PV11].
+Mục tiêu chính: đưa bản thân, con và hành lý lên đúng chuyến thuận lợi, biết đồ được nhận trước lúc ra xe.
+Bối cảnh: vừa trông trẻ vừa lo nhiều túi đồ; hạn chế tay rảnh/sự chú ý là suy luận thiết kế từ bối cảnh, chưa quan sát thực địa.
+Hành vi: mang quà/đồ dùng khi về, mang đồ quê khi lên; thương lượng túi thêm với tài xế; gọi gia đình trước khi hỏi phương án xử lý xe hỏng [PV11,14].
+Động lực: chuyến đi gia đình ít phải thương lượng và xử lý rời rạc.
+Rào cản: hành lý có thể không được nhận; phải chờ lịch nghỉ; nhiều việc cùng lúc [PV11,13–15]. Không có bằng chứng trẻ bị say xe.
+Trích dẫn: “cái lo là chỗ để hành lý.” [PV11]
+Nhu cầu thiết kế: một yêu cầu có người đi cùng, số chỗ và hành lý; quy tắc trẻ em rõ; nhà xe duyệt hành lý và phí; tóm tắt đầy đủ kết quả.
+Tình huống đề xuất: UC03 trong Task 3. Một người lớn, hai trẻ em, ba kiện chỉ là dữ liệu bài thử UR01; số chỗ theo chính sách bài thử, không tự suy từ số người.
+Liên kết: N01,N05,N06,N08; FR04,FR05,FR09; US03,US04,US10; UR01–UR03.
+Cần kiểm chứng: quy tắc trẻ em, khai báo hành lý dễ hiểu, nhu cầu sửa yêu cầu và khả năng thao tác khi bận.
+
+P03 — SINH: CHỦ XE NHỎ DỰA VÀO KHÁCH QUEN
+
+Hồ sơ nền: nhân vật 50 tuổi, chủ nhà xe nhỏ tại Thanh Hóa theo đề bài; vận hành hơn mười năm theo lời kể PV16.
+Mục tiêu chính: vận hành chuyến và duy trì khách quen, ghi nhận thỏa thuận rõ mà không mất cách giao tiếp trực tiếp.
+Bối cảnh: nhận đặt qua gọi/nhắn/người quen; khách đưa tiền khi ra xe [PV17]. Kỹ năng công nghệ hạn chế là ràng buộc đề bài, không phải đánh giá năng lực kinh doanh.
+Hành vi: khách hủy bằng cuộc gọi; hành lý thêm thường thương lượng với tài xế; chưa xây dựng chính sách giá/hủy chi tiết [PV18–20].
+Động lực: giữ quan hệ tin cậy và cân nhắc ứng dụng nếu giảm vé giả [PV21].
+Rào cản: sợ mất khách quen, không thống nhất cách quản lý phụ phí; sức chứa hành lý hạn chế.
+Trích dẫn: “nhà xe nhỏ như chú thì sống nhờ cái quen biết đó.” [PV21]
+Nhu cầu thiết kế: danh sách theo chuyến; duyệt chỗ và hành lý; gửi giá để khách đồng ý; xác nhận tiền riêng theo quyền; tra cứu nội dung đã thỏa thuận.
+Tình huống đề xuất: mở yêu cầu của Lan, kiểm tra chỗ/đồ, báo tổng phí và điều kiện; chỉ xác nhận chỗ sau các bước hợp lệ.
+Liên kết: N03–N06,N11; FR05,FR06,FR08,FR12; US07,US09,US13; UR06.
+Cần kiểm chứng: ai duyệt hành lý/thu tiền, phí, chính sách cọc/hủy, quy mô chuyến và phân công cập nhật.
+
+P04 — MAI: CÁN BỘ CÔNG ĐOÀN CẦN THÔNG TIN ĐIỀU PHỐI
+
+Hồ sơ nền: nhân vật 34 tuổi, đại diện công đoàn theo đề bài và nhật ký.
+Mục tiêu đã bộc lộ: biết ai quay lại để công ty tính kế hoạch sản xuất [PV23]. Phạm vi D4 đề xuất hỗ trợ tổng hợp vận chuyển, không cam kết đáp ứng theo dõi nhân sự cá nhân.
+Bối cảnh: lịch nghỉ chỉ rõ sát Tết; thông tin quay lại qua hỏi từng tổ có độ chắc chắn thấp [PV22–24].
+Hành vi: hỏi thăm và ghi lại; thừa nhận con số chỉ tham khảo.
+Động lực: giảm bất định trong phối hợp; có xung đột với quyền riêng tư công nhân.
+Rào cản: câu trả lời chưa chắc chắn; chưa xác nhận công đoàn đặt xe cho công nhân [PV23].
+Trích dẫn: “con số chị có được cũng chỉ để tham khảo thôi.” [PV24]
+Nhu cầu thiết kế đề xuất: bảng tổng hợp theo tuyến/ngày/trạng thái, đơn vị rõ, có thời điểm; chỉ phản ánh đăng ký vận chuyển; tránh thống kê nhóm nhỏ làm lộ cá nhân.
+Tình huống đề xuất: xem nhu cầu dự kiến và số chỗ xác nhận để trao đổi phương án chuyến với đối tác, không suy ra danh sách nghỉ việc.
+Liên kết: N09,N10; FR10,FR11; US12; B06,B07.
+Cần kiểm chứng: quyết định cần hỗ trợ, số liệu tối thiểu, quyền xem và sự chấp thuận với phương án tổng hợp.
+
+P05 — DŨNG: NGƯỜI CHƯA MUỐN CAM KẾT CHUYẾN QUAY LẠI
+
+Hồ sơ nền: nhân vật 23 tuổi, công nhân/bạn cùng phòng ký túc xá theo đề bài. Không sử dụng động cơ đổi việc trong hồ sơ ẩn như kết quả phỏng vấn.
+Mục tiêu chính: quyết định chuyến quay lại khi sẵn sàng và không bị buộc mua khứ hồi.
+Bối cảnh: máy rẻ, data ít, mạng yếu buổi tối; quen Zalo và đi xe máy cùng bạn [PV25–28].
+Hành vi: chưa muốn đặt khứ hồi, trả lời ngập ngừng, muốn xem tình hình; các cử chỉ là mô tả AI, không quan sát thực tế [PV28–29].
+Động lực suy luận: giữ quyền lựa chọn và kiểm soát việc phải giải thích kế hoạch.
+Rào cản: câu hỏi/yêu cầu cam kết sớm; có thể lo chia sẻ thông tin với công ty, cần hỏi riêng để xác nhận.
+Trích dẫn: “Sau Tết em cũng chưa chắc thế nào, nên giờ em chưa muốn đặt gì hết.” [PV28]
+Nhu cầu thiết kế: chiều quay lại tùy chọn và độc lập; giải thích ai xem dữ liệu; không gắn nhãn việc làm. Persona này cung cấp yêu cầu chung ngay cả khi hiện ưu tiên xe máy.
+Tình huống đề xuất: nếu sử dụng xe khách, có thể hoàn thành chuyến về mà không nhập thông tin quay lại.
+Liên kết: N02,N09; FR07,FR10; US08,US11; UR07.
+Cần kiểm chứng: nhu cầu thực tế về quyền chia sẻ và mức sẵn sàng sử dụng xe khách; không coi im lặng là sự đồng ý.
+
+P06 — TUẤN: NGƯỜI ĐI XE MÁY CÙNG NHÓM BẠN
+
+Hồ sơ nền: nhân vật 28 tuổi, công nhân vận hành máy, quê Thanh Hóa theo đề bài; kể việc đi cùng ba bạn [PV6–7].
+Mục tiêu chính: đi cùng người quen, tiết kiệm và phối hợp khi nhóm tách nhau.
+Bối cảnh: có lúc đi đêm/mưa; không thể thuận tiện nghe điện thoại khi đang chạy.
+Hành vi: dừng nghỉ/đổ xăng, tấp vào lề chờ; đồ nặng có thể gửi chủ xe quen; trả tiền mặt cho người quen [PV7–10].
+Động lực: đồng hành và tin cậy; rào cản là tách nhóm, mệt, chưa biết bạn ở đâu và lo giao dịch với người lạ.
+Trích dẫn: “không biết thằng kia đang ở đâu thì cũng sốt ruột.” [PV8]
+Nhu cầu nghiên cứu: thống nhất điểm hẹn/nghỉ và cập nhật khi đã dừng. Không suy ra GPS liên tục là yêu cầu bắt buộc.
+Phạm vi: điều phối xe máy và gửi hành lý riêng nằm ngoài phiên bản đầu. Hành vi này vẫn giải thích mạng lưới người quen và niềm tin trong SSM.
+Liên kết: N03,N07; US14 (giai đoạn sau); PV6–10.
+Cần kiểm chứng: ai tổ chức, cách chia sẻ thông tin và hành vi tại điểm nghỉ.
+
+2. CÁC VAI TRÒ CÒN THIẾU BẰNG CHỨNG TRỰC TIẾP
+
+Người thân: mục tiêu nhận tin và phối hợp đón, biết qua PV5/14; có người chỉ dùng điện thoại gọi. Không khái quát mọi người thân là cao tuổi hoặc không biết công nghệ.
+Tài xế/phụ xe: phối hợp khách/hành lý, biết qua PV11/20; cần hỏi trực tiếp về việc cập nhật, quyền duyệt và thiết bị.
+Người điều phối nhóm xe khách: vai trò từ đề bài; cần xác nhận nhiệm vụ, dữ liệu được xem và ranh giới đặt hộ.
+HR/hợp tác xã: cần xác nhận cơ cấu tổ chức, trách nhiệm và quyền dữ liệu. Chưa dựng persona đầy đủ cho những vai trò này.
+
+Nguồn: nhật ký PV; đề bài d4-client-interview.noi-dung-va-yeu-cau-an.md; Task 1–3; hướng dẫn 1-User personas.docx. Các quyết định thiết kế truy vết trong D4-Task4-User-requirements-hoan-chinh.txt.

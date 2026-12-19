@@ -1,0 +1,49 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD16 — Quản lý chuyến và hủy chuyến từ nhà xe
+actor "Nhà xe" as n
+participant "Android nhà xe" as b
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+n -> b : Chọn tạo/sửa/đóng bán/hủy chuyến
+alt Tạo hoặc sửa chuyến
+n -> b : Nhập tuyến, giờ, điểm đón, sức chứa, giá, chính sách
+b -> s : Lưu với phiên bản và mã thao tác
+s -> d : Kiểm tra quyền/dữ liệu; không giảm sức chứa dưới lượng xác nhận
+alt Đủ điều kiện công bố
+s -> d : Lưu chuyến và phiên bản chính sách, lịch sử
+s --> b : Chuyến được công bố
+else Chưa đủ hoặc dữ liệu sai
+s --> b : Cho lưu nháp hoặc sửa lỗi; không nhận đơn mới trên nháp
+end
+else Đóng bán
+b -> s : Đóng nhận đơn mới
+s -> d : Ghi đóng bán; giữ các chỗ đã xác nhận
+s --> b : Đã đóng bán
+else Hủy chuyến
+b -> s : Lấy tác động: đơn, chỗ và tiền liên quan
+s --> b : Danh sách/số lượng ảnh hưởng theo quyền
+n -> b : Nhập lý do, xem lại và xác nhận
+b -> s : Hủy chuyến với mã thao tác k
+critical Hủy chuyến và các chỗ liên quan nhất quán trong MVP
+s -> d : Kiểm tra quyền, phiên bản, k; ngừng nhận/xác nhận mới
+s -> d : Hủy chỗ còn hiệu lực đúng một lần; lưu cập nhật và hồ sơ xử lý tiền/đổi
+s -> d : Lưu kết quả k và COMMIT; chưa ghi đã hoàn tiền
+d --> s : Kết quả hủy
+end
+s --> b : Đã hủy; các khoản tiền chờ xử lý phù hợp
+end
+note over n, d
+Hủy lỗi trước COMMIT: không để dữ liệu nửa hủy; timeout sau COMMIT tra cùng k. Đây là phương án giao
+dịch cho quy mô demo; triển khai lớn cần thiết kế tác vụ có tiến trình và khả năng tiếp tục an toàn.
+end note
+note over n, d
+Khách thấy thay đổi khi mở/làm mới (SD12); đổi/hoàn qua SD14/SD15 theo chính sách. Sửa giá cơ sở
+không ghi đè báo giá đã đồng ý; sửa giờ/điểm đón phải có lịch sử cập nhật.
+end note
+@enduml

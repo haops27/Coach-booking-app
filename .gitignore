@@ -33,3 +33,23 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Isolated development and local runtime data
+.worktrees/
+.tools/
+.runtime/
+.env
+.env.*
+!.env.example
+__pycache__/
+
+# Planning notes (local only)
+docs/plan/
+
+# Secrets, signing, and local HTTP client environments
+keystore.properties
+signing.properties
+*.pem
+*.key
+*.p12
+http-client.private.env.json

@@ -1,0 +1,46 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD11 — Xác nhận chỗ và chống vượt sức chứa
+actor "Nhà xe" as n
+participant "Android nhà xe" as b
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+n -> b : Xem khách, chuyến, số chỗ, hành lý, giá và tiền
+n -> b : Chọn Xác nhận chỗ
+b -> s : Xác nhận(đơn, phiên bản, mã thao tác k)
+critical Một giao dịch kiểm tra và phân bổ chỗ
+s -> d : Đọc/khóa dữ liệu liên quan; kiểm tra quyền và k
+alt k đã hoàn tất
+d --> s : Trả xác nhận trước đó; không trừ chỗ nữa
+else k mới
+s -> d : Kiểm tra trạng thái chuyến/đơn, q đã đồng ý, hành lý, điều kiện tiền và chỗ còn lại
+alt Tất cả điều kiện đạt
+s -> d : Ghi xác nhận + phân bổ chỗ + kết quả k + lịch sử; COMMIT
+d --> s : Mã xác nhận và số chỗ mới
+else Thiếu điều kiện hoặc hết chỗ
+s -> d : Không phân bổ; kết thúc giao dịch không có xác nhận mới
+d --> s : Lý do không đạt
+end
+end
+end
+alt Có xác nhận hợp lệ
+s --> b : Chỗ đã xác nhận; tiền còn trả hiển thị riêng
+b --> n : Xác nhận hoàn tất
+else Không đạt
+s --> b : Nêu điều kiện còn thiếu; chỗ giữ nguyên
+b --> n : Duyệt/đồng ý/kiểm tra tiền hoặc đổi chuyến
+end
+note over n, d
+Hai phiên cùng lấy chỗ cuối: chỉ một giao dịch được cam kết; giao dịch còn lại phải kiểm tra trên dữ
+liệu mới. Đã thu tiền mà hết chỗ: giữ bản ghi tiền và chuyển xử lý đổi/hoàn.
+end note
+note over n, d
+Không gọi N07 rồi chờ thao tác khác mới trừ chỗ. Trả khi lên xe có thể đạt điều kiện tiền dù chưa
+thu đủ. Timeout sau COMMIT phải tra cùng k, không trừ chỗ lần hai.
+end note
+@enduml

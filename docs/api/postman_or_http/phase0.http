@@ -1,0 +1,10 @@
+### Change host to the backend's LAN IP for a real Android device.
+@baseUrl = http://localhost:8080
+
+### Phase 0 public readiness endpoint; expected 200 and database=up.
+GET {{baseUrl}}/health
+Accept: application/json
+
+### Expected standardized 404. This route must NOT pretend login exists yet.
+GET {{baseUrl}}/not-implemented
+Accept: application/json

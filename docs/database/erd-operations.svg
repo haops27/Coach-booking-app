@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1550" height="676" viewBox="0 0 1550 676">
+<rect width="100%" height="100%" fill="white"/>
+<text x="775.0" y="37" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#17324D">Đối soát thao tác và lịch sử</text>
+<text x="775.0" y="80" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK: khóa chính · FK: khóa ngoại · ?: cho phép NULL · 1 / 0..1 / 0..N: số lượng tại mỗi đầu quan hệ</text>
+<text x="775.0" y="112" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#52647A">Thuộc tính tiêu biểu; xem từ điển dữ liệu và ERD đầy đủ để có mọi trường, FK vai trò và con trỏ phiên bản.</text>
+<polyline points="420,280 430,280 580,280 590,280" fill="none" stroke="#346A9C" stroke-width="1.7"/>
+<rect x="443.6666666666667" y="262.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="450" y="270" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">1</text>
+<rect x="546.0" y="282.0" width="28.0" height="18" fill="white"/>
+<text x="560" y="290" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">0..N</text>
+<rect x="491.0" y="272.0" width="28.0" height="18" fill="white"/>
+<text x="505.0" y="280.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#346A9C">R01</text>
+<polyline points="420,330 430,330 430,450 1120,450 1120,280 1130,280" fill="none" stroke="#8A5A83" stroke-width="1.7"/>
+<rect x="437.0" y="312.0" width="26.0" height="18" fill="white"/>
+<text x="450" y="320" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">0..1</text>
+<rect x="1086.0" y="282.0" width="28.0" height="18" fill="white"/>
+<text x="1100" y="290" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">0..N</text>
+<rect x="761.0" y="442.0" width="28.0" height="18" fill="white"/>
+<text x="775.0" y="450.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#8A5A83">R02</text>
+<polyline points="960,330 970,330 1120,330 1130,330" fill="none" stroke="#2D7A6B" stroke-width="1.7"/>
+<rect x="977.0" y="312.0" width="26.0" height="18" fill="white"/>
+<text x="990" y="320" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">0..1</text>
+<rect x="1086.0" y="332.0" width="28.0" height="18" fill="white"/>
+<text x="1100" y="340" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">0..N</text>
+<rect x="1031.0" y="322.0" width="28.0" height="18" fill="white"/>
+<text x="1045.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#2D7A6B">R03</text>
+<rect x="50" y="150" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="50" y="150" width="370" height="39" fill="#E8F1FA" stroke="#536C86"/>
+<text x="235.0" y="170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">users</text>
+<text x="64" y="210" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="64" y="234" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    auth_subject</text>
+<text x="64" y="258" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    email_normalized</text>
+<text x="64" y="282" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    display_name</text>
+<text x="64" y="306" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="235.0" y="426" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">9 trường · identity</text>
+<rect x="590" y="150" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="590" y="150" width="370" height="39" fill="#EDF1F5" stroke="#536C86"/>
+<text x="775.0" y="170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">operation_requests</text>
+<text x="604" y="210" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="604" y="234" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  actor_id</text>
+<text x="604" y="258" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    operation_type</text>
+<text x="604" y="282" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    client_key</text>
+<text x="604" y="306" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    payload_hash</text>
+<text x="604" y="330" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    status</text>
+<text x="604" y="354" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    result_payload?</text>
+<text x="604" y="378" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    completed_at?</text>
+<text x="775.0" y="426" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">9 trường · operations</text>
+<rect x="1130" y="150" width="370" height="290" fill="white" stroke="#536C86"/>
+<rect x="1130" y="150" width="370" height="39" fill="#EDF1F5" stroke="#536C86"/>
+<text x="1315.0" y="170" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">audit_events</text>
+<text x="1144" y="210" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">PK  id</text>
+<text x="1144" y="234" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  actor_id?</text>
+<text x="1144" y="258" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">FK  operation_id?</text>
+<text x="1144" y="282" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    action</text>
+<text x="1144" y="306" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    entity_type</text>
+<text x="1144" y="330" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    entity_id</text>
+<text x="1144" y="354" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    before_data?</text>
+<text x="1144" y="378" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">    after_data?</text>
+<text x="1315.0" y="426" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">9 trường · operations</text>
+<text x="55" y="480" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17324D">Danh sách quan hệ trong góc nhìn này (Rxx trên đường nối):</text>
+<text x="55.0" y="520" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R01  users.id — operation_requests.actor_id</text>
+<text x="830.0" y="520" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R02  users.id — audit_events.actor_id</text>
+<text x="55.0" y="558" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#17324D">R03  operation_requests.id — audit_events.operation_id</text>
+<text x="775.0" y="656" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#52647A">Thiết kế MVP · FK ghép và ràng buộc tổng hợp xem schema.postgresql.sql / DATABASE_DESIGN.md</text>
+</svg>

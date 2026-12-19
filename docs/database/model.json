@@ -1,0 +1,2933 @@
+{
+  "tables": {
+    "users": {
+      "group": "identity",
+      "purpose": "Hồ sơ tài khoản; xác thực do dịch vụ Auth quản lý",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "auth_subject",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": "Định danh duy nhất của tài khoản trong Auth"
+        },
+        {
+          "name": "email_normalized",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": "Email đã chuẩn hóa lowercase/trim"
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','LOCKED','DISABLED'))",
+          "description": "Trạng thái: ACTIVE LOCKED DISABLED"
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "extra": "NOT NULL DEFAULT 1 CHECK (row_version > 0)",
+          "description": "Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Dịch vụ phải cập nhật khi thay đổi"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (auth_subject)",
+        "UNIQUE (email_normalized)"
+      ],
+      "indexes": []
+    },
+    "operators": {
+      "group": "identity",
+      "purpose": "Nhà xe tham gia",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "contact_phone",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','SUSPENDED'))",
+          "description": "Trạng thái: ACTIVE SUSPENDED"
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "extra": "NOT NULL DEFAULT 1 CHECK (row_version > 0)",
+          "description": "Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Dịch vụ phải cập nhật khi thay đổi"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [],
+      "indexes": []
+    },
+    "operator_staff": {
+      "group": "identity",
+      "purpose": "Quyền nhân viên trong một nhà xe",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "operator_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới operators"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "scope",
+          "type": "text",
+          "extra": "NOT NULL CHECK (scope IN ('ALL_TRIPS','ASSIGNED_TRIPS'))",
+          "description": ""
+        },
+        {
+          "name": "can_manage_trips",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "can_review",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "can_confirm_seats",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "can_receive_money",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "can_refund",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "can_process_changes",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "can_update_trip",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','REVOKED'))",
+          "description": "Trạng thái: ACTIVE REVOKED"
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "extra": "NOT NULL DEFAULT 1 CHECK (row_version > 0)",
+          "description": "Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (operator_id, user_id)",
+        "UNIQUE (id, operator_id)"
+      ],
+      "indexes": []
+    },
+    "locations": {
+      "group": "travel",
+      "purpose": "Danh mục địa phương/khu vực; không gắn cứng một hệ phân cấp hành chính",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "parent_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới locations"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','INACTIVE'))",
+          "description": "Trạng thái: ACTIVE INACTIVE"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (code)",
+        "CHECK (parent_id IS NULL OR parent_id <> id)"
+      ],
+      "indexes": []
+    },
+    "routes": {
+      "group": "travel",
+      "purpose": "Tuyến nơi đi–nơi đến; địa chỉ cụ thể thuộc điểm dừng chuyến",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "origin_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới locations"
+        },
+        {
+          "name": "destination_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới locations"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "CHECK (origin_id <> destination_id)",
+        "UNIQUE (origin_id, destination_id)"
+      ],
+      "indexes": []
+    },
+    "trips": {
+      "group": "travel",
+      "purpose": "Chuyến xe cụ thể; không có sơ đồ ghế đánh số trong MVP",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "operator_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới operators"
+        },
+        {
+          "name": "route_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới routes"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "departure_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "arrival_estimate_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "sellable_capacity",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (sellable_capacity > 0)",
+          "description": ""
+        },
+        {
+          "name": "base_fare_vnd",
+          "type": "bigint",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "current_policy_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới trip_policies"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','OPEN','CLOSED','DEPARTED','COMPLETED','CANCELLED'))",
+          "description": "Trạng thái: DRAFT OPEN CLOSED DEPARTED COMPLETED CANCELLED"
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "extra": "NOT NULL DEFAULT 1 CHECK (row_version > 0)",
+          "description": "Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Dịch vụ phải cập nhật khi thay đổi"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (code)",
+        "UNIQUE (id, operator_id)",
+        "CHECK (base_fare_vnd >= 0)",
+        "CHECK (arrival_estimate_at IS NULL OR arrival_estimate_at >= departure_at)"
+      ],
+      "indexes": [
+        "CREATE INDEX ix_trips_search ON trips(route_id, departure_at, status);"
+      ]
+    },
+    "trip_staff": {
+      "group": "identity",
+      "purpose": "Phân công nhân viên vào chuyến; cùng nhà xe qua FK ghép",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "operator_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới operators"
+        },
+        {
+          "name": "staff_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới operator_staff"
+        },
+        {
+          "name": "trip_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trips"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (staff_id, trip_id)"
+      ],
+      "indexes": []
+    },
+    "trip_stops": {
+      "group": "travel",
+      "purpose": "Điểm đón/trả theo thứ tự trên chuyến",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "trip_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trips"
+        },
+        {
+          "name": "sequence_no",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (sequence_no > 0)",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "address_text",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "can_pickup",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "can_dropoff",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "planned_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (trip_id, sequence_no)",
+        "UNIQUE (id, trip_id)",
+        "CHECK (can_pickup OR can_dropoff)"
+      ],
+      "indexes": []
+    },
+    "trip_policies": {
+      "group": "travel",
+      "purpose": "Phiên bản chính sách bất biến sau công bố",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "trip_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trips"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (version_no > 0)",
+          "description": ""
+        },
+        {
+          "name": "child_rules",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "luggage_rules",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "change_cancel_rules",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "allow_cash_on_board",
+          "type": "boolean",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "allow_bank_transfer",
+          "type": "boolean",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "prepay_required",
+          "type": "boolean",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "payee_snapshot",
+          "type": "jsonb",
+          "extra": "NOT NULL DEFAULT '{}'::jsonb",
+          "description": "Chủ thể nhận tiền và thông tin công bố; dữ liệu mẫu trong demo"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "published_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (trip_id, version_no)",
+        "UNIQUE (id, trip_id)",
+        "CHECK (allow_cash_on_board OR allow_bank_transfer)"
+      ],
+      "indexes": []
+    },
+    "travel_plans": {
+      "group": "planning",
+      "purpose": "Nhu cầu dự kiến, không giữ chỗ",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "origin_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới locations"
+        },
+        {
+          "name": "destination_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới locations"
+        },
+        {
+          "name": "expected_date",
+          "type": "date",
+          "extra": "",
+          "description": "NULL = chưa biết ngày"
+        },
+        {
+          "name": "expected_people",
+          "type": "integer",
+          "extra": "CHECK (expected_people > 0)",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','DELETED'))",
+          "description": "Trạng thái: ACTIVE DELETED"
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "extra": "NOT NULL DEFAULT 1 CHECK (row_version > 0)",
+          "description": "Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Dịch vụ phải cập nhật khi thay đổi"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "CHECK (origin_id <> destination_id)"
+      ],
+      "indexes": []
+    },
+    "travel_groups": {
+      "group": "planning",
+      "purpose": "Nhóm cùng quê; không cấp quyền xem đơn của thành viên",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "destination_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới locations"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "expected_date",
+          "type": "date",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "meeting_point",
+          "type": "text",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "invite_code_hash",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": "Hash mã mời ngẫu nhiên đủ mạnh; không lưu mã dễ đoán"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','CLOSED'))",
+          "description": "Trạng thái: OPEN CLOSED"
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "extra": "NOT NULL DEFAULT 1 CHECK (row_version > 0)",
+          "description": "Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Dịch vụ phải cập nhật khi thay đổi"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (invite_code_hash)"
+      ],
+      "indexes": []
+    },
+    "group_members": {
+      "group": "planning",
+      "purpose": "Quan hệ thành viên nhiều–nhiều",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "group_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới travel_groups"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','LEFT'))",
+          "description": "Trạng thái: ACTIVE LEFT"
+        },
+        {
+          "name": "left_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (group_id, user_id)"
+      ],
+      "indexes": []
+    },
+    "bookings": {
+      "group": "booking",
+      "purpose": "Yêu cầu đặt chỗ: danh tính đơn và con trỏ phiên bản hiện hành",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "trip_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trips"
+        },
+        {
+          "name": "group_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới travel_groups"
+        },
+        {
+          "name": "plan_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới travel_plans"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "current_revision_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới booking_revisions"
+        },
+        {
+          "name": "current_quote_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới quotes"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','PENDING_REVIEW','NEEDS_EDIT','WAITING_CUSTOMER','WAITING_CONFIRMATION','CONFIRMED','REJECTED','CANCELLED','COMPLETED'))",
+          "description": "Trạng thái: DRAFT PENDING_REVIEW NEEDS_EDIT WAITING_CUSTOMER WAITING_CONFIRMATION CONFIRMED REJECTED CANCELLED COMPLETED"
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "extra": "NOT NULL DEFAULT 1 CHECK (row_version > 0)",
+          "description": "Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Dịch vụ phải cập nhật khi thay đổi"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (code)",
+        "UNIQUE (id, trip_id)"
+      ],
+      "indexes": [
+        "CREATE INDEX ix_bookings_owner ON bookings(owner_id, created_at DESC);",
+        "CREATE INDEX ix_bookings_trip_status ON bookings(trip_id, status);"
+      ]
+    },
+    "booking_revisions": {
+      "group": "booking",
+      "purpose": "Bản chụp bất biến của yêu cầu gửi; sửa tạo revision mới",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "trip_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trips"
+        },
+        {
+          "name": "revision_no",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (revision_no > 0)",
+          "description": ""
+        },
+        {
+          "name": "policy_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trip_policies"
+        },
+        {
+          "name": "pickup_stop_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trip_stops"
+        },
+        {
+          "name": "dropoff_stop_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trip_stops"
+        },
+        {
+          "name": "contact_name",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "contact_phone",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "seat_count",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (seat_count > 0)",
+          "description": ""
+        },
+        {
+          "name": "stop_snapshot",
+          "type": "jsonb",
+          "extra": "NOT NULL",
+          "description": "Tên/địa chỉ/giờ đón trả tại lúc gửi"
+        },
+        {
+          "name": "submitted_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (booking_id, revision_no)",
+        "UNIQUE (id, booking_id)",
+        "UNIQUE (id, booking_id, seat_count)",
+        "CHECK (pickup_stop_id <> dropoff_stop_id)"
+      ],
+      "indexes": []
+    },
+    "passengers": {
+      "group": "booking",
+      "purpose": "Người đi cùng trong revision; gồm cả người đặt nếu họ đi",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới booking_revisions"
+        },
+        {
+          "name": "sequence_no",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (sequence_no > 0)",
+          "description": ""
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "age_band",
+          "type": "text",
+          "extra": "",
+          "description": "Chỉ thu khi chính sách cần; không bắt ngày sinh/giấy tờ"
+        },
+        {
+          "name": "is_booker",
+          "type": "boolean",
+          "extra": "NOT NULL DEFAULT false",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (revision_id, sequence_no)"
+      ],
+      "indexes": []
+    },
+    "luggage_items": {
+      "group": "booking",
+      "purpose": "Nhóm kiện hành lý khách khai; không có dòng nghĩa là không có đồ",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới booking_revisions"
+        },
+        {
+          "name": "item_no",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (item_no > 0)",
+          "description": ""
+        },
+        {
+          "name": "piece_count",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (piece_count > 0)",
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (revision_id, item_no)",
+        "UNIQUE (id, revision_id)"
+      ],
+      "indexes": []
+    },
+    "booking_reviews": {
+      "group": "booking",
+      "purpose": "Lần xét duyệt bất biến cho đúng revision",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới booking_revisions"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "review_no",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (review_no > 0)",
+          "description": ""
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "extra": "NOT NULL CHECK (decision IN ('ACCEPTED','NEEDS_EDIT','REJECTED'))",
+          "description": ""
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (revision_id, review_no)",
+        "UNIQUE (id, revision_id)"
+      ],
+      "indexes": []
+    },
+    "luggage_decisions": {
+      "group": "booking",
+      "purpose": "Kết quả từng loại hành lý tại một lần duyệt",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "review_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới booking_reviews"
+        },
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới booking_revisions"
+        },
+        {
+          "name": "luggage_item_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới luggage_items"
+        },
+        {
+          "name": "accepted_pieces",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (accepted_pieces >= 0)",
+          "description": ""
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "extra": "NOT NULL CHECK (decision IN ('ACCEPTED','PARTIAL','REJECTED'))",
+          "description": ""
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (review_id, luggage_item_id)"
+      ],
+      "indexes": []
+    },
+    "quotes": {
+      "group": "quote",
+      "purpose": "Báo giá có phiên bản; DRAFT có thể còn phí chưa rõ",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới booking_revisions"
+        },
+        {
+          "name": "review_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới booking_reviews"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (version_no > 0)",
+          "description": ""
+        },
+        {
+          "name": "total_vnd",
+          "type": "bigint",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "prepay_vnd",
+          "type": "bigint",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "terms_snapshot",
+          "type": "jsonb",
+          "extra": "NOT NULL",
+          "description": "Điều kiện tiền, người nhận, đổi/hủy đã công bố cho báo giá này"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','OFFERED','SUPERSEDED','WITHDRAWN'))",
+          "description": "Trạng thái: DRAFT OFFERED SUPERSEDED WITHDRAWN"
+        },
+        {
+          "name": "offered_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (booking_id, version_no)",
+        "UNIQUE (id, booking_id)",
+        "CHECK (total_vnd IS NULL OR total_vnd >= 0)",
+        "CHECK (prepay_vnd IS NULL OR prepay_vnd >= 0)",
+        "CHECK (prepay_vnd IS NULL OR total_vnd IS NULL OR prepay_vnd <= total_vnd)",
+        "CHECK (status = 'DRAFT' OR (total_vnd IS NOT NULL AND prepay_vnd IS NOT NULL))"
+      ],
+      "indexes": []
+    },
+    "quote_lines": {
+      "group": "quote",
+      "purpose": "Các khoản phí; amount NULL biểu thị chưa xác định, không phải 0",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "quote_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới quotes"
+        },
+        {
+          "name": "line_no",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (line_no > 0)",
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "extra": "NOT NULL CHECK (kind IN ('FARE','SURCHARGE','LUGGAGE'))",
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "amount_vnd",
+          "type": "bigint",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (quote_id, line_no)",
+        "CHECK (amount_vnd IS NULL OR amount_vnd >= 0)"
+      ],
+      "indexes": []
+    },
+    "quote_acceptances": {
+      "group": "quote",
+      "purpose": "Bằng chứng đồng ý bất biến; báo giá cũ vẫn có thể đã từng được đồng ý",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "quote_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới quotes"
+        },
+        {
+          "name": "accepted_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "accepted_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (quote_id)"
+      ],
+      "indexes": []
+    },
+    "seat_allocations": {
+      "group": "booking",
+      "purpose": "Chỗ đã xác nhận; không có giữ tạm",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "trip_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trips"
+        },
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới booking_revisions"
+        },
+        {
+          "name": "quote_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới quotes"
+        },
+        {
+          "name": "seat_count",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (seat_count > 0)",
+          "description": ""
+        },
+        {
+          "name": "confirmation_code",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','RELEASED','CONSUMED'))",
+          "description": "Trạng thái: ACTIVE RELEASED CONSUMED"
+        },
+        {
+          "name": "confirmed_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "confirmed_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "released_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (booking_id)",
+        "UNIQUE (confirmation_code)"
+      ],
+      "indexes": [
+        "CREATE INDEX ix_allocations_capacity ON seat_allocations(trip_id) WHERE status IN ('ACTIVE','CONSUMED');"
+      ]
+    },
+    "change_requests": {
+      "group": "change",
+      "purpose": "Đề nghị đổi/hủy; một đề nghị đang mở cho mỗi đơn",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "extra": "NOT NULL CHECK (kind IN ('CHANGE','CANCEL','OPERATOR_CANCEL'))",
+          "description": ""
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "accepted_proposal_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới change_proposals"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','WAITING_CUSTOMER','ACCEPTED','REJECTED','WITHDRAWN'))",
+          "description": "Trạng thái: PENDING WAITING_CUSTOMER ACCEPTED REJECTED WITHDRAWN"
+        },
+        {
+          "name": "resolved_by",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "extra": "NOT NULL DEFAULT 1 CHECK (row_version > 0)",
+          "description": "Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (id, booking_id)"
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX uq_open_change ON change_requests(booking_id) WHERE status IN ('PENDING','WAITING_CUSTOMER');"
+      ]
+    },
+    "change_proposals": {
+      "group": "change",
+      "purpose": "Phiên bản phương án đổi/hủy; đồng ý chính xác phương án",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "change_request_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới change_requests"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "extra": "NOT NULL CHECK (version_no > 0)",
+          "description": ""
+        },
+        {
+          "name": "replacement_booking_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "replacement_quote_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới quotes"
+        },
+        {
+          "name": "cancellation_fee_vnd",
+          "type": "bigint",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "refund_estimate_vnd",
+          "type": "bigint",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "terms",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "accepted_by",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "accepted_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (change_request_id, version_no)",
+        "UNIQUE (id, change_request_id)",
+        "CHECK (cancellation_fee_vnd >= 0 AND refund_estimate_vnd >= 0)",
+        "CHECK ((accepted_by IS NULL) = (accepted_at IS NULL))",
+        "CHECK ((replacement_booking_id IS NULL) = (replacement_quote_id IS NULL))"
+      ],
+      "indexes": []
+    },
+    "payment_claims": {
+      "group": "money",
+      "purpose": "Khai báo tiền chưa xác minh; không tăng tiền thực nhận",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "claimed_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "claimed_vnd",
+          "type": "bigint",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "claimed_paid_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "reference_text",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','NEEDS_REVIEW','MATCHED','REJECTED'))",
+          "description": "Trạng thái: PENDING NEEDS_REVIEW MATCHED REJECTED"
+        },
+        {
+          "name": "review_note",
+          "type": "text",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "CHECK (claimed_vnd > 0)"
+      ],
+      "indexes": []
+    },
+    "payment_receipts": {
+      "group": "money",
+      "purpose": "Khoản thực nhận đã được nhân viên xác minh; sổ bất biến",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "operator_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới operators"
+        },
+        {
+          "name": "original_booking_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "claim_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới payment_claims"
+        },
+        {
+          "name": "amount_vnd",
+          "type": "bigint",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "method",
+          "type": "text",
+          "extra": "NOT NULL CHECK (method IN ('BANK_TRANSFER','CASH'))",
+          "description": ""
+        },
+        {
+          "name": "dedupe_reference",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": "Khóa giao dịch chuẩn hóa trong phạm vi nhà xe/phương thức; tiền mặt dùng số biên nhận"
+        },
+        {
+          "name": "received_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "confirmed_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "CHECK (amount_vnd > 0)",
+        "UNIQUE (operator_id, method, dedupe_reference)",
+        "UNIQUE (claim_id)"
+      ],
+      "indexes": []
+    },
+    "charge_entries": {
+      "group": "money",
+      "purpose": "Sổ tăng/giảm nghĩa vụ phải trả của một đơn; không phải tiền đã thu",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "delta_vnd",
+          "type": "bigint",
+          "extra": "NOT NULL",
+          "description": "Có dấu: khởi tạo giá, điều chỉnh hủy/đổi"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "extra": "NOT NULL CHECK (kind IN ('INITIAL_QUOTE','QUOTE_ADJUSTMENT','CANCEL_ADJUSTMENT','CHANGE_ADJUSTMENT'))",
+          "description": ""
+        },
+        {
+          "name": "quote_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới quotes"
+        },
+        {
+          "name": "change_request_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới change_requests"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [],
+      "indexes": [
+        "CREATE UNIQUE INDEX uq_initial_charge ON charge_entries(booking_id) WHERE kind = 'INITIAL_QUOTE';"
+      ]
+    },
+    "refund_obligations": {
+      "group": "money",
+      "purpose": "Khoản phải hoàn đã được duyệt; khác hoàn tiền thực tế",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "change_request_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới change_requests"
+        },
+        {
+          "name": "authorized_vnd",
+          "type": "bigint",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "authorized_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','CLOSED','VOID'))",
+          "description": "Trạng thái: OPEN CLOSED VOID"
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "extra": "NOT NULL DEFAULT 1 CHECK (row_version > 0)",
+          "description": "Tăng mỗi lần sửa; kiểm tra optimistic concurrency tại dịch vụ"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "CHECK (authorized_vnd > 0)",
+        "UNIQUE (change_request_id)"
+      ],
+      "indexes": []
+    },
+    "refund_payments": {
+      "group": "money",
+      "purpose": "Khoản thực hoàn đã xác nhận, có thể hoàn nhiều đợt",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "obligation_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới refund_obligations"
+        },
+        {
+          "name": "operator_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới operators"
+        },
+        {
+          "name": "amount_vnd",
+          "type": "bigint",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "method",
+          "type": "text",
+          "extra": "NOT NULL CHECK (method IN ('BANK_TRANSFER','CASH'))",
+          "description": ""
+        },
+        {
+          "name": "dedupe_reference",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "recipient_snapshot",
+          "type": "jsonb",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "paid_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "confirmed_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "CHECK (amount_vnd > 0)",
+        "UNIQUE (operator_id, method, dedupe_reference)"
+      ],
+      "indexes": []
+    },
+    "fund_postings": {
+      "group": "money",
+      "purpose": "Sổ phân bổ có dấu theo nguồn tiền và đơn; ngăn thu/hoàn/chuyển trùng",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "receipt_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới payment_receipts"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới bookings"
+        },
+        {
+          "name": "delta_vnd",
+          "type": "bigint",
+          "extra": "NOT NULL",
+          "description": "ALLOCATE/TRANSFER_IN dương; TRANSFER_OUT/REFUND âm"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "extra": "NOT NULL CHECK (kind IN ('ALLOCATE','TRANSFER_IN','TRANSFER_OUT','REFUND'))",
+          "description": ""
+        },
+        {
+          "name": "movement_key",
+          "type": "uuid",
+          "extra": "",
+          "description": "Ghép cặp chuyển OUT/IN theo từng receipt"
+        },
+        {
+          "name": "change_request_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới change_requests"
+        },
+        {
+          "name": "refund_payment_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới refund_payments"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "CHECK (delta_vnd <> 0)",
+        "CHECK ((kind IN ('ALLOCATE','TRANSFER_IN') AND delta_vnd > 0) OR (kind IN ('TRANSFER_OUT','REFUND') AND delta_vnd < 0))",
+        "CHECK ((kind IN ('TRANSFER_IN','TRANSFER_OUT')) = (movement_key IS NOT NULL))",
+        "CHECK ((kind = 'REFUND') = (refund_payment_id IS NOT NULL))",
+        "CHECK (kind NOT IN ('TRANSFER_IN','TRANSFER_OUT') OR change_request_id IS NOT NULL)"
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX uq_receipt_allocation ON fund_postings(receipt_id) WHERE kind = 'ALLOCATE';",
+        "CREATE UNIQUE INDEX uq_transfer_side ON fund_postings(movement_key, receipt_id, kind) WHERE kind IN ('TRANSFER_IN','TRANSFER_OUT');",
+        "CREATE INDEX ix_funds_booking ON fund_postings(booking_id, receipt_id);"
+      ]
+    },
+    "trip_updates": {
+      "group": "operations",
+      "purpose": "Thông báo cập nhật theo sự kiện; khách tự tải lại",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "trip_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới trips"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "extra": "NOT NULL CHECK (kind IN ('SCHEDULE','PICKUP','DELAY','INCIDENT','DEPARTED','COMPLETED','CANCELLED','CORRECTION'))",
+          "description": ""
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "arrival_estimate_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "corrects_update_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới trip_updates"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "CHECK (corrects_update_id IS NULL OR corrects_update_id <> id)"
+      ],
+      "indexes": []
+    },
+    "operation_requests": {
+      "group": "operations",
+      "purpose": "Đối soát và chống lặp thao tác; không trộn với trạng thái đặt chỗ",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "operation_type",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "client_key",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "payload_hash",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "extra": "NOT NULL DEFAULT 'PROCESSING' CHECK (status IN ('PROCESSING','SUCCEEDED','FAILED'))",
+          "description": "Trạng thái: PROCESSING SUCCEEDED FAILED"
+        },
+        {
+          "name": "result_payload",
+          "type": "jsonb",
+          "extra": "",
+          "description": "Kết quả tối thiểu để trả lại đúng actor; không chứa token/mật khẩu"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamptz",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [
+        "UNIQUE (actor_id, operation_type, client_key)"
+      ],
+      "indexes": []
+    },
+    "audit_events": {
+      "group": "operations",
+      "purpose": "Nhật ký append-only; không phải nguồn thay thế lịch sử nghiệp vụ",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "extra": "PRIMARY KEY",
+          "description": "UUID cấp tại dịch vụ/thiết bị; không chứa ý nghĩa nghiệp vụ"
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới users"
+        },
+        {
+          "name": "operation_id",
+          "type": "uuid",
+          "extra": "",
+          "description": "Khóa ngoại tới operation_requests"
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "entity_type",
+          "type": "text",
+          "extra": "NOT NULL",
+          "description": ""
+        },
+        {
+          "name": "entity_id",
+          "type": "uuid",
+          "extra": "NOT NULL",
+          "description": "Tham chiếu đa hình có chủ ý, không FK; không dùng để cấp quyền"
+        },
+        {
+          "name": "before_data",
+          "type": "jsonb",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "after_data",
+          "type": "jsonb",
+          "extra": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "extra": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "description": "Thời điểm tạo, lưu có múi giờ"
+        }
+      ],
+      "checks": [],
+      "indexes": [
+        "CREATE INDEX ix_audit_entity ON audit_events(entity_type, entity_id, created_at);"
+      ]
+    }
+  },
+  "relations": [
+    {
+      "child": "operator_staff",
+      "field": "operator_id",
+      "parent": "operators",
+      "nullable": false,
+      "label": "operator_id"
+    },
+    {
+      "child": "operator_staff",
+      "field": "user_id",
+      "parent": "users",
+      "nullable": false,
+      "label": "user_id"
+    },
+    {
+      "child": "locations",
+      "field": "parent_id",
+      "parent": "locations",
+      "nullable": true,
+      "label": "parent_id"
+    },
+    {
+      "child": "routes",
+      "field": "origin_id",
+      "parent": "locations",
+      "nullable": false,
+      "label": "origin_id"
+    },
+    {
+      "child": "routes",
+      "field": "destination_id",
+      "parent": "locations",
+      "nullable": false,
+      "label": "destination_id"
+    },
+    {
+      "child": "trips",
+      "field": "operator_id",
+      "parent": "operators",
+      "nullable": false,
+      "label": "operator_id"
+    },
+    {
+      "child": "trips",
+      "field": "route_id",
+      "parent": "routes",
+      "nullable": false,
+      "label": "route_id"
+    },
+    {
+      "child": "trips",
+      "field": "current_policy_id",
+      "parent": "trip_policies",
+      "nullable": true,
+      "label": "current_policy_id"
+    },
+    {
+      "child": "trip_staff",
+      "field": "operator_id",
+      "parent": "operators",
+      "nullable": false,
+      "label": "operator_id"
+    },
+    {
+      "child": "trip_staff",
+      "field": "staff_id",
+      "parent": "operator_staff",
+      "nullable": false,
+      "label": "staff_id"
+    },
+    {
+      "child": "trip_staff",
+      "field": "trip_id",
+      "parent": "trips",
+      "nullable": false,
+      "label": "trip_id"
+    },
+    {
+      "child": "trip_stops",
+      "field": "trip_id",
+      "parent": "trips",
+      "nullable": false,
+      "label": "trip_id"
+    },
+    {
+      "child": "trip_policies",
+      "field": "trip_id",
+      "parent": "trips",
+      "nullable": false,
+      "label": "trip_id"
+    },
+    {
+      "child": "trip_policies",
+      "field": "created_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "created_by"
+    },
+    {
+      "child": "travel_plans",
+      "field": "owner_id",
+      "parent": "users",
+      "nullable": false,
+      "label": "owner_id"
+    },
+    {
+      "child": "travel_plans",
+      "field": "origin_id",
+      "parent": "locations",
+      "nullable": false,
+      "label": "origin_id"
+    },
+    {
+      "child": "travel_plans",
+      "field": "destination_id",
+      "parent": "locations",
+      "nullable": false,
+      "label": "destination_id"
+    },
+    {
+      "child": "travel_groups",
+      "field": "owner_id",
+      "parent": "users",
+      "nullable": false,
+      "label": "owner_id"
+    },
+    {
+      "child": "travel_groups",
+      "field": "destination_id",
+      "parent": "locations",
+      "nullable": false,
+      "label": "destination_id"
+    },
+    {
+      "child": "group_members",
+      "field": "group_id",
+      "parent": "travel_groups",
+      "nullable": false,
+      "label": "group_id"
+    },
+    {
+      "child": "group_members",
+      "field": "user_id",
+      "parent": "users",
+      "nullable": false,
+      "label": "user_id"
+    },
+    {
+      "child": "bookings",
+      "field": "owner_id",
+      "parent": "users",
+      "nullable": false,
+      "label": "owner_id"
+    },
+    {
+      "child": "bookings",
+      "field": "trip_id",
+      "parent": "trips",
+      "nullable": false,
+      "label": "trip_id"
+    },
+    {
+      "child": "bookings",
+      "field": "group_id",
+      "parent": "travel_groups",
+      "nullable": true,
+      "label": "group_id"
+    },
+    {
+      "child": "bookings",
+      "field": "plan_id",
+      "parent": "travel_plans",
+      "nullable": true,
+      "label": "plan_id"
+    },
+    {
+      "child": "bookings",
+      "field": "current_revision_id",
+      "parent": "booking_revisions",
+      "nullable": true,
+      "label": "current_revision_id"
+    },
+    {
+      "child": "bookings",
+      "field": "current_quote_id",
+      "parent": "quotes",
+      "nullable": true,
+      "label": "current_quote_id"
+    },
+    {
+      "child": "booking_revisions",
+      "field": "booking_id",
+      "parent": "bookings",
+      "nullable": false,
+      "label": "booking_id"
+    },
+    {
+      "child": "booking_revisions",
+      "field": "trip_id",
+      "parent": "trips",
+      "nullable": false,
+      "label": "trip_id"
+    },
+    {
+      "child": "booking_revisions",
+      "field": "policy_id",
+      "parent": "trip_policies",
+      "nullable": false,
+      "label": "policy_id"
+    },
+    {
+      "child": "booking_revisions",
+      "field": "pickup_stop_id",
+      "parent": "trip_stops",
+      "nullable": false,
+      "label": "pickup_stop_id"
+    },
+    {
+      "child": "booking_revisions",
+      "field": "dropoff_stop_id",
+      "parent": "trip_stops",
+      "nullable": false,
+      "label": "dropoff_stop_id"
+    },
+    {
+      "child": "booking_revisions",
+      "field": "submitted_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "submitted_by"
+    },
+    {
+      "child": "passengers",
+      "field": "revision_id",
+      "parent": "booking_revisions",
+      "nullable": false,
+      "label": "revision_id"
+    },
+    {
+      "child": "luggage_items",
+      "field": "revision_id",
+      "parent": "booking_revisions",
+      "nullable": false,
+      "label": "revision_id"
+    },
+    {
+      "child": "booking_reviews",
+      "field": "revision_id",
+      "parent": "booking_revisions",
+      "nullable": false,
+      "label": "revision_id"
+    },
+    {
+      "child": "booking_reviews",
+      "field": "reviewed_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "reviewed_by"
+    },
+    {
+      "child": "luggage_decisions",
+      "field": "review_id",
+      "parent": "booking_reviews",
+      "nullable": false,
+      "label": "review_id"
+    },
+    {
+      "child": "luggage_decisions",
+      "field": "revision_id",
+      "parent": "booking_revisions",
+      "nullable": false,
+      "label": "revision_id"
+    },
+    {
+      "child": "luggage_decisions",
+      "field": "luggage_item_id",
+      "parent": "luggage_items",
+      "nullable": false,
+      "label": "luggage_item_id"
+    },
+    {
+      "child": "quotes",
+      "field": "booking_id",
+      "parent": "bookings",
+      "nullable": false,
+      "label": "booking_id"
+    },
+    {
+      "child": "quotes",
+      "field": "revision_id",
+      "parent": "booking_revisions",
+      "nullable": false,
+      "label": "revision_id"
+    },
+    {
+      "child": "quotes",
+      "field": "review_id",
+      "parent": "booking_reviews",
+      "nullable": false,
+      "label": "review_id"
+    },
+    {
+      "child": "quotes",
+      "field": "created_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "created_by"
+    },
+    {
+      "child": "quote_lines",
+      "field": "quote_id",
+      "parent": "quotes",
+      "nullable": false,
+      "label": "quote_id"
+    },
+    {
+      "child": "quote_acceptances",
+      "field": "quote_id",
+      "parent": "quotes",
+      "nullable": false,
+      "label": "quote_id"
+    },
+    {
+      "child": "quote_acceptances",
+      "field": "accepted_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "accepted_by"
+    },
+    {
+      "child": "seat_allocations",
+      "field": "booking_id",
+      "parent": "bookings",
+      "nullable": false,
+      "label": "booking_id"
+    },
+    {
+      "child": "seat_allocations",
+      "field": "trip_id",
+      "parent": "trips",
+      "nullable": false,
+      "label": "trip_id"
+    },
+    {
+      "child": "seat_allocations",
+      "field": "revision_id",
+      "parent": "booking_revisions",
+      "nullable": false,
+      "label": "revision_id"
+    },
+    {
+      "child": "seat_allocations",
+      "field": "quote_id",
+      "parent": "quotes",
+      "nullable": false,
+      "label": "quote_id"
+    },
+    {
+      "child": "seat_allocations",
+      "field": "confirmed_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "confirmed_by"
+    },
+    {
+      "child": "change_requests",
+      "field": "booking_id",
+      "parent": "bookings",
+      "nullable": false,
+      "label": "booking_id"
+    },
+    {
+      "child": "change_requests",
+      "field": "requested_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "requested_by"
+    },
+    {
+      "child": "change_requests",
+      "field": "accepted_proposal_id",
+      "parent": "change_proposals",
+      "nullable": true,
+      "label": "accepted_proposal_id"
+    },
+    {
+      "child": "change_requests",
+      "field": "resolved_by",
+      "parent": "users",
+      "nullable": true,
+      "label": "resolved_by"
+    },
+    {
+      "child": "change_proposals",
+      "field": "change_request_id",
+      "parent": "change_requests",
+      "nullable": false,
+      "label": "change_request_id"
+    },
+    {
+      "child": "change_proposals",
+      "field": "replacement_booking_id",
+      "parent": "bookings",
+      "nullable": true,
+      "label": "replacement_booking_id"
+    },
+    {
+      "child": "change_proposals",
+      "field": "replacement_quote_id",
+      "parent": "quotes",
+      "nullable": true,
+      "label": "replacement_quote_id"
+    },
+    {
+      "child": "change_proposals",
+      "field": "created_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "created_by"
+    },
+    {
+      "child": "change_proposals",
+      "field": "accepted_by",
+      "parent": "users",
+      "nullable": true,
+      "label": "accepted_by"
+    },
+    {
+      "child": "payment_claims",
+      "field": "booking_id",
+      "parent": "bookings",
+      "nullable": false,
+      "label": "booking_id"
+    },
+    {
+      "child": "payment_claims",
+      "field": "claimed_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "claimed_by"
+    },
+    {
+      "child": "payment_receipts",
+      "field": "operator_id",
+      "parent": "operators",
+      "nullable": false,
+      "label": "operator_id"
+    },
+    {
+      "child": "payment_receipts",
+      "field": "original_booking_id",
+      "parent": "bookings",
+      "nullable": false,
+      "label": "original_booking_id"
+    },
+    {
+      "child": "payment_receipts",
+      "field": "claim_id",
+      "parent": "payment_claims",
+      "nullable": true,
+      "label": "claim_id"
+    },
+    {
+      "child": "payment_receipts",
+      "field": "confirmed_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "confirmed_by"
+    },
+    {
+      "child": "charge_entries",
+      "field": "booking_id",
+      "parent": "bookings",
+      "nullable": false,
+      "label": "booking_id"
+    },
+    {
+      "child": "charge_entries",
+      "field": "quote_id",
+      "parent": "quotes",
+      "nullable": true,
+      "label": "quote_id"
+    },
+    {
+      "child": "charge_entries",
+      "field": "change_request_id",
+      "parent": "change_requests",
+      "nullable": true,
+      "label": "change_request_id"
+    },
+    {
+      "child": "charge_entries",
+      "field": "created_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "created_by"
+    },
+    {
+      "child": "refund_obligations",
+      "field": "booking_id",
+      "parent": "bookings",
+      "nullable": false,
+      "label": "booking_id"
+    },
+    {
+      "child": "refund_obligations",
+      "field": "change_request_id",
+      "parent": "change_requests",
+      "nullable": true,
+      "label": "change_request_id"
+    },
+    {
+      "child": "refund_obligations",
+      "field": "authorized_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "authorized_by"
+    },
+    {
+      "child": "refund_payments",
+      "field": "obligation_id",
+      "parent": "refund_obligations",
+      "nullable": false,
+      "label": "obligation_id"
+    },
+    {
+      "child": "refund_payments",
+      "field": "operator_id",
+      "parent": "operators",
+      "nullable": false,
+      "label": "operator_id"
+    },
+    {
+      "child": "refund_payments",
+      "field": "confirmed_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "confirmed_by"
+    },
+    {
+      "child": "fund_postings",
+      "field": "receipt_id",
+      "parent": "payment_receipts",
+      "nullable": false,
+      "label": "receipt_id"
+    },
+    {
+      "child": "fund_postings",
+      "field": "booking_id",
+      "parent": "bookings",
+      "nullable": false,
+      "label": "booking_id"
+    },
+    {
+      "child": "fund_postings",
+      "field": "change_request_id",
+      "parent": "change_requests",
+      "nullable": true,
+      "label": "change_request_id"
+    },
+    {
+      "child": "fund_postings",
+      "field": "refund_payment_id",
+      "parent": "refund_payments",
+      "nullable": true,
+      "label": "refund_payment_id"
+    },
+    {
+      "child": "fund_postings",
+      "field": "created_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "created_by"
+    },
+    {
+      "child": "trip_updates",
+      "field": "trip_id",
+      "parent": "trips",
+      "nullable": false,
+      "label": "trip_id"
+    },
+    {
+      "child": "trip_updates",
+      "field": "created_by",
+      "parent": "users",
+      "nullable": false,
+      "label": "created_by"
+    },
+    {
+      "child": "trip_updates",
+      "field": "corrects_update_id",
+      "parent": "trip_updates",
+      "nullable": true,
+      "label": "corrects_update_id"
+    },
+    {
+      "child": "operation_requests",
+      "field": "actor_id",
+      "parent": "users",
+      "nullable": false,
+      "label": "actor_id"
+    },
+    {
+      "child": "audit_events",
+      "field": "actor_id",
+      "parent": "users",
+      "nullable": true,
+      "label": "actor_id"
+    },
+    {
+      "child": "audit_events",
+      "field": "operation_id",
+      "parent": "operation_requests",
+      "nullable": true,
+      "label": "operation_id"
+    }
+  ],
+  "composite_fks": [
+    [
+      "trips",
+      "(current_policy_id, id)",
+      "trip_policies",
+      "(id, trip_id)"
+    ],
+    [
+      "trip_staff",
+      "(staff_id, operator_id)",
+      "operator_staff",
+      "(id, operator_id)"
+    ],
+    [
+      "trip_staff",
+      "(trip_id, operator_id)",
+      "trips",
+      "(id, operator_id)"
+    ],
+    [
+      "bookings",
+      "(current_revision_id, id)",
+      "booking_revisions",
+      "(id, booking_id)"
+    ],
+    [
+      "bookings",
+      "(current_quote_id, id)",
+      "quotes",
+      "(id, booking_id)"
+    ],
+    [
+      "booking_revisions",
+      "(booking_id, trip_id)",
+      "bookings",
+      "(id, trip_id)"
+    ],
+    [
+      "booking_revisions",
+      "(policy_id, trip_id)",
+      "trip_policies",
+      "(id, trip_id)"
+    ],
+    [
+      "booking_revisions",
+      "(pickup_stop_id, trip_id)",
+      "trip_stops",
+      "(id, trip_id)"
+    ],
+    [
+      "booking_revisions",
+      "(dropoff_stop_id, trip_id)",
+      "trip_stops",
+      "(id, trip_id)"
+    ],
+    [
+      "luggage_decisions",
+      "(review_id, revision_id)",
+      "booking_reviews",
+      "(id, revision_id)"
+    ],
+    [
+      "luggage_decisions",
+      "(luggage_item_id, revision_id)",
+      "luggage_items",
+      "(id, revision_id)"
+    ],
+    [
+      "quotes",
+      "(revision_id, booking_id)",
+      "booking_revisions",
+      "(id, booking_id)"
+    ],
+    [
+      "quotes",
+      "(review_id, revision_id)",
+      "booking_reviews",
+      "(id, revision_id)"
+    ],
+    [
+      "seat_allocations",
+      "(booking_id, trip_id)",
+      "bookings",
+      "(id, trip_id)"
+    ],
+    [
+      "seat_allocations",
+      "(revision_id, booking_id, seat_count)",
+      "booking_revisions",
+      "(id, booking_id, seat_count)"
+    ],
+    [
+      "seat_allocations",
+      "(quote_id, booking_id)",
+      "quotes",
+      "(id, booking_id)"
+    ],
+    [
+      "change_requests",
+      "(accepted_proposal_id, id)",
+      "change_proposals",
+      "(id, change_request_id)"
+    ],
+    [
+      "change_proposals",
+      "(replacement_quote_id, replacement_booking_id)",
+      "quotes",
+      "(id, booking_id)"
+    ]
+  ]
+}

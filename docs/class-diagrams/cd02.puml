@@ -1,0 +1,72 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Presentation: trạng thái và hành động
+class BookingScreen <<UI boundary>> {
+--
++ render(state: BookingUiState): Unit
++ dispatch(action: BookingAction): Unit
+}
+class BookingViewModel <<presentation>> {
+- _state: MutableStateFlow<BookingUiState>
++ state: StateFlow<BookingUiState>
+--
++ onAction(action: BookingAction): Unit
++ restoreDraft(): Unit
++ submit(): Unit
+}
+class BookingUiState <<immutable state>> {
++ draft: BookingDraft?
++ booking: Booking?
++ syncState: SendState
++ error: AppError?
+--
+}
+class BookingAction <<sealed event>> {
+--
++ EditDraft(command)
++ Submit
++ RetrySameOperation
++ Refresh
+}
+abstract class ViewModel <<framework abstract>> {
+--
+# onCleared(): Unit
+}
+class SubmitBookingUseCase <<domain use case>> {
+- repository: BookingRepository
+- coordinator: OperationCoordinator
+--
++ invoke(draft: BookingDraft): CommandOutcome<Booking>
+}
+class StaffRequestUiState <<immutable state>> {
++ request: Booking?
++ permissions: StaffPermission?
++ money: MoneySummary?
++ error: AppError?
+--
+}
+class StaffRequestViewModel <<presentation>> {
+- _state: MutableStateFlow<StaffRequestUiState>
++ state: StateFlow<StaffRequestUiState>
+--
++ review(cmd: ReviewCommand): Unit
++ confirmSeats(): Unit
++ requestRefund(cmd: RefundCommand): Unit
+}
+class ConfirmSeatsUseCase <<domain use case>> {
+- repository: BookingRepository
+--
++ invoke(cmd: ConfirmSeatsCommand): CommandOutcome<SeatConfirmation>
+}
+BookingScreen ..> BookingViewModel : dispatch / observe
+BookingViewModel --|> ViewModel : extends
+StaffRequestViewModel --|> ViewModel : extends
+BookingViewModel "1" *-- "1" BookingUiState : owns
+StaffRequestViewModel "1" *-- "1" StaffRequestUiState : owns
+BookingScreen ..> BookingAction : dispatch
+BookingViewModel ..> SubmitBookingUseCase : invoke
+StaffRequestViewModel ..> ConfirmSeatsUseCase : invoke
+@enduml

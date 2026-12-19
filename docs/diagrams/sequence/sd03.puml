@@ -1,0 +1,31 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD03 — Đăng xuất khi có dữ liệu đang xử lý
+actor "Người dùng" as u
+participant "Ứng dụng Android" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+u -> a : Chọn Đăng xuất
+a -> a : Kiểm tra nháp / mã thao tác chưa rõ kết quả
+a --> u : Thông báo dữ liệu đang xử lý
+alt Người dùng xác nhận đăng xuất
+u -> a : Xác nhận
+opt Có kết nối
+a -> s : Kết thúc phiên hiện tại
+s --> a : Kết quả kết thúc phiên
+end
+a -> a : Xóa xác thực dùng lại; khóa cache/nháp theo tài khoản
+a --> u : Trở về màn hình công khai
+else Người dùng chọn ở lại
+a --> u : Giữ phiên và tác vụ hiện tại
+end
+note over u, d
+Offline vẫn phải kết thúc phiên cục bộ. Thao tác đã gửi không tự bị hủy: giữ thông tin đối soát được
+bảo vệ và chỉ phục hồi cho đúng tài khoản gốc; không gửi lại bằng tài khoản mới.
+end note
+@enduml

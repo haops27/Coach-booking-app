@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1670" height="2400" viewBox="0 0 1670 2400">
+<rect width="100%" height="100%" fill="white"/>
+<text x="835.0" y="36" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#17324D">CD06 — Đổi/hủy và dữ liệu tài chính</text>
+<text x="835.0" y="76" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">+ public · - private · # protected · ?: nullable · Thuộc tính/phương thức tiêu biểu</text>
+<text x="835.0" y="106" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">Mũi tên UML: dependency nét đứt; realization tam giác rỗng nét đứt; generalization tam giác rỗng; composition thoi đặc.</text>
+<polyline points="630,260 610,260 610,310 480,310 460,310" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="588.6666666666666" y="240.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="595" y="248" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="483.0" y="314.0" width="24.0" height="18" fill="white"/>
+<text x="495" y="322" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..*</text>
+<rect x="531.0" y="302.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="310.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R01</text>
+<polyline points="460,380 480,380 480,510 1190,510 1190,310 1210,310" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="488.6666666666667" y="360.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="495" y="368" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="1163.0" y="314.0" width="24.0" height="18" fill="white"/>
+<text x="1175" y="322" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..*</text>
+<rect x="821.0" y="502.0" width="28.0" height="18" fill="white"/>
+<text x="835.0" y="510.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R02</text>
+<polyline points="1210,380 1190,380 1060,380 1060,280 1040,280" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="1163.0" y="360.0" width="24.0" height="18" fill="white"/>
+<text x="1175" y="368" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..*</text>
+<rect x="1062.0" y="284.0" width="26.0" height="18" fill="white"/>
+<text x="1075" y="292" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..1</text>
+<rect x="1111.0" y="372.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="380.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R03</text>
+<polyline points="1040,310 1060,310 1140,310 1140,840 1190,840 1210,840" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="1068.6666666666667" y="290.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1075" y="298" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="1163.0" y="844.0" width="24.0" height="18" fill="white"/>
+<text x="1175" y="852" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..*</text>
+<rect x="1126.0" y="567.0" width="28.0" height="18" fill="white"/>
+<text x="1140.0" y="575.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R04</text>
+<polyline points="1040,330 1060,330 1060,1290 1040,1290" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="1068.6666666666667" y="310.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1075" y="318" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="1063.0" y="1294.0" width="24.0" height="18" fill="white"/>
+<text x="1075" y="1302" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..*</text>
+<rect x="1046.0" y="802.0" width="28.0" height="18" fill="white"/>
+<text x="1060.0" y="810.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R05</text>
+<polyline points="1040,360 1060,360 1050,360 1050,840 1060,840 1040,840" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="1068.6666666666667" y="340.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1075" y="348" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="1062.0" y="844.0" width="26.0" height="18" fill="white"/>
+<text x="1075" y="852" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..1</text>
+<rect x="1036.0" y="592.0" width="28.0" height="18" fill="white"/>
+<text x="1050.0" y="600.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R06</text>
+<polyline points="630,380 610,380 610,840 480,840 460,840" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="588.6666666666666" y="360.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="595" y="368" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="483.0" y="844.0" width="24.0" height="18" fill="white"/>
+<text x="495" y="852" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..*</text>
+<rect x="596.0" y="602.0" width="28.0" height="18" fill="white"/>
+<text x="610.0" y="610.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R07</text>
+<polyline points="630,410 610,410 490,410 490,1290 480,1290 460,1290" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="588.6666666666666" y="390.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="595" y="398" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="483.0" y="1294.0" width="24.0" height="18" fill="white"/>
+<text x="495" y="1302" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..*</text>
+<rect x="476.0" y="842.0" width="28.0" height="18" fill="white"/>
+<text x="490.0" y="850.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R08</text>
+<polyline points="460,1360 480,1360 480,1780 460,1780" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="488.6666666666667" y="1340.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="495" y="1348" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="483.0" y="1784.0" width="24.0" height="18" fill="white"/>
+<text x="495" y="1792" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..*</text>
+<rect x="466.0" y="1562.0" width="28.0" height="18" fill="white"/>
+<text x="480.0" y="1570.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R09</text>
+<polyline points="1040,1360 1060,1360 1190,1360 1190,1270 1210,1270" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="1068.6666666666667" y="1340.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1075" y="1348" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="1163.0" y="1274.0" width="24.0" height="18" fill="white"/>
+<text x="1175" y="1282" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1..*</text>
+<rect x="1111.0" y="1352.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="1360.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R10</text>
+<polyline points="1040,430 1060,430 1130,430 1130,1330 1190,1330 1210,1330" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="1068.6666666666667" y="410.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1075" y="418" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1</text>
+<rect x="1163.0" y="1334.0" width="24.0" height="18" fill="white"/>
+<text x="1175" y="1342" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..*</text>
+<rect x="1116.0" y="872.0" width="28.0" height="18" fill="white"/>
+<text x="1130.0" y="880.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R11</text>
+<polyline points="460,1850 480,1850 1190,1850 1190,1380 1210,1380" fill="none" stroke="#326B96" stroke-width="1.4"/>
+<rect x="482.0" y="1830.0" width="26.0" height="18" fill="white"/>
+<text x="495" y="1838" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">0..1</text>
+<rect x="1163.0" y="1384.0" width="24.0" height="18" fill="white"/>
+<text x="1175" y="1392" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">1..*</text>
+<rect x="821.0" y="1842.0" width="28.0" height="18" fill="white"/>
+<text x="835.0" y="1850.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#326B96">R12</text>
+<rect x="50" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="150" width="410" height="62" fill="#ECF5F1" stroke="#57718A"/>
+<text x="255.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«read model»</text>
+<text x="255.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">ChangeRequest</text>
+<text x="64" y="233" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ id: ChangeId</text>
+<text x="64" y="257" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ bookingId: BookingId</text>
+<text x="64" y="281" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ kind: ChangeKind</text>
+<text x="64" y="305" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ status: ChangeStatus</text>
+<polyline points="50,332 460,332" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="255.0" y="357" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="630" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="150" width="410" height="62" fill="#ECF5F1" stroke="#57718A"/>
+<text x="835.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«aggregate read model»</text>
+<text x="835.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">Booking</text>
+<text x="644" y="233" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ id: BookingId</text>
+<text x="644" y="257" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ status: BookingStatus</text>
+<text x="644" y="281" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ rowVersion: Int</text>
+<text x="644" y="305" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ currentRevision: BookingRevision?</text>
+<polyline points="630,332 1040,332" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="352" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ hasConfirmedSeat(): Boolean</text>
+<rect x="1210" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="150" width="410" height="62" fill="#ECF5F1" stroke="#57718A"/>
+<text x="1415.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«immutable offered snapshot»</text>
+<text x="1415.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">ChangeProposal</text>
+<text x="1224" y="233" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ id: ProposalId</text>
+<text x="1224" y="257" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ version: Int</text>
+<text x="1224" y="281" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ replacementBookingId: BookingId?</text>
+<text x="1224" y="305" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ acceptedAt: Instant?</text>
+<polyline points="1210,332 1620,332" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1415.0" y="357" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="50" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="640" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="255.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server entity»</text>
+<text x="255.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">ChargeEntry</text>
+<text x="64" y="723" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ bookingId: BookingId</text>
+<text x="64" y="747" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ delta: SignedVnd</text>
+<text x="64" y="771" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ kind: ChargeKind</text>
+<polyline points="50,798 460,798" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="255.0" y="823" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="630" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="640" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«read projection»</text>
+<text x="835.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">MoneySummary</text>
+<text x="644" y="723" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ due: MoneyVnd</text>
+<text x="644" y="747" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ netFunds: MoneyVnd</text>
+<text x="644" y="771" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ remaining: MoneyVnd</text>
+<text x="644" y="795" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ excess: MoneyVnd</text>
+<polyline points="630,822 1040,822" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="835.0" y="847" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="1210" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="640" width="410" height="62" fill="#ECF5F1" stroke="#57718A"/>
+<text x="1415.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«read model»</text>
+<text x="1415.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">PaymentClaim</text>
+<text x="1224" y="723" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ id: ClaimId</text>
+<text x="1224" y="747" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ bookingId: BookingId</text>
+<text x="1224" y="771" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ claimed: MoneyVnd</text>
+<text x="1224" y="795" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ status: ClaimStatus</text>
+<polyline points="1210,822 1620,822" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1415.0" y="847" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="50" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="1130" width="410" height="62" fill="#ECF5F1" stroke="#57718A"/>
+<text x="255.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«restricted read model»</text>
+<text x="255.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">RefundObligation</text>
+<text x="64" y="1213" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ id: ObligationId</text>
+<text x="64" y="1237" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ bookingId: BookingId</text>
+<text x="64" y="1261" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ authorized: MoneyVnd</text>
+<text x="64" y="1285" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ status: RefundStatus</text>
+<polyline points="50,1312 460,1312" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="255.0" y="1337" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="630" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="1130" width="410" height="62" fill="#ECF5F1" stroke="#57718A"/>
+<text x="835.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«restricted read model»</text>
+<text x="835.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">PaymentReceipt</text>
+<text x="644" y="1213" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ id: ReceiptId</text>
+<text x="644" y="1237" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ originalBookingId: BookingId</text>
+<text x="644" y="1261" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ amount: MoneyVnd</text>
+<text x="644" y="1285" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ confirmedAt: Instant</text>
+<polyline points="630,1312 1040,1312" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="835.0" y="1337" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="1210" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="1130" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="1415.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server entity»</text>
+<text x="1415.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">FundPosting</text>
+<text x="1224" y="1213" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ receiptId: ReceiptId</text>
+<text x="1224" y="1237" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ bookingId: BookingId</text>
+<text x="1224" y="1261" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ delta: SignedVnd</text>
+<text x="1224" y="1285" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ movementKey: UUID?</text>
+<polyline points="1210,1312 1620,1312" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1415.0" y="1337" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="50" y="1620" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="1620" width="410" height="62" fill="#ECF5F1" stroke="#57718A"/>
+<text x="255.0" y="1638" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«restricted read model»</text>
+<text x="255.0" y="1662" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">RefundPayment</text>
+<text x="64" y="1703" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ id: RefundId</text>
+<text x="64" y="1727" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ obligationId: ObligationId</text>
+<text x="64" y="1751" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ amount: MoneyVnd</text>
+<text x="64" y="1775" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ paidAt: Instant</text>
+<polyline points="50,1802 460,1802" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="255.0" y="1827" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<text x="55" y="2015" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17324D">Quan hệ UML trong góc nhìn này:</text>
+<text x="55.0" y="2055" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R01  Booking → ChangeRequest  [association]</text>
+<text x="890.0" y="2055" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R02  ChangeRequest → ChangeProposal  [association]</text>
+<text x="55.0" y="2095" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R03  ChangeProposal → Booking  [association]</text>
+<text x="890.0" y="2095" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R04  Booking → PaymentClaim  [association]</text>
+<text x="55.0" y="2135" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R05  Booking → PaymentReceipt  [association]</text>
+<text x="890.0" y="2135" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R06  Booking → MoneySummary  [association]</text>
+<text x="55.0" y="2175" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R07  Booking → ChargeEntry  [association]</text>
+<text x="890.0" y="2175" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R08  Booking → RefundObligation  [association]</text>
+<text x="55.0" y="2215" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R09  RefundObligation → RefundPayment  [association]</text>
+<text x="890.0" y="2215" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R10  PaymentReceipt → FundPosting  [association]</text>
+<text x="55.0" y="2255" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R11  Booking → FundPosting  [association]</text>
+<text x="890.0" y="2255" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R12  RefundPayment → FundPosting  [association]</text>
+<text x="835.0" y="2375" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#52647A">Thiết kế logic đề xuất · Chữ ký rút gọn, tác vụ I/O dùng suspend · Không phải mã Android đã triển khai</text>
+</svg>

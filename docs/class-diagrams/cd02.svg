@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1670" height="1830" viewBox="0 0 1670 1830">
+<rect width="100%" height="100%" fill="white"/>
+<text x="835.0" y="36" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#17324D">CD02 — Presentation: trạng thái và hành động</text>
+<text x="835.0" y="76" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">+ public · - private · # protected · ?: nullable · Thuộc tính/phương thức tiêu biểu</text>
+<text x="835.0" y="106" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">Mũi tên UML: dependency nét đứt; realization tam giác rỗng nét đứt; generalization tam giác rỗng; composition thoi đặc.</text>
+<polyline points="460,310 480,310 480,280 610,280 630,280" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="621.2241743810963,284.79425538604204 630,280 621.2241743810963,275.20574461395796" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="531.0" y="272.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="280.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R01</text>
+<polyline points="1040,320 1060,320 1060,800 1040,800" fill="none" stroke="#895987" stroke-width="1.4"/>
+<polyline points="1055,793 1040,800 1055,807 1055,793" fill="none" stroke="#895987" stroke-width="1.8"/>
+<rect x="1046.0" y="552.0" width="28.0" height="18" fill="white"/>
+<text x="1060.0" y="560.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#895987">R02</text>
+<polyline points="1040,1270 1060,1270 1060,870 1040,870" fill="none" stroke="#895987" stroke-width="1.4"/>
+<polyline points="1055,863 1040,870 1055,877 1055,863" fill="none" stroke="#895987" stroke-width="1.8"/>
+<rect x="1046.0" y="1062.0" width="28.0" height="18" fill="white"/>
+<text x="1060.0" y="1070.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#895987">R03</text>
+<polyline points="1040,370 1060,370 1190,370 1190,350 1210,350" fill="none" stroke="#277764" stroke-width="1.4"/>
+<polygon points="1040,370 1049,364 1058,370 1049,376" fill="#277764"/>
+<rect x="1068.6666666666667" y="350.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1075" y="358" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#277764">1</text>
+<rect x="1168.6666666666667" y="354.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="1175" y="362" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#277764">1</text>
+<rect x="1111.0" y="362.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="370.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#277764">R04</text>
+<polyline points="630,1330 610,1330 480,1330 460,1330" fill="none" stroke="#277764" stroke-width="1.4"/>
+<polygon points="630,1330 621,1324 612,1330 621,1336" fill="#277764"/>
+<rect x="588.6666666666666" y="1310.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="595" y="1318" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#277764">1</text>
+<rect x="488.6666666666667" y="1334.0" width="12.666666666666668" height="18" fill="white"/>
+<text x="495" y="1342" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#277764">1</text>
+<rect x="531.0" y="1322.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="1330.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#277764">R05</text>
+<polyline points="460,380 480,380 480,840 460,840" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,835.205744613958 460,840 468.77582561890375,844.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="466.0" y="602.0" width="28.0" height="18" fill="white"/>
+<text x="480.0" y="610.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R06</text>
+<polyline points="1040,410 1060,410 1190,410 1190,840 1210,840" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,844.794255386042 1210,840 1201.2241743810962,835.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1176.0" y="617.0" width="28.0" height="18" fill="white"/>
+<text x="1190.0" y="625.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R07</text>
+<polyline points="1040,1380 1060,1380 1060,1330 1190,1330 1210,1330" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,1334.794255386042 1210,1330 1201.2241743810962,1325.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1111.0" y="1322.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="1330.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R08</text>
+<rect x="50" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="150" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="255.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«UI boundary»</text>
+<text x="255.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">BookingScreen</text>
+<polyline points="50,295 460,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ render(state: BookingUiState): Unit</text>
+<text x="64" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ dispatch(action: BookingAction): Unit</text>
+<rect x="630" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="150" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«presentation»</text>
+<text x="835.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">BookingViewModel</text>
+<text x="644" y="233" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- _state: MutableStateFlow&lt;BookingUiState&gt;</text>
+<text x="644" y="257" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ state: StateFlow&lt;BookingUiState&gt;</text>
+<polyline points="630,295 1040,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ onAction(action: BookingAction): Unit</text>
+<text x="644" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ restoreDraft(): Unit</text>
+<text x="644" y="369" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ submit(): Unit</text>
+<rect x="1210" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="150" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="1415.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«immutable state»</text>
+<text x="1415.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">BookingUiState</text>
+<text x="1224" y="233" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ draft: BookingDraft?</text>
+<text x="1224" y="257" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ booking: Booking?</text>
+<text x="1224" y="281" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ syncState: SendState</text>
+<text x="1224" y="305" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ error: AppError?</text>
+<polyline points="1210,332 1620,332" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1415.0" y="357" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="50" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="640" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="255.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«sealed event»</text>
+<text x="255.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">BookingAction</text>
+<polyline points="50,785 460,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ EditDraft(command)</text>
+<text x="64" y="832" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ Submit</text>
+<text x="64" y="859" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ RetrySameOperation</text>
+<text x="64" y="886" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ Refresh</text>
+<rect x="630" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="640" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«framework abstract»</text>
+<text x="835.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">ViewModel</text>
+<polyline points="630,785 1040,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D"># onCleared(): Unit</text>
+<rect x="1210" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="640" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="1415.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«domain use case»</text>
+<text x="1415.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">SubmitBookingUseCase</text>
+<text x="1224" y="723" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- repository: BookingRepository</text>
+<text x="1224" y="747" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- coordinator: OperationCoordinator</text>
+<polyline points="1210,785 1620,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ invoke(draft: BookingDraft):</text>
+<text x="1224" y="825" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">CommandOutcome&lt;Booking&gt;</text>
+<rect x="50" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="1130" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="255.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«immutable state»</text>
+<text x="255.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">StaffRequestUiState</text>
+<text x="64" y="1213" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ request: Booking?</text>
+<text x="64" y="1237" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ permissions: StaffPermission?</text>
+<text x="64" y="1261" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ money: MoneySummary?</text>
+<text x="64" y="1285" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ error: AppError?</text>
+<polyline points="50,1312 460,1312" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="255.0" y="1337" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">Dữ liệu bất biến / projection</text>
+<rect x="630" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="1130" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«presentation»</text>
+<text x="835.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">StaffRequestViewModel</text>
+<text x="644" y="1213" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- _state: MutableStateFlow&lt;StaffRequestUiState&gt;</text>
+<text x="644" y="1237" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">+ state: StateFlow&lt;StaffRequestUiState&gt;</text>
+<polyline points="630,1275 1040,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ review(cmd: ReviewCommand): Unit</text>
+<text x="644" y="1322" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ confirmSeats(): Unit</text>
+<text x="644" y="1349" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ requestRefund(cmd: RefundCommand): Unit</text>
+<rect x="1210" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="1130" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="1415.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«domain use case»</text>
+<text x="1415.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">ConfirmSeatsUseCase</text>
+<text x="1224" y="1213" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- repository: BookingRepository</text>
+<polyline points="1210,1275 1620,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ invoke(cmd: ConfirmSeatsCommand):</text>
+<text x="1224" y="1315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">CommandOutcome&lt;SeatConfirmation&gt;</text>
+<text x="55" y="1525" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17324D">Quan hệ UML trong góc nhìn này:</text>
+<text x="55.0" y="1565" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R01  BookingScreen → BookingViewModel  [dependency]</text>
+<text x="890.0" y="1565" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R02  BookingViewModel → ViewModel  [generalization]</text>
+<text x="55.0" y="1605" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R03  StaffRequestViewModel → ViewModel  [generalization]</text>
+<text x="890.0" y="1605" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R04  BookingViewModel → BookingUiState  [composition]</text>
+<text x="55.0" y="1645" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R05  StaffRequestViewModel → StaffRequestUiState  [composition]</text>
+<text x="890.0" y="1645" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R06  BookingScreen → BookingAction  [dependency]</text>
+<text x="55.0" y="1685" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R07  BookingViewModel → SubmitBookingUseCase  [dependency]</text>
+<text x="890.0" y="1685" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R08  StaffRequestViewModel → ConfirmSeatsUseCase  [dependency]</text>
+<text x="835.0" y="1805" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#52647A">Thiết kế logic đề xuất · Chữ ký rút gọn, tác vụ I/O dùng suspend · Không phải mã Android đã triển khai</text>
+</svg>

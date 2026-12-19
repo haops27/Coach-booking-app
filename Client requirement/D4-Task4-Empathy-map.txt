@@ -1,0 +1,126 @@
+TASK 4 — EMPATHY MAP
+Đề tài D4 | Nhóm New Folder | 15/11/2026
+
+Các bản đồ dùng bốn vùng SAYS (nói), THINKS (nghĩ), DOES (làm), FEELS (cảm thấy). [PVn] là lượt n trong nhật ký phỏng vấn mô phỏng ngày 08/11/2026. SAYS trích đúng lời nhân vật; DOES phân biệt hành vi được kể với phản ứng tình huống. THINKS/FEELS có nhãn suy luận khi không được nói trực tiếp. Không xem mô tả cử chỉ do AI tạo là quan sát thực địa. Các bản đồ là tổng hợp nghiên cứu đề xuất, chưa được người dùng thật xác nhận.
+
+MAP 01 — HƯƠNG / P01
+Mục tiêu: có chuyến phù hợp lịch nghỉ, chi phí rõ, gia đình biết tình hình.
+
+SAYS — NÓI                         | THINKS — NGHĨ
+“Cái em sợ là giá không rõ ràng     | Suy luận: cần biết tổng cuối trước
+thôi.” [PV3]                       | quyết định; chuẩn bị sớm khó nếu
+“em ngại cài thêm.” [PV1]          | lịch nghỉ chưa được công bố [PV2–3].
+----------------------------------+----------------------------------
+DOES — LÀM                        | FEELS — CẢM THẤY
+Kể xem giá/nhắn trên Zalo; đợi     | Nói sẽ hoảng nếu xe hỏng [PV5].
+lịch nghỉ [PV1–2]. Trong tình      | Suy luận: bất an khi phí đổi và
+huống xe hỏng, nói gọi mẹ trước   | lo người nhà chờ; không dùng cảm
+[PV5]; chưa quan sát thực tế.      | xúc này như kết quả đo.
+
+Khó khăn: máy/data hạn chế, chưa biết ngày, giá thiếu chắc chắn.
+Kết quả mong muốn: biết mình đang ở bước nào, phải trả bao nhiêu và gọi được người thân theo điều kiện mạng điện thoại.
+Hệ quả đề xuất: nhu cầu dự kiến, tổng phí rõ, phản hồi gửi/ngoại tuyến và liên hệ dễ tìm. N01–N04,N08; US01,05,06,08,10.
+Cần hỏi lại: thông tin tối thiểu để tin nhà xe và cách kiểm tra giao dịch khi mạng yếu.
+
+MAP 02 — LAN / P02
+Mục tiêu: người đi cùng và hành lý được nhận, giảm xử lý sát giờ.
+
+SAYS — NÓI                         | THINKS — NGHĨ
+“cái lo là chỗ để hành lý.”         | Suy luận: còn chỗ ngồi chưa đủ;
+[PV11]                            | cần chắc đồ được nhận và không
+“chị gọi về nhà trước đã.” [PV14] | phải thương lượng khi bận con.
+----------------------------------+----------------------------------
+DOES — LÀM                        | FEELS — CẢM THẤY
+Kể mang nhiều đồ hai chiều,       | Nói “chị cũng rối lắm” trong
+thỏa thuận túi thêm với tài xế    | tình huống hỏng xe [PV14].
+[PV11]. Phản ứng giả định: báo    | Suy luận: áp lực vì phải đồng
+gia đình trước [PV14].            | thời lo con và hành lý.
+
+Khó khăn: sức chứa hành lý không rõ; nhiều việc cùng lúc; phụ thuộc lịch nghỉ.
+Kết quả mong muốn: một yêu cầu đủ người/chỗ/đồ, biết phần nhà xe nhận và điểm đón.
+Hệ quả đề xuất: nhóm trường người đi cùng/hành lý, xem lại xác nhận, liên hệ rõ. N05,N06,N08; US03,04,10.
+Cần hỏi lại: cách khai báo đồ, quy tắc trẻ em và nhu cầu sửa. Không suy ra bệnh say xe từ PV12; ba kiện là dữ liệu thử, không phải lời Lan.
+
+MAP 03 — SINH / P03
+Mục tiêu: giữ khách quen và vận hành với thỏa thuận có thể tra cứu.
+
+SAYS — NÓI                         | THINKS — NGHĨ
+“nhà xe nhỏ như chú thì sống nhờ   | Suy luận: công nghệ có ích nếu
+cái quen biết đó.” [PV21]         | duy trì quan hệ và không ép thay
+“chỗ để hành lý mới là chật.”      | toàn bộ cách thu tiền [PV17,21].
+[PV20]                            |
+----------------------------------+----------------------------------
+DOES — LÀM                        | FEELS — CẢM THẤY
+Kể nhận gọi/nhắn, thu tiền khi    | Nói lo ứng dụng ảnh hưởng quan
+khách ra xe; khách gọi hủy; túi   | hệ khách [PV21]. Suy luận: dè
+thêm thỏa thuận với tài xế       | dặt nhưng sẵn sàng cân nhắc
+[PV17–20].                       | giải pháp phù hợp.
+
+Khó khăn: hạn chế chỗ đồ, thỏa thuận phân tán, chính sách phụ phí/hủy chưa chi tiết.
+Kết quả mong muốn: biết đúng khách/chỗ/đồ/tiền và giữ kênh liên hệ quen thuộc.
+Hệ quả đề xuất: duyệt riêng chỗ/hành lý/tiền, báo phí trước, có lịch sử. N03–N06,N11; US06,07,09,13.
+Cần hỏi lại: người có quyền duyệt, xác nhận tiền, cập nhật và giải quyết hủy.
+
+MAP 04 — MAI / P04
+Mục tiêu bộc lộ: có thông tin quay lại cho kế hoạch sản xuất.
+
+SAYS — NÓI                         | THINKS — NGHĨ
+“con số chị có được cũng chỉ để    | Suy luận: cần thông tin đủ chắc
+tham khảo thôi” [PV24].           | để hỗ trợ kế hoạch, nhưng biết
+“ai cũng không muốn nói mình      | việc hỏi có thể khiến công nhân
+tính đổi chỗ làm.” [PV23]         | dè dặt [PV23–24].
+----------------------------------+----------------------------------
+DOES — LÀM                        | FEELS — CẢM THẤY
+Kể hỏi từng tổ và ghi nhận;       | Nói “lấn cấn” ở PV23, “chưa dám
+thừa nhận dữ liệu chưa chắc       | tin hẳn” ở PV24. Không suy ra
+[PV24]. Chưa xác nhận có dịch     | mọi mong muốn của Mai là đồng
+vụ đặt xe hộ [PV23].              | thuận của công nhân.
+
+Khó khăn: số liệu không chắc chắn và mâu thuẫn quyền riêng tư.
+Kết quả thiết kế đề xuất: số liệu vận chuyển tổng hợp, phân biệt trạng thái và thời điểm, không dùng làm kết luận việc làm.
+Hệ quả: FR11/US12 cần thương lượng, không tự tuyên bố đã đáp ứng mong muốn theo dõi cá nhân.
+Cần hỏi lại: quyết định quản lý cụ thể cần hỗ trợ; liệu số tổng hợp đủ và được các bên chấp nhận không.
+
+MAP 05 — DŨNG / P05
+Mục tiêu: giữ quyền quyết định chiều quay lại khi sẵn sàng.
+
+SAYS — NÓI                         | THINKS — NGHĨ
+“Sau Tết em cũng chưa chắc thế     | Suy luận: chưa muốn bị yêu cầu
+nào, nên giờ em chưa muốn đặt gì   | cam kết hoặc giải thích kế hoạch.
+hết.” [PV28]                     | Không đủ bằng chứng kết luận
+“sao anh/chị hỏi kỹ vậy?” [PV29]  | Dũng sẽ đổi việc.
+----------------------------------+----------------------------------
+DOES — LÀM                        | FEELS — CẢM THẤY
+Kể dùng Zalo/máy yếu, đi với bạn   | Suy luận từ lời đáp và mô tả
+[PV25–28]. Trong mô phỏng trả     | ngập ngừng: dè dặt trước yêu
+lời ngập ngừng, chưa đồng ý       | cầu khứ hồi [PV28–29]. Cần hỏi
+mua khứ hồi [PV28–29].            | riêng để xác nhận cảm nhận.
+
+Khó khăn: chưa quyết định và bị hỏi cam kết sớm; tài nguyên điện thoại hạn chế.
+Kết quả mong muốn suy luận: có thể đặt một chiều, hiểu quyền chia sẻ và quyết định sau.
+Hệ quả đề xuất: FR10,US11,UR07; không gắn trạng thái vé với quyết định việc làm.
+Cần hỏi lại: ai được xem lịch trình và lý do chưa muốn chốt bằng câu hỏi mở, không dẫn dắt động cơ.
+
+MAP 06 — TUẤN / P06
+Mục tiêu: đi cùng bạn, tiết kiệm và phối hợp khi tách nhóm.
+
+SAYS — NÓI                         | THINKS — NGHĨ
+“không biết thằng kia đang ở đâu   | Suy luận: bạn đồng hành và
+thì cũng sốt ruột.” [PV8]         | người quen tạo yên tâm; chưa
+“toàn đưa tiền mặt cho người      | thấy đáng tin để chuyển tiền
+quen thôi.” [PV10]               | cho nơi lạ [PV7,10].
+----------------------------------+----------------------------------
+DOES — LÀM                        | FEELS — CẢM THẤY
+Kể đi bốn xe, dừng nghỉ, chờ       | Nói sốt ruột khi tách nhóm,
+nhau; đồ nặng gửi xe khách        | yên tâm hơn khi đi cùng [PV6,8].
+[PV6–9]. Nghe chuyện vé giả,      | Suy luận: ngại rủi ro giao dịch
+chưa trực tiếp bị lừa [PV10].    | với người lạ.
+
+Khó khăn: tách nhóm, đêm/mưa và không tiện nghe điện thoại khi đang chạy.
+Kết quả mong muốn: biết điểm chờ và phối hợp bạn; nhu cầu này không mặc định cần theo dõi GPS.
+Hệ quả đề xuất: US14 giai đoạn sau, cập nhật tại điểm dừng. Không đưa điều phối xe máy vào phạm vi chính.
+Cần hỏi lại: cách chọn điểm hẹn, người điều phối, thời điểm và quyền chia sẻ thông tin.
+
+ĐỐI CHIẾU VÀ NGUỒN
+
+Sáu bản đồ tương ứng P01–P06 trong D4-Task4-User-personas.txt. Người thân/tài xế chưa được phỏng vấn trực tiếp nên không bịa phát biểu cho họ. Nguồn lời nói/hành vi: D4-NewFolder-nhat-ky-giang-vien.txt. Bối cảnh và hệ quả thiết kế đối chiếu Task 1–3 và D4-Task4-User-requirements-hoan-chinh.txt. Tệp 3-Empathy map .docx cung cấp tài liệu tham khảo; bốn vùng và phần hệ quả ở đây là cách nhóm tổ chức sản phẩm phân tích cho assignment.

@@ -1,0 +1,49 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD14 — Đổi chuyến và giữ chỗ cũ tới khi chốt
+actor "Người dùng" as u
+participant "Android khách" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+participant "Android nhà xe" as b
+actor "Nhà xe" as n
+u -> a : Gửi đề nghị đổi chuyến/ngày/người/chỗ/đồ
+a -> s : Tạo đề nghị đổi với mã thao tác
+s -> d : Lưu đề nghị; giữ đơn/chỗ cũ
+s --> a : Chờ nhà xe; chỗ cũ còn hiệu lực
+n -> b : Chọn phương án chuyến thay thế, duyệt nhu cầu và lập giá
+b -> s : Gửi phương án + báo giá phiên bản q
+s -> d : Lưu trong hồ sơ đổi, không ghi đè thỏa thuận cũ
+u -> a : Mở, đọc và đồng ý q
+a -> s : Đồng ý phương án q hiện hành
+s -> d : Lưu đồng ý và điều kiện trả thêm/chênh lệch
+note over u, n
+Nếu cần trả thêm, xử lý và xác nhận tiền qua SD10. Chưa thu đủ theo điều kiện thì chưa chốt đổi.
+end note
+n -> b : Chốt đổi
+b -> s : Chốt thay thế(đơn cũ, phương án q, k)
+critical Đổi hai đơn và phân bổ tiền trong một giao dịch
+s -> d : Kiểm tra lại quyền, k, đơn cũ, q, hành lý, tiền và sức chứa chuyến mới
+alt Đủ điều kiện và còn chỗ mới
+s -> d : Giải phóng chỗ cũ + xác nhận đơn thay thế + liên kết hai đơn
+s -> d : Phân bổ tiền/ghi chênh lệch có tham chiếu; lưu k và COMMIT
+d --> s : Mã xác nhận mới, nghĩa vụ tiền mới
+else Hết chỗ / thiếu tiền / q lỗi thời / lỗi ghi
+s -> d : Không cam kết thay thế; giữ nguyên chỗ cũ còn hiệu lực
+d --> s : Lý do chưa thể đổi
+end
+end
+s --> b : Kết quả chốt hoặc cần xử lý lại
+u -> a : Mở/làm mới kết quả
+a -> s : Lấy đơn cũ, đơn thay thế và tiền
+s --> a : Trạng thái nhất quán; không có hai khoản thu trùng
+note over u, n
+Nếu khách không đồng ý hoặc chưa đủ chính sách: giữ đề nghị chờ/từ chối, không chốt. Hoàn và chuyển
+tiền sang đơn mới phải dùng chung số dư; không dùng một khoản tiền hai lần. Timeout phải tra cùng k.
+end note
+@enduml

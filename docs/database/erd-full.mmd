@@ -1,0 +1,459 @@
+erDiagram
+  users {
+    uuid id PK
+    text auth_subject
+    text email_normalized
+    text display_name
+    text phone
+    text status
+    integer row_version
+    timestamptz updated_at
+    timestamptz created_at
+  }
+  operators {
+    uuid id PK
+    text name
+    text contact_phone
+    text status
+    integer row_version
+    timestamptz updated_at
+    timestamptz created_at
+  }
+  operator_staff {
+    uuid id PK
+    uuid operator_id FK
+    uuid user_id FK
+    text scope
+    boolean can_manage_trips
+    boolean can_review
+    boolean can_confirm_seats
+    boolean can_receive_money
+    boolean can_refund
+    boolean can_process_changes
+    boolean can_update_trip
+    text status
+    integer row_version
+    timestamptz created_at
+  }
+  locations {
+    uuid id PK
+    text code
+    text name
+    uuid parent_id FK
+    text status
+    timestamptz created_at
+  }
+  routes {
+    uuid id PK
+    uuid origin_id FK
+    uuid destination_id FK
+    text name
+    timestamptz created_at
+  }
+  trips {
+    uuid id PK
+    uuid operator_id FK
+    uuid route_id FK
+    text code
+    timestamptz departure_at
+    timestamptz arrival_estimate_at
+    integer sellable_capacity
+    bigint base_fare_vnd
+    uuid current_policy_id FK
+    text status
+    integer row_version
+    timestamptz updated_at
+    timestamptz created_at
+  }
+  trip_staff {
+    uuid id PK
+    uuid operator_id FK
+    uuid staff_id FK
+    uuid trip_id FK
+    timestamptz created_at
+  }
+  trip_stops {
+    uuid id PK
+    uuid trip_id FK
+    integer sequence_no
+    text name
+    text address_text
+    boolean can_pickup
+    boolean can_dropoff
+    timestamptz planned_at
+    timestamptz created_at
+  }
+  trip_policies {
+    uuid id PK
+    uuid trip_id FK
+    integer version_no
+    text child_rules
+    text luggage_rules
+    text change_cancel_rules
+    boolean allow_cash_on_board
+    boolean allow_bank_transfer
+    boolean prepay_required
+    jsonb payee_snapshot
+    uuid created_by FK
+    timestamptz published_at
+    timestamptz created_at
+  }
+  travel_plans {
+    uuid id PK
+    uuid owner_id FK
+    uuid origin_id FK
+    uuid destination_id FK
+    date expected_date
+    integer expected_people
+    text status
+    integer row_version
+    timestamptz updated_at
+    timestamptz created_at
+  }
+  travel_groups {
+    uuid id PK
+    uuid owner_id FK
+    uuid destination_id FK
+    text name
+    date expected_date
+    text meeting_point
+    text invite_code_hash
+    text status
+    integer row_version
+    timestamptz updated_at
+    timestamptz created_at
+  }
+  group_members {
+    uuid id PK
+    uuid group_id FK
+    uuid user_id FK
+    text status
+    timestamptz left_at
+    timestamptz created_at
+  }
+  bookings {
+    uuid id PK
+    uuid owner_id FK
+    uuid trip_id FK
+    uuid group_id FK
+    uuid plan_id FK
+    text code
+    uuid current_revision_id FK
+    uuid current_quote_id FK
+    text status
+    integer row_version
+    timestamptz updated_at
+    timestamptz created_at
+  }
+  booking_revisions {
+    uuid id PK
+    uuid booking_id FK
+    uuid trip_id FK
+    integer revision_no
+    uuid policy_id FK
+    uuid pickup_stop_id FK
+    uuid dropoff_stop_id FK
+    text contact_name
+    text contact_phone
+    integer seat_count
+    jsonb stop_snapshot
+    uuid submitted_by FK
+    timestamptz submitted_at
+    timestamptz created_at
+  }
+  passengers {
+    uuid id PK
+    uuid revision_id FK
+    integer sequence_no
+    text display_name
+    text age_band
+    boolean is_booker
+    timestamptz created_at
+  }
+  luggage_items {
+    uuid id PK
+    uuid revision_id FK
+    integer item_no
+    integer piece_count
+    text description
+    timestamptz created_at
+  }
+  booking_reviews {
+    uuid id PK
+    uuid revision_id FK
+    uuid reviewed_by FK
+    integer review_no
+    text decision
+    text reason
+    timestamptz created_at
+  }
+  luggage_decisions {
+    uuid id PK
+    uuid review_id FK
+    uuid revision_id FK
+    uuid luggage_item_id FK
+    integer accepted_pieces
+    text decision
+    text note
+    timestamptz created_at
+  }
+  quotes {
+    uuid id PK
+    uuid booking_id FK
+    uuid revision_id FK
+    uuid review_id FK
+    integer version_no
+    bigint total_vnd
+    bigint prepay_vnd
+    jsonb terms_snapshot
+    uuid created_by FK
+    text status
+    timestamptz offered_at
+    timestamptz created_at
+  }
+  quote_lines {
+    uuid id PK
+    uuid quote_id FK
+    integer line_no
+    text kind
+    text description
+    bigint amount_vnd
+    timestamptz created_at
+  }
+  quote_acceptances {
+    uuid id PK
+    uuid quote_id FK
+    uuid accepted_by FK
+    timestamptz accepted_at
+    timestamptz created_at
+  }
+  seat_allocations {
+    uuid id PK
+    uuid booking_id FK
+    uuid trip_id FK
+    uuid revision_id FK
+    uuid quote_id FK
+    integer seat_count
+    text confirmation_code
+    text status
+    uuid confirmed_by FK
+    timestamptz confirmed_at
+    timestamptz released_at
+    timestamptz created_at
+  }
+  change_requests {
+    uuid id PK
+    uuid booking_id FK
+    uuid requested_by FK
+    text kind
+    text reason
+    uuid accepted_proposal_id FK
+    text status
+    uuid resolved_by FK
+    timestamptz resolved_at
+    integer row_version
+    timestamptz created_at
+  }
+  change_proposals {
+    uuid id PK
+    uuid change_request_id FK
+    integer version_no
+    uuid replacement_booking_id FK
+    uuid replacement_quote_id FK
+    bigint cancellation_fee_vnd
+    bigint refund_estimate_vnd
+    text terms
+    uuid created_by FK
+    uuid accepted_by FK
+    timestamptz accepted_at
+    timestamptz created_at
+  }
+  payment_claims {
+    uuid id PK
+    uuid booking_id FK
+    uuid claimed_by FK
+    bigint claimed_vnd
+    timestamptz claimed_paid_at
+    text reference_text
+    text status
+    text review_note
+    timestamptz created_at
+  }
+  payment_receipts {
+    uuid id PK
+    uuid operator_id FK
+    uuid original_booking_id FK
+    uuid claim_id FK
+    bigint amount_vnd
+    text method
+    text dedupe_reference
+    timestamptz received_at
+    uuid confirmed_by FK
+    timestamptz created_at
+  }
+  charge_entries {
+    uuid id PK
+    uuid booking_id FK
+    bigint delta_vnd
+    text kind
+    uuid quote_id FK
+    uuid change_request_id FK
+    text reason
+    uuid created_by FK
+    timestamptz created_at
+  }
+  refund_obligations {
+    uuid id PK
+    uuid booking_id FK
+    uuid change_request_id FK
+    bigint authorized_vnd
+    text reason
+    uuid authorized_by FK
+    text status
+    integer row_version
+    timestamptz created_at
+  }
+  refund_payments {
+    uuid id PK
+    uuid obligation_id FK
+    uuid operator_id FK
+    bigint amount_vnd
+    text method
+    text dedupe_reference
+    jsonb recipient_snapshot
+    timestamptz paid_at
+    uuid confirmed_by FK
+    timestamptz created_at
+  }
+  fund_postings {
+    uuid id PK
+    uuid receipt_id FK
+    uuid booking_id FK
+    bigint delta_vnd
+    text kind
+    uuid movement_key
+    uuid change_request_id FK
+    uuid refund_payment_id FK
+    uuid created_by FK
+    timestamptz created_at
+  }
+  trip_updates {
+    uuid id PK
+    uuid trip_id FK
+    uuid created_by FK
+    text kind
+    text message
+    timestamptz arrival_estimate_at
+    uuid corrects_update_id FK
+    timestamptz created_at
+  }
+  operation_requests {
+    uuid id PK
+    uuid actor_id FK
+    text operation_type
+    text client_key
+    text payload_hash
+    text status
+    jsonb result_payload
+    timestamptz completed_at
+    timestamptz created_at
+  }
+  audit_events {
+    uuid id PK
+    uuid actor_id FK
+    uuid operation_id FK
+    text action
+    text entity_type
+    uuid entity_id
+    jsonb before_data
+    jsonb after_data
+    timestamptz created_at
+  }
+  operators ||--o{ operator_staff : "operator_id"
+  users ||--o{ operator_staff : "user_id"
+  locations |o--o{ locations : "parent_id"
+  locations ||--o{ routes : "origin_id"
+  locations ||--o{ routes : "destination_id"
+  operators ||--o{ trips : "operator_id"
+  routes ||--o{ trips : "route_id"
+  trip_policies |o--o{ trips : "current_policy_id"
+  operators ||--o{ trip_staff : "operator_id"
+  operator_staff ||--o{ trip_staff : "staff_id"
+  trips ||--o{ trip_staff : "trip_id"
+  trips ||--o{ trip_stops : "trip_id"
+  trips ||--o{ trip_policies : "trip_id"
+  users ||--o{ trip_policies : "created_by"
+  users ||--o{ travel_plans : "owner_id"
+  locations ||--o{ travel_plans : "origin_id"
+  locations ||--o{ travel_plans : "destination_id"
+  users ||--o{ travel_groups : "owner_id"
+  locations ||--o{ travel_groups : "destination_id"
+  travel_groups ||--o{ group_members : "group_id"
+  users ||--o{ group_members : "user_id"
+  users ||--o{ bookings : "owner_id"
+  trips ||--o{ bookings : "trip_id"
+  travel_groups |o--o{ bookings : "group_id"
+  travel_plans |o--o{ bookings : "plan_id"
+  booking_revisions |o--o{ bookings : "current_revision_id"
+  quotes |o--o{ bookings : "current_quote_id"
+  bookings ||--o{ booking_revisions : "booking_id"
+  trips ||--o{ booking_revisions : "trip_id"
+  trip_policies ||--o{ booking_revisions : "policy_id"
+  trip_stops ||--o{ booking_revisions : "pickup_stop_id"
+  trip_stops ||--o{ booking_revisions : "dropoff_stop_id"
+  users ||--o{ booking_revisions : "submitted_by"
+  booking_revisions ||--o{ passengers : "revision_id"
+  booking_revisions ||--o{ luggage_items : "revision_id"
+  booking_revisions ||--o{ booking_reviews : "revision_id"
+  users ||--o{ booking_reviews : "reviewed_by"
+  booking_reviews ||--o{ luggage_decisions : "review_id"
+  booking_revisions ||--o{ luggage_decisions : "revision_id"
+  luggage_items ||--o{ luggage_decisions : "luggage_item_id"
+  bookings ||--o{ quotes : "booking_id"
+  booking_revisions ||--o{ quotes : "revision_id"
+  booking_reviews ||--o{ quotes : "review_id"
+  users ||--o{ quotes : "created_by"
+  quotes ||--o{ quote_lines : "quote_id"
+  quotes ||--o| quote_acceptances : "quote_id"
+  users ||--o{ quote_acceptances : "accepted_by"
+  bookings ||--o| seat_allocations : "booking_id"
+  trips ||--o{ seat_allocations : "trip_id"
+  booking_revisions ||--o{ seat_allocations : "revision_id"
+  quotes ||--o{ seat_allocations : "quote_id"
+  users ||--o{ seat_allocations : "confirmed_by"
+  bookings ||--o{ change_requests : "booking_id"
+  users ||--o{ change_requests : "requested_by"
+  change_proposals |o--o{ change_requests : "accepted_proposal_id"
+  users |o--o{ change_requests : "resolved_by"
+  change_requests ||--o{ change_proposals : "change_request_id"
+  bookings |o--o{ change_proposals : "replacement_booking_id"
+  quotes |o--o{ change_proposals : "replacement_quote_id"
+  users ||--o{ change_proposals : "created_by"
+  users |o--o{ change_proposals : "accepted_by"
+  bookings ||--o{ payment_claims : "booking_id"
+  users ||--o{ payment_claims : "claimed_by"
+  operators ||--o{ payment_receipts : "operator_id"
+  bookings ||--o{ payment_receipts : "original_booking_id"
+  payment_claims |o--o| payment_receipts : "claim_id"
+  users ||--o{ payment_receipts : "confirmed_by"
+  bookings ||--o{ charge_entries : "booking_id"
+  quotes |o--o{ charge_entries : "quote_id"
+  change_requests |o--o{ charge_entries : "change_request_id"
+  users ||--o{ charge_entries : "created_by"
+  bookings ||--o{ refund_obligations : "booking_id"
+  change_requests |o--o| refund_obligations : "change_request_id"
+  users ||--o{ refund_obligations : "authorized_by"
+  refund_obligations ||--o{ refund_payments : "obligation_id"
+  operators ||--o{ refund_payments : "operator_id"
+  users ||--o{ refund_payments : "confirmed_by"
+  payment_receipts ||--o{ fund_postings : "receipt_id"
+  bookings ||--o{ fund_postings : "booking_id"
+  change_requests |o--o{ fund_postings : "change_request_id"
+  refund_payments |o--o{ fund_postings : "refund_payment_id"
+  users ||--o{ fund_postings : "created_by"
+  trips ||--o{ trip_updates : "trip_id"
+  users ||--o{ trip_updates : "created_by"
+  trip_updates |o--o{ trip_updates : "corrects_update_id"
+  users ||--o{ operation_requests : "actor_id"
+  users |o--o{ audit_events : "actor_id"
+  operation_requests |o--o{ audit_events : "operation_id"

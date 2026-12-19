@@ -1,0 +1,72 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Kiến trúc Android và ranh giới backend
+class BookingScreen <<UI boundary>> {
+--
++ render(state: BookingUiState): Unit
++ dispatch(action: BookingAction): Unit
+}
+class BookingViewModel <<presentation>> {
+- _state: MutableStateFlow<BookingUiState>
++ state: StateFlow<BookingUiState>
+--
++ onAction(action: BookingAction): Unit
++ restoreDraft(): Unit
++ submit(): Unit
+}
+class SubmitBookingUseCase <<domain use case>> {
+- repository: BookingRepository
+- coordinator: OperationCoordinator
+--
++ invoke(draft: BookingDraft): CommandOutcome<Booking>
+}
+interface BookingRepository <<interface>> {
+--
++ observe(id: BookingId): Flow<Cached<Booking>>
++ submit(cmd: SubmitBookingCommand): CommandOutcome<Booking>
++ confirm(cmd: ConfirmSeatsCommand): CommandOutcome<SeatConfirmation>
+}
+class DefaultBookingRepository <<data implementation>> {
+- api: BookingApi
+- local: BookingLocalStore
+- coordinator: OperationCoordinator
+--
++ observe(id): Flow<Cached<Booking>>
++ submit(cmd): CommandOutcome<Booking>
++ confirm(cmd): CommandOutcome<SeatConfirmation>
+}
+interface BookingApi <<remote interface>> {
+--
++ submit(request: SubmitBookingDto): BookingDto
++ confirm(request: ConfirmSeatsDto): SeatConfirmationDto
++ operation(key: OperationKey): OperationResultDto
+}
+interface BookingLocalStore <<interface>> {
+--
++ observe(owner, id): Flow<Cached<Booking>>
++ saveDraft(owner, draft): Unit
++ cache(owner, dto): Unit
+}
+class AppModule <<composition root>> {
+--
++ provideBookingRepository(): BookingRepository
++ provideSessionBoundary(): SessionBoundary
+}
+class BackendBookingService <<server service>> {
+--
++ submit(cmd, principal): Booking
++ acceptQuote(cmd, principal): QuoteAcceptance
++ confirmSeats(cmd, principal): SeatConfirmation
+}
+BookingScreen ..> BookingViewModel : dispatch / observe
+BookingViewModel ..> SubmitBookingUseCase : invoke
+SubmitBookingUseCase ..> BookingRepository : port
+DefaultBookingRepository ..|> BookingRepository : implements
+DefaultBookingRepository ..> BookingApi : HTTP
+DefaultBookingRepository ..> BookingLocalStore : cache / draft
+BookingApi ..> BackendBookingService : remote boundary
+AppModule ..> DefaultBookingRepository : construct / bind
+@enduml

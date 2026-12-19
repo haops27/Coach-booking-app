@@ -1,0 +1,89 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Repository, dữ liệu cục bộ và đối soát
+interface BookingRepository <<interface>> {
+--
++ observe(id: BookingId): Flow<Cached<Booking>>
++ submit(cmd: SubmitBookingCommand): CommandOutcome<Booking>
++ confirm(cmd: ConfirmSeatsCommand): CommandOutcome<SeatConfirmation>
+}
+class DefaultBookingRepository <<data implementation>> {
+- api: BookingApi
+- local: BookingLocalStore
+- coordinator: OperationCoordinator
+--
++ observe(id): Flow<Cached<Booking>>
++ submit(cmd): CommandOutcome<Booking>
++ confirm(cmd): CommandOutcome<SeatConfirmation>
+}
+interface BookingApi <<remote interface>> {
+--
++ submit(request: SubmitBookingDto): BookingDto
++ confirm(request: ConfirmSeatsDto): SeatConfirmationDto
++ operation(key: OperationKey): OperationResultDto
+}
+interface BookingLocalStore <<interface>> {
+--
++ observe(owner, id): Flow<Cached<Booking>>
++ saveDraft(owner, draft): Unit
++ cache(owner, dto): Unit
+}
+class RoomBookingLocalStore <<data implementation>> {
+- drafts: DraftDao
+- cache: CacheDao
+--
++ saveDraft(owner, draft): Unit
++ observe(owner, id): Flow<Cached<Booking>>
+}
+interface OperationCoordinator <<interface>> {
+--
++ prepare(owner, payload): PendingOperation
++ execute(operation): CommandOutcome<OperationResult>
++ reconcile(owner, key): CommandOutcome<OperationResult>
+}
+interface DraftDao <<Room DAO>> {
+--
++ save(entity: DraftEntity): Unit
++ get(owner, id): DraftEntity?
++ purge(owner): Unit
+}
+interface CacheDao <<Room DAO>> {
+--
++ observe(owner, type, id): Flow<CacheEntity?>
++ upsert(entity: CacheEntity): Unit
++ purge(owner): Unit
+}
+class DefaultOperationCoordinator <<data orchestration>> {
+- pending: PendingOperationDao
+- gateway: OperationGateway
+- session: SessionStore
+--
++ prepare(owner, payload): PendingOperation
++ execute(operation): CommandOutcome<OperationResult>
++ reconcile(owner, key): CommandOutcome<OperationResult>
+}
+interface OperationGateway <<interface>> {
+--
++ dispatch(operation): CommandOutcome<OperationResult>
++ lookup(owner, type, key): OperationResult
+}
+interface PendingOperationDao <<Room DAO>> {
+--
++ upsert(entity: PendingOperationEntity): Unit
++ get(owner, key): PendingOperationEntity?
++ listUnresolved(owner): List<PendingOperationEntity>
+}
+DefaultBookingRepository ..|> BookingRepository : implements
+DefaultBookingRepository ..> BookingApi : HTTP
+DefaultBookingRepository ..> BookingLocalStore : cache / draft
+DefaultBookingRepository ..> OperationCoordinator : execute prepared key
+RoomBookingLocalStore ..|> BookingLocalStore : implements
+RoomBookingLocalStore ..> DraftDao : persist draft
+RoomBookingLocalStore ..> CacheDao : observe cache
+DefaultOperationCoordinator ..|> OperationCoordinator : implements
+DefaultOperationCoordinator ..> PendingOperationDao : store key before send
+DefaultOperationCoordinator ..> OperationGateway : dispatch / lookup
+@enduml

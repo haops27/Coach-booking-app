@@ -1,0 +1,86 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Yêu cầu, hành lý, báo giá và chỗ
+class Booking <<aggregate read model>> {
++ id: BookingId
++ status: BookingStatus
++ rowVersion: Int
++ currentRevision: BookingRevision?
+--
++ hasConfirmedSeat(): Boolean
+}
+class SeatConfirmation <<read model>> {
++ confirmationCode: String
++ bookingId: BookingId
++ seatCount: Int
++ status: AllocationStatus
+--
+}
+class Quote <<immutable offered snapshot>> {
++ id: QuoteId
++ version: Int
++ total: MoneyVnd?
++ prepay: MoneyVnd?
+--
++ isComplete(): Boolean
+}
+class BookingRevision <<immutable snapshot>> {
++ id: RevisionId
++ revisionNo: Int
++ seatCount: Int
++ contact: ContactSnapshot
+--
++ totalPeople(): Int
+}
+class BookingReview <<read model>> {
++ id: ReviewId
++ revisionId: RevisionId
++ decision: ReviewDecision
+--
+}
+class QuoteAcceptance <<read model>> {
++ quoteId: QuoteId
++ acceptedBy: UserId
++ acceptedAt: Instant
+--
+}
+class Passenger <<immutable snapshot>> {
++ name: String
++ ageBand: String?
++ isBooker: Boolean
+--
+}
+class LuggageDecision <<read model>> {
++ luggageItemId: LuggageItemId
++ acceptedPieces: Int
++ decision: LuggageDecisionType
+--
+}
+class QuoteLine <<immutable snapshot>> {
++ kind: QuoteLineKind
++ description: String
++ amount: MoneyVnd?
+--
+}
+class LuggageItem <<immutable snapshot>> {
++ id: LuggageItemId
++ pieceCount: Int
++ description: String
+--
+}
+Booking "1" -- "0..*" BookingRevision : revisions
+BookingRevision "1" *-- "1..*" Passenger : travellers
+BookingRevision "1" *-- "0..*" LuggageItem : items
+BookingRevision "1" -- "0..*" BookingReview : reviews
+BookingReview "1" *-- "0..*" LuggageDecision : decisions
+LuggageDecision "0..*" -- "1" LuggageItem : judges
+Booking "1" -- "0..*" Quote : quotes
+Quote "0..*" -- "1" BookingRevision : priced revision
+Quote "1" *-- "1..*" QuoteLine : lines
+Quote "1" -- "0..1" QuoteAcceptance : acceptance
+Booking "1" -- "0..1" SeatConfirmation : confirmation
+SeatConfirmation "0..1" -- "1" Quote : accepted price
+@enduml

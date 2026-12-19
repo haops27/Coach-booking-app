@@ -1,0 +1,74 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Tài khoản, quyền và nhóm cùng quê
+class Operator <<domain model>> {
++ id: OperatorId
++ name: String
++ contactPhone: String
+--
+}
+class StaffPermission <<read model>> {
++ staffId: StaffId
++ operatorId: OperatorId
++ scope: StaffScope
++ capabilities: Set<Capability>
+--
++ canShow(action: Capability): Boolean
+}
+class User <<domain model>> {
++ id: UserId
++ displayName: String
++ phone: String
++ status: UserStatus
+--
++ isActive(): Boolean
+}
+class Trip <<domain model>> {
++ id: TripId
++ departureAt: Instant
++ sellableCapacity: Int
++ status: TripStatus
+--
++ isSelectable(): Boolean
+}
+class TripAssignment <<read model>> {
++ staffId: StaffId
++ tripId: TripId
++ operatorId: OperatorId
+--
+}
+class TravelPlan <<domain model>> {
++ id: PlanId
++ ownerId: UserId
++ expectedDate: LocalDate?
++ route: RouteSelection
+--
++ hasKnownDate(): Boolean
+}
+class TravelGroup <<domain model>> {
++ id: GroupId
++ ownerId: UserId
++ expectedDate: LocalDate?
++ status: GroupStatus
+--
++ acceptsMembers(): Boolean
+}
+class GroupMembership <<domain model>> {
++ groupId: GroupId
++ userId: UserId
++ status: MembershipStatus
+--
+}
+User "1" -- "0..*" StaffPermission : staff profile
+Operator "1" -- "0..*" StaffPermission : grants
+StaffPermission "1" -- "0..*" TripAssignment : assigned trips
+User "1" -- "0..*" TravelPlan : owner
+User "1" -- "0..*" TravelGroup : organizer
+User "1" -- "0..*" GroupMembership : member
+TravelGroup "1" -- "0..*" GroupMembership : membership
+TripAssignment "0..*" -- "1" Trip : trip
+Operator "1" -- "0..*" Trip : operates
+@enduml

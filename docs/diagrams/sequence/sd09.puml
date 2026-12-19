@@ -1,0 +1,54 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD09 — Duyệt nhu cầu, báo giá và khách đồng ý
+actor "Người dùng" as u
+participant "Android khách" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+participant "Android nhà xe" as b
+actor "Nhà xe" as n
+n -> b : Mở danh sách / chi tiết yêu cầu
+b -> s : Lấy yêu cầu trong phạm vi được giao
+s -> d : Lọc quyền trước khi đọc dữ liệu
+s --> b : Người, chỗ, hành lý và phiên bản
+n -> b : Duyệt khả năng nhận chỗ và hành lý
+b -> s : Gửi kết quả duyệt kèm phiên bản
+alt Cần sửa hoặc không thể đáp ứng
+s -> d : Lưu phản hồi cần điều chỉnh/từ chối và lý do
+s --> b : Đã ghi; chưa xác nhận chỗ
+else Có thể đáp ứng
+s -> d : Lưu phần hành lý chấp nhận
+n -> b : Nhập phí, điều kiện tiền và gửi báo giá
+b -> s : Gửi báo giá đầy đủ với mã thao tác
+s -> d : Kiểm tra phiên bản; lưu báo giá q, Chờ khách
+s --> b : Đã gửi báo giá; chưa thu tiền / giữ chỗ
+end
+u -> a : Mở/làm mới yêu cầu
+a -> s : Lấy phản hồi và báo giá
+s --> a : Phiên bản q và các khoản phí/điều kiện
+alt Có báo giá đầy đủ; khách đồng ý
+u -> a : Đồng ý phiên bản q
+a -> s : Ghi đồng ý(q, mã thao tác)
+alt q còn hiện hành, dữ liệu hợp lệ
+s -> d : Lưu đồng ý đúng q; Chờ điều kiện xác nhận
+s --> a : Bước tiếp theo theo chính sách tiền
+else q đã bị thay thế hoặc đơn đổi trạng thái
+s --> a : Từ chối đồng ý cũ; tải bản mới
+end
+else Khách cần sửa / phí còn chưa xác định
+u -> a : Gửi yêu cầu làm rõ hoặc điều chỉnh
+a -> s : Ghi phản hồi; không ghi đồng ý tổng cuối
+s -> d : Lưu phản hồi để nhà xe xử lý lại
+else Khách chưa quyết định
+a --> u : Giữ Chờ khách; không tự đồng ý
+end
+note over u, n
+Nhân viên/khách xem cập nhật khi tải lại; không có push ngầm. Duyệt chỗ ở đây chỉ đánh giá khả năng,
+chưa phân bổ chỗ. Thay báo giá không ghi đè lịch sử đã đồng ý.
+end note
+@enduml

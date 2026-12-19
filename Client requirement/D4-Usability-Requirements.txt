@@ -1,0 +1,144 @@
+USABILITY REQUIREMENTS DOCUMENT
+Ứng dụng lập kế hoạch về quê theo nhóm cho công nhân trước Tết
+
+THÔNG TIN TÀI LIỆU
+Mã tài liệu: D4-UR-01
+Phiên bản yêu cầu: 0.1 — đề xuất để nhóm rà soát
+Phiên bản sản phẩm: chưa có bản triển khai được đánh giá
+Ngày lập: 15/11/2026
+Nhóm thực hiện: New Folder
+Đơn vị đặt bài: công đoàn và hợp tác xã vận tải theo tình huống D4; chưa có tên pháp nhân cụ thể
+Đầu mối liên hệ: nhóm cần bổ sung trước khi nộp
+Xác nhận của người dùng/đại diện: chưa có
+Tài liệu này tổ chức theo các mục chính của template được cung cấp. Không tự tuyên bố mức tuân thủ Common Industry Specifications v0.88 hoặc chứng nhận ISO.
+
+1. EXECUTIVE SUMMARY — TÓM TẮT
+
+Tài liệu xác định yêu cầu usability cho các luồng tìm chuyến, gửi yêu cầu giữ chỗ có người đi cùng/hành lý, hiểu chi phí và trạng thái, tiếp tục khi mất mạng, liên hệ người thân, xử lý yêu cầu phía nhà xe và đặt chuyến một chiều có quyền riêng tư rõ ràng.
+
+Người dùng chính là công nhân và nhân viên nhà xe. Bối cảnh gồm Android giá rẻ, dữ liệu di động hạn chế, mạng yếu, thời gian sử dụng cuối ngày và lượng yêu cầu tăng trước Tết. Người thân có thể chỉ dùng cuộc gọi. Công đoàn là bên hỗ trợ điều phối, không mặc định được xem lịch trình cá nhân.
+
+Khung đánh giá sử dụng ba khía cạnh effectiveness, efficiency và satisfaction của ISO 9241-11:2018. Nhóm đề xuất đo tỷ lệ hoàn thành đúng, thời gian và điểm đánh giá sau tác vụ. Toàn bộ ngưỡng là yêu cầu dự kiến để rà soát, chưa phải kết quả đánh giá thực tế. Các hiểu nhầm về chỗ, tiền và quyền chia sẻ được xem là lỗi nghiêm trọng cần xử lý.
+
+2. PRODUCT DETAILS — THÔNG TIN SẢN PHẨM
+
+2.1. Mô tả và phạm vi
+Giải pháp D4 giúp công nhân lập nhóm theo quê và thời gian dự kiến, chọn chuyến do nhà xe tham gia cung cấp, khai báo người đi cùng và hành lý, nhận xác nhận và thông tin ngày đi. Chuyến quay lại được đăng ký độc lập. Phần đánh giá bao gồm giao diện công nhân và giao diện quản lý yêu cầu của nhà xe.
+
+Ngoài phiên bản đầu: điều phối nhóm xe máy, tích hợp vé quốc gia/đường sắt, ví giữ tiền riêng, định vị liên tục và cứu hộ/gọi tự động. Nhu cầu xe máy vẫn được lưu trong nghiên cứu.
+
+2.2. Type of use — Hình thức sử dụng
+Công nhân dự kiến sử dụng ngay với nhãn và trợ giúp theo ngữ cảnh, không phải học khóa sử dụng. Trong bài đánh giá chỉ giới thiệu trung lập tối đa 2 phút. Nhà xe được hướng dẫn 10 phút về các thao tác cơ bản; UR06 đo khả năng sử dụng sau hướng dẫn. Nếu sau này yêu cầu khóa đào tạo bắt buộc, cần bổ sung một kịch bản đánh giá hiệu quả, thời gian và hài lòng của chính việc học đó.
+
+2.3. Mục tiêu sản phẩm
+Giúp hoàn thành yêu cầu đúng chuyến/người/hành lý; hiểu tổng tiền và trạng thái chỗ; giảm nhập lại khi mạng gián đoạn; dễ liên hệ gia đình khi có sự cố; cho phép đặt một chiều mà không bị ép tiết lộ kế hoạch quay lại. Không đánh đồng đăng ký vận chuyển với cam kết tiếp tục làm việc.
+
+2.4. Nhu cầu hỗ trợ
+Ưu tiên văn bản rõ, trạng thái có chữ, giao diện thích ứng màn hình nhỏ và thao tác sửa dễ tìm. Người ít quen công nghệ cần hướng dẫn ngắn; người đi cùng trẻ nhỏ cần luồng ít phân tán. Chưa có dữ liệu trực tiếp về khuyết tật cụ thể; cần nghiên cứu thêm thay vì tự suy diễn từ tuổi hoặc nghề nghiệp.
+
+3. CONTEXT OF USE AND SCENARIOS — BỐI CẢNH VÀ KỊCH BẢN
+
+Stakeholder: công nhân, người đi cùng, người tổ chức nhóm, chủ xe/nhân viên, tài xế/phụ xe, công đoàn, HR/công ty, hợp tác xã và người thân.
+Thiết bị và môi trường kỹ thuật: web ưu tiên điện thoại Android, có liên kết chia sẻ; nhà xe dùng điện thoại hoặc máy tính. Phương án này là đề xuất; cấu hình hỗ trợ cần kiểm tra trên thiết bị thực tế.
+Môi trường vật lý: phòng ở chung buổi tối, pin thấp, mạng chập chờn; trước/ngày đi có hành lý, trẻ nhỏ và áp lực thời gian.
+Môi trường xã hội: tin người quen, quen tiền mặt và Zalo; nhà xe muốn duy trì quan hệ; công đoàn và công nhân có lợi ích khác nhau về dữ liệu chuyến quay lại.
+
+S01 — Sau khi có ngày nghỉ, công nhân tìm chuyến và gửi yêu cầu cho bản thân cùng người đi kèm, có hành lý. Liên kết UR01; ưu tiên cao vì là luồng chính.
+S02 — Người dùng kiểm tra tổng phí và điều kiện giao dịch trước khi đồng ý. Liên kết UR02; ưu tiên cao vì ảnh hưởng quyết định trả tiền.
+S03 — Người dùng phân biệt yêu cầu đang chờ và chỗ đã xác nhận. Liên kết UR03; ưu tiên cao vì hiểu nhầm có thể khiến không có chuyến đi.
+S04 — Mạng ngắt khi gửi yêu cầu; người dùng kết nối lại và tìm kết quả đúng. Liên kết UR04; ưu tiên cao do bối cảnh thực tế.
+S05 — Xe hỏng/chậm, người dùng tìm thông tin và mở gọi người thân. Liên kết UR05; ưu tiên cao theo phản ứng trong phỏng vấn.
+S06 — Nhân viên kiểm tra yêu cầu có hành lý và gửi báo giá/xác nhận phù hợp. Liên kết UR06; ưu tiên cao vì cần hai phía cùng hoàn thành quy trình.
+S07 — Người dùng đặt một chiều, hiểu và kiểm soát chia sẻ thông tin. Liên kết UR07; ưu tiên cao do mâu thuẫn stakeholder.
+S08 — Người dùng đánh giá trải nghiệm toàn luồng sau các tác vụ. Liên kết UR08; ưu tiên cao để đo satisfaction.
+
+4. USABILITY PERFORMANCE AND SATISFACTION CRITERIA AND VALUES
+5. REQUIREMENTS FOR TESTING
+
+Hai mục dưới đây sử dụng nguyên văn bộ tiêu chí và cách đo trong mục 6 của báo cáo Task 1 để tránh khác biệt giữa các tài liệu. Trạng thái tất cả UR01–UR08: provisional requirement — yêu cầu đề xuất cần stakeholder rà soát.
+
+6.1. Cơ sở đánh giá
+
+Áp dụng khung ISO 9241-11:2018 để xem xét kết quả sử dụng trong bối cảnh xác định [W3–W4]: effectiveness là mức hoàn thành đúng và đầy đủ mục tiêu; efficiency là nguồn lực bỏ ra so với kết quả; satisfaction là mức trải nghiệm đáp ứng nhu cầu/kỳ vọng người dùng. Nhóm dùng tỷ lệ hoàn thành đúng, thời gian thao tác và đánh giá sau tác vụ để cụ thể hóa ba khía cạnh này.
+
+Các con số bên dưới do nhóm đề xuất cho D4, không phải ngưỡng ISO bắt buộc. Tài liệu không tuyên bố chứng nhận hoặc đáp ứng toàn bộ ISO. Độ ổn định hệ thống, bảo mật và không bán trùng chỗ là yêu cầu kỹ thuật bổ trợ, không được thay thế thước đo usability.
+
+6.2. Bối cảnh và cách đo chung
+
+Nhóm công nhân: đề xuất 10 người trong mỗi vòng, có người đi cùng trẻ nhỏ và người ít quen đặt vé trực tuyến. Nhóm nhà xe: 5 người đại diện chủ xe/nhân viên. Chưa tuyển hoặc thử nghiệm; mẫu này phục vụ đánh giá định hướng, không chứng minh kết quả đại diện toàn bộ công nhân.
+
+Mỗi người dùng dữ liệu giả lập, không trả tiền hoặc gọi số thật. Công nhân nhận giới thiệu trung lập tối đa 2 phút, không hướng dẫn các bước. Nhân viên nhà xe được hướng dẫn 10 phút trước bài đo. Ghi nhận riêng kết quả từng nhóm, không gộp để che khuất nhóm gặp khó.
+
+Cấu hình thử đề xuất: ít nhất một Android RAM 2 GB, màn hình khoảng 360 CSS px chiều ngang; ghi rõ phiên bản hệ điều hành/trình duyệt thực tế. Điều kiện mạng A: 10 Mbps, trễ 50 ms; B: 1 Mbps, trễ 300 ms; riêng bài mất kết nối ngắt 30 giây. Các thông số là cấu hình thử đề xuất, chưa phải số đo thực địa. Kiểm tra cả liên kết mở trong Zalo và trình duyệt ngoài nếu sản phẩm hỗ trợ hai đường vào.
+
+Thành công độc lập: hoàn thành đúng điều kiện kết thúc, không được người điều phối chỉ thao tác. Tỷ lệ = số người thành công độc lập / số người được giao tác vụ. Một lần làm chính thức mỗi người/mỗi điều kiện; đổi thứ tự và dữ liệu giữa điều kiện để hạn chế học thuộc. Thời gian tính từ khi đọc xong nhiệm vụ tới kết quả đúng. Chỉ tính trung vị thời gian của lượt thành công và luôn báo kèm tỷ lệ thất bại. Ghi riêng thời gian chờ nhà xe; dùng phản hồi mô phỏng theo cùng kịch bản cho mọi người, không lấy tốc độ thao tác thay cho thời gian xử lý thực tế.
+
+6.3. Danh mục tiêu chí nghiệm thu đề xuất
+
+UR01 — Tìm chuyến và gửi yêu cầu có người đi cùng/hành lý.
+Nguồn: P01, P04. Người dùng: 10 công nhân. Tác vụ: chọn đúng ngày/tuyến, đăng ký một người lớn và hai trẻ em theo quy tắc vé được cung cấp trong đề thử, khai báo số chỗ và ba kiện hành lý, gửi yêu cầu.
+Effectiveness: ít nhất 9/10 hoàn thành đúng mọi trường bắt buộc, không hỗ trợ.
+Efficiency: trung vị tối đa 5 phút ở A, 6 phút ở B cho lượt thành công; không tính chờ nhà xe.
+Satisfaction: trung bình ít nhất 4/5 cho câu hỏi mức dễ thực hiện; không quá 2/10 chấm 1–2.
+
+UR02 — Hiểu chi phí và điều kiện giữ chỗ.
+Nguồn: P02, P03. Người dùng: 10 công nhân. Tác vụ: đọc báo giá mẫu và xác định tổng tiền, tiền cần trả trước, số còn lại, người nhận và điều kiện giữ chỗ.
+Effectiveness: ít nhất 9/10 trả lời đúng cả năm thông tin; mọi trường hợp hiểu sai tổng tiền hoặc chủ thể nhận tiền đều phải được điều tra trước phát hành.
+Efficiency: trung vị tối đa 60 giây ở mỗi điều kiện A/B.
+Satisfaction: trung bình mức rõ ràng ít nhất 4/5.
+
+UR03 — Phân biệt yêu cầu và chỗ đã xác nhận.
+Nguồn: P02, P05. Người dùng: 10 công nhân. Cho xem yêu cầu đã gửi nhưng nhà xe chưa xác nhận, sau đó trạng thái đã xác nhận chỗ với tiền còn phải trả.
+Effectiveness: 10/10 xác định đúng mình đã có chỗ hay chưa và bước tiếp theo trong cả hai trạng thái; không được hiểu “đã gửi” là vé chắc chắn.
+Efficiency: trung vị tối đa 30 giây cho mỗi trạng thái ở A/B.
+Satisfaction: trung bình mức rõ ràng ít nhất 4/5.
+
+UR04 — Khôi phục tác vụ khi mất kết nối.
+Nguồn: P05. Người dùng: 10 công nhân. Ngắt mạng tại lúc gửi yêu cầu trong điều kiện B, sau đó kết nối lại.
+Effectiveness: ít nhất 9/10 tự tìm được trạng thái đúng và tiếp tục; không có yêu cầu trùng hoặc thông báo xác nhận chỗ sai trong bất kỳ lượt thử nào.
+Efficiency: trung vị tối đa 90 giây từ lúc có mạng lại tới khi xác định đúng kết quả gửi.
+Satisfaction: trung bình mức dễ tiếp tục ít nhất 4/5. Tính toàn vẹn chống trùng còn cần kiểm thử kỹ thuật riêng.
+
+UR05 — Liên hệ người thân khi có sự cố.
+Nguồn: P06. Người dùng: 10 công nhân. Từ màn hình chuyến, đọc thông báo xe hỏng và mở giao diện gọi số người thân mẫu; dừng trước khi gọi thật.
+Effectiveness: ít nhất 9/10 tìm đúng liên hệ và mở đúng thao tác, không hỗ trợ.
+Efficiency: trung vị tối đa 20 giây ở A/B; không đo thời gian cuộc gọi hoặc việc gia đình bắt máy.
+Satisfaction: trung bình mức dễ thực hiện ít nhất 4/5.
+
+UR06 — Nhà xe xử lý yêu cầu có hành lý.
+Nguồn: P04, P08. Người dùng: 5 đại diện nhà xe. Tìm yêu cầu, kiểm tra chỗ/hành lý, nhập phí mẫu và gửi thông tin cần khách xác nhận.
+Effectiveness: ít nhất 4/5 hoàn thành độc lập; không ai xác nhận nhầm khách, số chỗ hoặc tình trạng tiền.
+Efficiency: trung vị tối đa 3 phút ở A/B, không tính chờ khách phản hồi.
+Satisfaction: trung bình mức dễ thực hiện ít nhất 4/5. Nếu xảy ra lỗi nghiêm trọng, sửa và thử lại trước phát hành dù đủ tỷ lệ tổng.
+
+UR07 — Đặt một chiều và hiểu quyền chia sẻ.
+Nguồn: P07. Người dùng: 10 công nhân. Hoàn thành đặt chuyến về mà chưa chọn chuyến quay lại, sau đó xác định ai được xem lịch trình cá nhân theo thông tin giao diện.
+Effectiveness: ít nhất 9/10 hoàn thành một chiều độc lập; 10/10 hiểu đúng phạm vi dữ liệu chia sẻ trong kịch bản.
+Efficiency: trung vị tìm và đọc thông tin quyền chia sẻ tối đa 60 giây ở A/B.
+Satisfaction: trung bình mức rõ ràng về quyền chia sẻ ít nhất 4/5. Kiểm soát quyền thực tế cần đánh giá kỹ thuật riêng.
+
+UR08 — Đánh giá toàn bộ luồng chính.
+Người dùng: 10 công nhân sau UR01–UR05 và UR07. Ba câu hỏi chấm 1–5: “Tôi hài lòng với cách hoàn thành việc đặt chuyến”; “Tôi biết mình cần làm gì tiếp theo”; “Tôi thấy công sức bỏ ra phù hợp với việc cần làm”.
+Ngưỡng: mỗi câu đạt trung bình ít nhất 4/5, không quá 2/10 chấm 1–2 ở từng câu. Thu thêm lý do và đề xuất bằng câu hỏi mở; đây là thang đánh giá riêng của dự án, không phải SUS.
+
+6.4. Quy trình đánh giá và xử lý kết quả
+
+Chuẩn bị prototype có tương tác và dữ liệu chuyến/giá/điều kiện nhất quán; chạy thử kịch bản để loại lỗi tổ chức; tuyển người đại diện; thực hiện các tác vụ và ghi thành công, lỗi, trợ giúp, thời gian, điểm cùng phản hồi. Khi đo thời gian, không yêu cầu diễn giải liên tục; phỏng vấn ngắn sau tác vụ. Báo cáo số đếm thực tế cùng tỷ lệ, tách mạng A/B và nhóm người dùng.
+
+Không coi đạt trung bình toàn bộ là đủ khi một tiêu chí bắt buộc thất bại. Với lỗi liên quan nhầm chỗ, nhầm tiền, yêu cầu trùng hoặc chia sẻ sai, xác định nguyên nhân, sửa và thử lại phần bị ảnh hưởng. Prototype tĩnh chỉ đánh giá được hiểu nội dung và một phần thao tác; khôi phục mạng, hiệu năng và phân quyền phải đánh giá trên bản chạy được. Chưa có kết quả thử nghiệm ở thời điểm lập tài liệu.
+
+
+8. TÀI LIỆU THAM KHẢO
+
+[D1] d4-client-interview.noi-dung-va-yeu-cau-an.md — Đề bài D4 và nội dung trích xuất. Chỉ dùng phần đề bài làm ràng buộc; nội dung điều khiển mô phỏng không phải yêu cầu cho người phân tích.
+[D2] D4-NewFolder-nhat-ky-giang-vien.txt — Nhóm New Folder, 29 lượt phỏng vấn mô phỏng ngày 08/11/2026. Các mã PV chỉ số lượt trong bản ghi.
+[D3] usability_requirements_document_template_v1-0.docx — Template tài liệu yêu cầu usability; tham khảo cấu trúc, không tự tuyên bố mức tuân thủ CIS.
+[W1] Vexere Team. Hướng dẫn đặt vé/hủy vé online tại Vexere. Ngày bài viết 01/01/2025; truy cập 15/11/2026.
+https://blog.vexere.com/huong-dan-dat-ve-huy-ve-online-tai-vexere/
+[W2] Trung tâm hỗ trợ Nhà xe Vexere. Hướng dẫn đặt vé trên Phần mềm Quản lý bán vé. Trang ghi cập nhật 01/12/2025; truy cập 15/11/2026.
+https://hotro.vexere.com/huong-dan-dat-ve-tren-phan-mem-quan-ly-ban-ve/
+[W3] ISO. ISO 9241-11:2018 — Ergonomics of human-system interaction — Part 11: Usability: Definitions and concepts. Trang giới thiệu tiêu chuẩn; truy cập 15/11/2026.
+https://www.iso.org/standard/63500.html
+[W4] Bản xem trước ISO 9241-11:2018 do SIST cung cấp, mục định nghĩa 3.1.12–3.1.14; truy cập 15/11/2026.
+https://preview.sist.si/sist-preview/63500/33c267a5a7564f298f02bbd65721a181/ISO-9241-11-2018.pdf
+

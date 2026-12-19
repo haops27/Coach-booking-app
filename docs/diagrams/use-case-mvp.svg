@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1490" viewBox="0 0 1600 1490">
+<rect width="100%" height="100%" fill="white"/>
+<text x="800" y="47.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#172B4D">USE CASE DIAGRAM</text>
+<text x="800" y="86.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#526176">Ứng dụng Android đặt vé xe khách · Phạm vi MVP</text>
+<rect x="220" y="135" width="1160" height="1180" fill="white" stroke="#172B4D"/>
+<text x="800" y="164.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#172B4D">HỆ THỐNG ĐẶT VÉ XE KHÁCH</text>
+<polyline points="145,725 329,330" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="145,725 329,430" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="145,725 329,530" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="145,725 329,630" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="145,725 329,730" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="145,725 329,830" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="145,725 329,930" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="145,725 329,1030" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="145,725 329,1130" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="145,725 329,1230" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1455,725 1271,330" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1455,725 1271,430" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1455,725 1271,530" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1455,725 1271,630" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1455,725 1271,730" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1455,725 1271,830" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1455,725 1271,930" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1455,725 1271,1030" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1455,725 1271,1130" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="110,667 110,225 659,225" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<polyline points="1490,667 1490,225 941,225" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+<ellipse cx="470" cy="330" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="318.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Đăng ký /</text>
+<text x="470" y="341.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">quản lý hồ sơ</text>
+<ellipse cx="470" cy="430" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="418.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Lập / sửa</text>
+<text x="470" y="441.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">kế hoạch dự kiến</text>
+<ellipse cx="470" cy="530" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="518.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Tạo / tham gia / quản lý</text>
+<text x="470" y="541.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">nhóm cùng quê</text>
+<ellipse cx="470" cy="630" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="618.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Tìm và xem</text>
+<text x="470" y="641.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">chi tiết chuyến</text>
+<ellipse cx="470" cy="730" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="718.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Gửi yêu cầu</text>
+<text x="470" y="741.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">đặt chỗ</text>
+<ellipse cx="470" cy="830" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="818.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Xem và phản hồi</text>
+<text x="470" y="841.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">báo giá</text>
+<ellipse cx="470" cy="930" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="918.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Khai báo</text>
+<text x="470" y="941.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">đã chuyển tiền</text>
+<ellipse cx="470" cy="1030" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="1018.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Xem yêu cầu, vé</text>
+<text x="470" y="1041.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">và cập nhật chuyến</text>
+<ellipse cx="470" cy="1130" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="1118.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Yêu cầu đổi / hủy</text>
+<text x="470" y="1141.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">và xem kết quả</text>
+<ellipse cx="470" cy="1230" rx="141.0" ry="36.0" fill="#EFF6FF" stroke="#172B4D"/>
+<text x="470" y="1218.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Liên hệ / chia sẻ</text>
+<text x="470" y="1241.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">thông tin chuyến</text>
+<ellipse cx="1130" cy="330" rx="141.0" ry="36.0" fill="#ECFDF5" stroke="#172B4D"/>
+<text x="1130" y="318.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Quản lý chuyến, giá</text>
+<text x="1130" y="341.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">và chính sách</text>
+<ellipse cx="1130" cy="430" rx="141.0" ry="36.0" fill="#ECFDF5" stroke="#172B4D"/>
+<text x="1130" y="418.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Xem danh sách /</text>
+<text x="1130" y="441.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">chi tiết yêu cầu</text>
+<ellipse cx="1130" cy="530" rx="141.0" ry="36.0" fill="#ECFDF5" stroke="#172B4D"/>
+<text x="1130" y="518.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Duyệt chỗ yêu cầu</text>
+<text x="1130" y="541.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">và hành lý</text>
+<ellipse cx="1130" cy="630" rx="141.0" ry="36.0" fill="#ECFDF5" stroke="#172B4D"/>
+<text x="1130" y="618.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Lập / gửi</text>
+<text x="1130" y="641.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">báo giá</text>
+<ellipse cx="1130" cy="730" rx="141.0" ry="36.0" fill="#ECFDF5" stroke="#172B4D"/>
+<text x="1130" y="718.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Xác nhận</text>
+<text x="1130" y="741.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">tiền đã nhận</text>
+<ellipse cx="1130" cy="830" rx="141.0" ry="36.0" fill="#ECFDF5" stroke="#172B4D"/>
+<text x="1130" y="830.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Xác nhận chỗ</text>
+<ellipse cx="1130" cy="930" rx="141.0" ry="36.0" fill="#ECFDF5" stroke="#172B4D"/>
+<text x="1130" y="918.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Cập nhật giờ đi, điểm đón</text>
+<text x="1130" y="941.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">và tình trạng chuyến</text>
+<ellipse cx="1130" cy="1030" rx="141.0" ry="36.0" fill="#ECFDF5" stroke="#172B4D"/>
+<text x="1130" y="1018.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Xử lý yêu cầu</text>
+<text x="1130" y="1041.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">đổi / hủy</text>
+<ellipse cx="1130" cy="1130" rx="141.0" ry="36.0" fill="#ECFDF5" stroke="#172B4D"/>
+<text x="1130" y="1118.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Ghi nhận hoàn tiền</text>
+<text x="1130" y="1141.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">thủ công</text>
+<ellipse cx="800" cy="225" rx="141.0" ry="36.0" fill="#F1F5F9" stroke="#172B4D"/>
+<text x="800" y="225.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Đăng nhập / đăng xuất</text>
+<ellipse cx="800" cy="730" rx="119.0" ry="42.0" fill="#F8FAFC" stroke="#172B4D"/>
+<text x="800" y="718.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Khai báo người đi cùng,</text>
+<text x="800" y="741.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">số chỗ và hành lý</text>
+<polyline points="611,730 681,730" fill="none" stroke="#172B4D" stroke-width="1.5" stroke-dasharray="7 5"/>
+<polyline points="670.6076951545867,736.0 681,730 670.6076951545867,724.0" fill="none" stroke="#172B4D" stroke-width="1.5"/>
+<text x="647" y="705.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#172B4D">«include»</text>
+<ellipse cx="800" cy="930" rx="119.0" ry="42.0" fill="#F8FAFC" stroke="#172B4D"/>
+<text x="800" y="918.3" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Kiểm tra sức chứa</text>
+<text x="800" y="941.7" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">và điều kiện xác nhận</text>
+<polyline points="989,830 951,830 951,930 919,930" fill="none" stroke="#172B4D" stroke-width="1.5" stroke-dasharray="7 5"/>
+<polyline points="929.3923048454133,924.0 919,930 929.3923048454133,936.0" fill="none" stroke="#172B4D" stroke-width="1.5"/>
+<text x="860" y="850.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#172B4D">«include»</text>
+<polyline points="909,850 944,850" fill="none" stroke="#526176" stroke-width="1"/>
+<circle cx="110" cy="684" r="17" fill="white" stroke="#172B4D" stroke-width="2"/>
+<polyline points="110,701 110,758" fill="none" stroke="#172B4D" stroke-width="2"/>
+<polyline points="75,725 145,725" fill="none" stroke="#172B4D" stroke-width="2"/>
+<polyline points="110,758 82,802" fill="none" stroke="#172B4D" stroke-width="2"/>
+<polyline points="110,758 138,802" fill="none" stroke="#172B4D" stroke-width="2"/>
+<text x="110" y="830.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#172B4D">Người dùng</text>
+<circle cx="1490" cy="684" r="17" fill="white" stroke="#172B4D" stroke-width="2"/>
+<polyline points="1490,701 1490,758" fill="none" stroke="#172B4D" stroke-width="2"/>
+<polyline points="1455,725 1525,725" fill="none" stroke="#172B4D" stroke-width="2"/>
+<polyline points="1490,758 1462,802" fill="none" stroke="#172B4D" stroke-width="2"/>
+<polyline points="1490,758 1518,802" fill="none" stroke="#172B4D" stroke-width="2"/>
+<text x="1490" y="830.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#172B4D">Nhà xe</text>
+<text x="800" y="1032.75" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#526176">Điều kiện xác nhận:</text>
+<text x="800" y="1052.25" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#526176">Đồng ý báo giá hiện hành;</text>
+<text x="800" y="1071.75" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#526176">hành lý và điều kiện tiền đã đạt;</text>
+<text x="800" y="1091.25" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#526176">kiểm tra lại chỗ còn khả dụng.</text>
+<text x="1130" y="1209.6" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526176">Nhà xe gồm chủ xe / nhân viên</text>
+<text x="1130" y="1230.4" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526176">được cấp quyền theo chuyến.</text>
+<polyline points="245,1360 305,1360" fill="none" stroke="#172B4D" stroke-width="1.6"/>
+<text x="454" y="1360.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526176">Liên kết actor – use case</text>
+<polyline points="775,1360 835,1360" fill="none" stroke="#172B4D" stroke-width="1.5" stroke-dasharray="7 5"/>
+<polyline points="824.6076951545867,1366.0 835,1360 824.6076951545867,1354.0" fill="none" stroke="#172B4D" stroke-width="1.5"/>
+<text x="1085" y="1360.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526176">«include»: chức năng bắt buộc được bao gồm</text>
+<text x="800" y="1412.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#172B4D">Mỗi chiều được đặt bằng một yêu cầu riêng. Gửi yêu cầu chưa đồng nghĩa có vé.</text>
+<text x="800" y="1445.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526176">Tự khai chuyển tiền chưa phải xác nhận đã nhận tiền. Hoàn tiền được ghi nhận thủ công.</text>
+</svg>

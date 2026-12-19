@@ -1,0 +1,29 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD02 — Đăng nhập và kiểm tra quyền
+actor "Người dùng" as u
+participant "Ứng dụng Android" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+u -> a : Nhập thông tin đăng nhập
+a -> s : Yêu cầu xác thực
+s -> d : Kiểm tra tài khoản, trạng thái và quyền đã cấp
+d --> s : Kết quả xác thực / quyền
+alt Thông tin hợp lệ; tài khoản được truy cập
+s --> a : Phiên đăng nhập và quyền
+a -> a : Lưu phiên an toàn; mở giao diện theo vai trò
+a --> u : Trở lại tác vụ được phép
+else Sai thông tin / tài khoản không được truy cập
+s --> a : Từ chối; không cấp phiên
+a --> u : Thông báo và cho thử lại
+end
+note over u, d
+Áp dụng tương tự cho Nhà xe. Phiên còn hợp lệ có thể bỏ nhập lại, nhưng mọi thao tác dữ liệu vẫn
+phải kiểm tra quyền phía máy chủ. Không có mạng thì không tạo phiên hợp lệ giả.
+end note
+@enduml

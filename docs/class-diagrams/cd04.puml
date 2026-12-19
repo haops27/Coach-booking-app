@@ -1,0 +1,68 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Mô hình chuyến và chính sách
+class Location <<domain model>> {
++ id: LocationId
++ name: String
++ parentId: LocationId?
+--
+}
+class Route <<domain model>> {
++ id: RouteId
++ originId: LocationId
++ destinationId: LocationId
+--
+}
+class Trip <<domain model>> {
++ id: TripId
++ departureAt: Instant
++ sellableCapacity: Int
++ status: TripStatus
+--
++ isSelectable(): Boolean
+}
+class TripStop <<domain model>> {
++ id: StopId
++ sequenceNo: Int
++ addressText: String
++ capabilities: Set<StopCapability>
+--
+}
+class TripPolicy <<immutable snapshot>> {
++ id: PolicyId
++ version: Int
++ childRules: String
++ paymentTerms: PaymentTerms
+--
++ needsPrepayment(): Boolean
+}
+class TripUpdate <<read model>> {
++ id: UpdateId
++ kind: UpdateKind
++ message: String
++ updatedAt: Instant
+--
+}
+interface TripRepository <<interface>> {
+--
++ search(query): Flow<Cached<List<Trip>>>
++ saveTrip(cmd): CommandOutcome<Trip>
++ publishUpdate(cmd): CommandOutcome<TripUpdate>
+}
+class MoneyVnd <<value object>> {
++ value: Long
+--
++ plus(other: MoneyVnd): MoneyVnd
++ format(): String
+}
+Trip "0..*" -- "1" Route : route
+Route "0..*" -- "2" Location : origin / destination
+Trip "1" *-- "0..*" TripStop : stops
+Trip "1" -- "0..*" TripPolicy : policy versions
+Trip "1" -- "0..*" TripUpdate : updates
+TripRepository ..> Trip : returns
+TripPolicy ..> MoneyVnd : payment terms
+@enduml

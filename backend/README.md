@@ -1,0 +1,19 @@
+# Backend Phase 0
+
+JDK 17, Gradle 8.13, Kotlin 2.2.20, Ktor 3.3.3, PostgreSQL 16 or 18.
+
+Set `DB_URL` to a JDBC PostgreSQL URL, `DB_USER`, `DB_PASSWORD`, and `JWT_SECRET` (at least 32 bytes). Optional: `PORT` (8080), `JWT_ISSUER` (veque), `JWT_AUDIENCE` (veque-android), `CORS_ORIGINS` (comma-separated exact origins, no trailing slash; empty denies browser cross-origin requests). Run `./gradlew run`. Use a dedicated empty database and non-superuser database owner for local development. Production should separate migration privileges from runtime privileges.
+
+`GET /health` checks a pooled database connection. It returns HTTP 200 with `{"status":"ok","database":"up"}` or 503 with a generic JSON error. JWT, CORS and named rate limits `login` and `group-invite` are installed. Future sensitive routes must explicitly use the corresponding named rate limit and JWT authentication. Authentication and booking endpoints are deferred to later phases. This phase does not issue login tokens.
+
+`./gradlew test` runs unit tests and explicitly skips database integration tests unless `TEST_DB_URL` is present. Set `TEST_DB_URL`, `TEST_DB_USER` and `TEST_DB_PASSWORD` to a dedicated disposable database to run them. Integration fixtures retain UUID-scoped records for inspection. Do not point tests at production.
+
+`./gradlew seedDemo` migrates then atomically runs `src/main/resources/seed_demo.sql` and creates BCrypt credentials from `DEMO_PASSWORD` (8–72 UTF-8 bytes). Set that variable outside source control, for example using a local secret prompt. The deliberately fake accounts are `customer1@example.test`, `customer2@example.test`, `staff1@example.test`, `staff2@example.test`; all use the locally supplied password. Reruns preserve existing credentials and fixtures. Never deploy demo accounts to production. No password or hash is committed. The second staff account has assigned-trip scope and restricted independent permission flags. Trips demonstrate 40 free cash seats, 40 free prepay seats, one remaining cash seat and a full cash trip. Policies and prices are explicitly demo examples, not approved business policy.
+
+V1 is a byte-for-byte copy of the reference schema. Its Flyway sidecar disables Flyway's outer transaction because the source already owns `BEGIN/COMMIT`. V2 adds credentials separately. Do not modify an applied migration.
+
+Demo SQL is intentionally stored outside `db/migration`: starting the backend must never automatically insert fake accounts. `seedDemo` is the explicit opt-in fixture entry point. Packages follow `com.veque.backend`, with database, operation, audit and authentication foundations under `core`.
+
+`TransactionRunner` defaults to SERIALIZABLE and retries only 40001/40P01 up to three attempts (configurable 1–5). A callback can be replayed, so it must not perform external effects. `OperationService` reserves the actor/type/UUID key, compares canonical SHA-256 payloads, checks authorization even for replay and commits cached results together with business/audit changes. Failed transactions leave no partial operation. Only short synchronous operations are supported; there is no persisted PROCESSING worker recovery. Canonical JSON sorts object keys, preserves array order and normalizes decimals; serialize DTO defaults before hashing. `OrderedLocks.acquire` takes the complete trip/booking/receipt lock set exactly once, in that table order and PostgreSQL UUID order. All future business services must use this entry point before acquiring their own locks and enforce domain rules from DATABASE_DESIGN.md. `AuditWriter` takes the caller's transaction connection and allowlisted snapshots; it does not automatically redact arbitrary JSON.
+
+Call logs contain only response status, never URI/query/header/body data. Application error responses never return exception details. Keep driver/framework debug logging disabled in deployed environments.

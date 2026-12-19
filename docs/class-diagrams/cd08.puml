@@ -1,0 +1,67 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Các lớp backend liên quan — không nằm trong APK
+class AuthorizationPolicy <<server policy>> {
+--
++ requireOwner(principal, booking): Unit
++ requireStaff(principal, trip, capability): Unit
+}
+class BackendBookingService <<server service>> {
+--
++ submit(cmd, principal): Booking
++ acceptQuote(cmd, principal): QuoteAcceptance
++ confirmSeats(cmd, principal): SeatConfirmation
+}
+class OperationService <<server service>> {
+--
++ begin(principal, type, key, hash, tx): OperationResult
++ complete(key, result, tx): Unit
+}
+class CapacityPolicy <<server policy>> {
+--
++ assertAvailable(trip, seats, tx): Unit
+}
+class ChangeService <<server service>> {
+--
++ request(cmd, principal): ChangeRequest
++ commitCancel(cmd, principal): ChangeRequest
++ commitChange(cmd, principal): ChangeRequest
+}
+interface PostgreSqlStore <<server interface>> {
+--
++ lockBooking(id, tx): Booking
++ lockTrips(ids, tx): List<Trip>
++ persist(events, tx): Unit
+}
+interface TransactionRunner <<server interface>> {
+--
++ run(block: TransactionBlock): T
+}
+class PaymentLedgerService <<server service>> {
+--
++ recordReceipt(cmd, tx): PaymentReceipt
++ transferFunds(cmd, tx): Unit
++ recordRefund(cmd, tx): RefundPayment
+}
+class AuditWriter <<server service>> {
+--
++ append(actor, action, before, after, tx): Unit
+}
+BackendBookingService ..> AuthorizationPolicy : authorize
+BackendBookingService ..> CapacityPolicy : check inside tx
+BackendBookingService ..> TransactionRunner : atomic commit
+BackendBookingService ..> PostgreSqlStore : persist
+BackendBookingService ..> OperationService : idempotency
+ChangeService ..> TransactionRunner : both bookings in one tx
+ChangeService ..> PaymentLedgerService : transfer / obligations
+ChangeService ..> CapacityPolicy : new capacity inside tx
+ChangeService ..> AuthorizationPolicy : authorize
+ChangeService ..> PostgreSqlStore : persist
+PaymentLedgerService ..> PostgreSqlStore : lock and post
+PaymentLedgerService ..> AuthorizationPolicy : verify capability
+OperationService ..> PostgreSqlStore : save result in tx
+BackendBookingService ..> AuditWriter : append in tx
+@enduml

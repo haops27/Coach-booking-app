@@ -1,0 +1,38 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD12 — Cập nhật chuyến và khách tra cứu vé
+actor "Người dùng" as u
+participant "Android khách" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+participant "Android nhà xe" as b
+actor "Nhà xe" as n
+n -> b : Nhập thay đổi giờ/điểm đón, chậm, sự cố hoặc trạng thái
+b -> s : Gửi cập nhật kèm phiên bản và mã thao tác
+s -> d : Kiểm tra quyền, trạng thái; lưu dữ liệu mới và lịch sử
+alt Cập nhật hợp lệ
+s --> b : Đã lưu cùng người và thời điểm
+else Phiên bản cũ / chuyển trạng thái sai / thiếu quyền
+s --> b : Từ chối; tải dữ liệu mới để rà soát
+end
+u -> a : Mở Chuyến của tôi / làm mới
+a -> s : Lấy danh sách hoặc chi tiết của mình
+s -> d : Kiểm tra chủ sở hữu; đọc đơn, tiền, hành lý, cập nhật
+d --> s : Dữ liệu theo quyền
+alt Có kết nối và được phép xem
+s --> a : Trạng thái riêng từng phần, lịch sử, bước tiếp theo
+a --> u : Vé chỉ khi đã xác nhận; giờ cập nhật rõ
+else Không tải được dữ liệu mới
+a -> a : Đọc cache theo đúng tài khoản nếu có
+a --> u : Ngoại tuyến; dữ liệu cập nhật lần cuối hoặc chưa có cache
+end
+note over u, n
+Chưa biết giờ đến phải ghi Chưa xác định. Không coi mở app là khách đã đọc tin trước đó. Khởi hành
+ngăn đơn/xác nhận mới; kết thúc phục vụ không tự ghi đã thu/hoàn đủ tiền. Hủy chuyến xem SD16.
+end note
+@enduml

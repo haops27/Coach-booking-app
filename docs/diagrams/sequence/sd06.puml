@@ -1,0 +1,43 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD06 — Tạo, tham gia và quản lý nhóm
+actor "Người dùng" as u
+participant "Ứng dụng Android" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+u -> a : Chọn thao tác nhóm
+alt Tạo nhóm
+u -> a : Nhập tên, quê đến, ngày/điểm hẹn
+a -> s : Tạo nhóm với mã thao tác
+s -> d : Kiểm tra dữ liệu; tạo nhóm, chủ nhóm, mã mời
+s --> a : Nhóm và mã mời
+a --> u : Cho sao chép/chia sẻ mã
+else Tham gia nhóm
+u -> a : Nhập mã mời
+a -> s : Tra thông tin nhóm được phép xem
+s --> a : Thông tin nhóm và quyền chia sẻ
+u -> a : Xác nhận tham gia
+a -> s : Tham gia bằng mã mời
+s -> d : Kiểm tra nhóm còn mở; thêm thành viên nếu chưa có
+s --> a : Đã tham gia / đã là thành viên / nhóm đóng
+else Sửa hoặc đóng/mở nhóm
+u -> a : Chủ nhóm sửa thông tin
+a -> s : Cập nhật kèm phiên bản
+s -> d : Kiểm tra quyền chủ nhóm và phiên bản; lưu lịch sử
+s --> a : Kết quả hoặc từ chối quyền/xung đột
+else Rời nhóm
+u -> a : Xác nhận rời nhóm
+a -> s : Yêu cầu rời nhóm
+s -> d : Chỉ xóa thành viên nếu không phải chủ nhóm
+s --> a : Đã rời / chủ nhóm không được rời trực tiếp
+end
+note over u, d
+Mã sai/nhóm không tồn tại: từ chối, cho nhập lại. Thao tác lặp không tạo trùng. Không làm thay đổi
+vé; chủ nhóm không mặc định được xem tiền/liên hệ/lịch trình riêng của thành viên.
+end note
+@enduml

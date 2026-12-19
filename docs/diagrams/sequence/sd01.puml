@@ -1,0 +1,30 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD01 — Đăng ký tài khoản
+actor "Người dùng" as u
+participant "Ứng dụng Android" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+u -> a : Nhập email, mật khẩu, tên, liên hệ
+a -> a : Kiểm tra định dạng; không lưu mật khẩu vào nháp
+a -> s : Gửi đăng ký
+s -> d : Tạo tài khoản khách nếu email chưa tồn tại; bảo vệ thông tin xác thực
+alt Thông tin hợp lệ và email chưa được sử dụng
+d --> s : Tài khoản khách đã tạo
+s --> a : Đăng ký hoàn tất
+a --> u : Chuyển tới đăng nhập
+else Email trùng hoặc dữ liệu sai
+d --> s : Từ chối tạo tài khoản
+s --> a : Thông báo lỗi phù hợp
+a --> u : Cho sửa hoặc chuyển đăng nhập
+end
+note over u, d
+Mất phản hồi: kiểm tra kết quả hoặc thử đăng nhập; không tự tạo tài khoản thứ hai. Nhà xe được cấp
+tài khoản, khách không tự nâng quyền.
+end note
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+hide footbox
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+autonumber
+title SD13 — Khách đề nghị hủy và nhà xe xử lý
+actor "Người dùng" as u
+participant "Android khách" as a
+participant "Dịch vụ nghiệp vụ" as s
+database "Cơ sở dữ liệu" as d
+participant "Android nhà xe" as b
+actor "Nhà xe" as n
+u -> a : Chọn Hủy; đọc chính sách và nhập lý do
+a -> s : Gửi đề nghị hủy với mã thao tác
+s -> d : Kiểm tra chủ sở hữu/trạng thái; bảo đảm chỉ một đề nghị đang xử lý
+s --> a : Mã đề nghị Chờ xử lý; chỗ cũ chưa mất
+n -> b : Mở đề nghị
+b -> s : Lấy đơn, chính sách, giao dịch tiền
+s --> b : Hồ sơ theo quyền
+n -> b : Tính phí/hoàn theo chính sách áp dụng
+opt Có điều kiện/phí mới chưa được khách chấp thuận
+b -> s : Lưu phương án Chờ khách; chưa hủy chỗ
+u -> a : Mở và xem phương án
+a -> s : Lấy phương án; gửi phản hồi phiên bản hiện hành
+s --> a : Đã ghi đồng ý / yêu cầu sửa
+end
+alt Từ chối đề nghị theo chính sách
+n -> b : Từ chối kèm lý do
+b -> s : Ghi quyết định từ chối
+s -> d : Kết thúc đề nghị; giữ chỗ và tiền
+else Đủ căn cứ, điều kiện đã được đồng ý; chấp nhận hủy
+n -> b : Xác nhận hủy
+b -> s : Chốt hủy(đề nghị, phiên bản, k)
+critical Hủy chỗ và nghĩa vụ tiền nhất quán
+s -> d : Kiểm tra lại quyền, trạng thái, k, số dư; hủy đơn và giải phóng chỗ còn hiệu lực đúng một lần
+s -> d : Ghi phí, số phải hoàn/còn trả và lịch sử; COMMIT
+d --> s : Kết quả hủy hoặc xung đột
+end
+s --> b : Kết quả; chưa ghi đã hoàn tiền
+else Chưa đủ chính sách / khách chưa đồng ý phương án mới
+b -> s : Ghi cần làm rõ; giữ Chờ xử lý
+end
+u -> a : Làm mới yêu cầu
+a -> s : Lấy kết quả đổi/hủy và tiền
+s --> a : Kết quả + tình trạng hoàn tiền riêng
+note over u, n
+Đơn chưa từng xác nhận không được cộng trả chỗ. Chỗ đã giải phóng khi nhà xe hủy chuyến không được
+cộng lại. Giao dịch tiền mới/xử lý đồng thời phải kiểm tra lại; timeout dùng k. Hoàn tiền thực hiện
+riêng tại SD15.
+end note
+@enduml

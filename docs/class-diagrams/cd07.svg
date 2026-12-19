@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1670" height="2360" viewBox="0 0 1670 2360">
+<rect width="100%" height="100%" fill="white"/>
+<text x="835.0" y="36" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#17324D">CD07 — Repository, dữ liệu cục bộ và đối soát</text>
+<text x="835.0" y="76" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">+ public · - private · # protected · ?: nullable · Thuộc tính/phương thức tiêu biểu</text>
+<text x="835.0" y="106" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">Mũi tên UML: dependency nét đứt; realization tam giác rỗng nét đứt; generalization tam giác rỗng; composition thoi đặc.</text>
+<polyline points="630,280 610,280 610,350 480,350 460,350" fill="none" stroke="#895987" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="475,343 460,350 475,357 475,343" fill="none" stroke="#895987" stroke-width="1.8"/>
+<rect x="531.0" y="342.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="350.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#895987">R01</text>
+<polyline points="1040,320 1060,320 1060,350 1190,350 1210,350" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,354.79425538604204 1210,350 1201.2241743810962,345.20574461395796" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1111.0" y="342.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="350.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R02</text>
+<polyline points="630,370 610,370 610,800 480,800 460,800" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,795.205744613958 460,800 468.77582561890375,804.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="596.0" y="577.0" width="28.0" height="18" fill="white"/>
+<text x="610.0" y="585.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R03</text>
+<polyline points="1040,410 1060,410 1060,800 1190,800 1210,800" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,804.794255386042 1210,800 1201.2241743810962,795.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1046.0" y="597.0" width="28.0" height="18" fill="white"/>
+<text x="1060.0" y="605.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R04</text>
+<polyline points="630,780 610,780 480,780 480,870 460,870" fill="none" stroke="#895987" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="475,863 460,870 475,877 475,863" fill="none" stroke="#895987" stroke-width="1.8"/>
+<rect x="531.0" y="772.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="780.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#895987">R05</text>
+<polyline points="630,840 610,840 610,1330 480,1330 460,1330" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,1325.205744613958 460,1330 468.77582561890375,1334.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="596.0" y="1077.0" width="28.0" height="18" fill="white"/>
+<text x="610.0" y="1085.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R06</text>
+<polyline points="1040,890 1060,890 1060,1330 1040,1330" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1048.7758256189038,1325.205744613958 1040,1330 1048.7758256189038,1334.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1046.0" y="1102.0" width="28.0" height="18" fill="white"/>
+<text x="1060.0" y="1110.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R07</text>
+<polyline points="1210,1270 1190,1270 1190,870 1210,870" fill="none" stroke="#895987" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1195,863 1210,870 1195,877 1195,863" fill="none" stroke="#895987" stroke-width="1.8"/>
+<rect x="1176.0" y="1062.0" width="28.0" height="18" fill="white"/>
+<text x="1190.0" y="1070.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#895987">R08</text>
+<polyline points="1210,1330 1190,1330 1190,1820 1060,1820 1040,1820" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1048.7758256189038,1815.205744613958 1040,1820 1048.7758256189038,1824.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1176.0" y="1567.0" width="28.0" height="18" fill="white"/>
+<text x="1190.0" y="1575.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R09</text>
+<polyline points="1210,1380 1190,1380 1050,1380 1050,1610 480,1610 480,1820 460,1820" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,1815.205744613958 460,1820 468.77582561890375,1824.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="751.0" y="1602.0" width="28.0" height="18" fill="white"/>
+<text x="765.0" y="1610.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R10</text>
+<rect x="50" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="150" width="410" height="62" fill="#E9F0FA" stroke="#57718A"/>
+<text x="255.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«interface»</text>
+<text x="255.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">BookingRepository</text>
+<polyline points="50,295 460,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ observe(id: BookingId): Flow&lt;Cached&lt;Booking&gt;&gt;</text>
+<text x="64" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ submit(cmd: SubmitBookingCommand):</text>
+<text x="64" y="362" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">CommandOutcome&lt;Booking&gt;</text>
+<text x="64" y="389" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ confirm(cmd: ConfirmSeatsCommand):</text>
+<text x="64" y="409" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">CommandOutcome&lt;SeatConfirmation&gt;</text>
+<rect x="630" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="150" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«data implementation»</text>
+<text x="835.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">DefaultBookingRepository</text>
+<text x="644" y="233" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- api: BookingApi</text>
+<text x="644" y="257" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- local: BookingLocalStore</text>
+<text x="644" y="281" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- coordinator: OperationCoordinator</text>
+<polyline points="630,308 1040,308" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="328" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ observe(id): Flow&lt;Cached&lt;Booking&gt;&gt;</text>
+<text x="644" y="355" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ submit(cmd): CommandOutcome&lt;Booking&gt;</text>
+<text x="644" y="382" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ confirm(cmd): CommandOutcome&lt;SeatConfirmation&gt;</text>
+<rect x="1210" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="150" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="1415.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«remote interface»</text>
+<text x="1415.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">BookingApi</text>
+<polyline points="1210,295 1620,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ submit(request: SubmitBookingDto): BookingDto</text>
+<text x="1224" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ confirm(request: ConfirmSeatsDto): SeatConfirmationDto</text>
+<text x="1224" y="369" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ operation(key: OperationKey): OperationResultDto</text>
+<rect x="50" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="640" width="410" height="62" fill="#E9F0FA" stroke="#57718A"/>
+<text x="255.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«interface»</text>
+<text x="255.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">BookingLocalStore</text>
+<polyline points="50,785 460,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ observe(owner, id): Flow&lt;Cached&lt;Booking&gt;&gt;</text>
+<text x="64" y="832" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ saveDraft(owner, draft): Unit</text>
+<text x="64" y="859" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ cache(owner, dto): Unit</text>
+<rect x="630" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="640" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«data implementation»</text>
+<text x="835.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">RoomBookingLocalStore</text>
+<text x="644" y="723" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- drafts: DraftDao</text>
+<text x="644" y="747" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- cache: CacheDao</text>
+<polyline points="630,785 1040,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ saveDraft(owner, draft): Unit</text>
+<text x="644" y="832" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ observe(owner, id): Flow&lt;Cached&lt;Booking&gt;&gt;</text>
+<rect x="1210" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="640" width="410" height="62" fill="#E9F0FA" stroke="#57718A"/>
+<text x="1415.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«interface»</text>
+<text x="1415.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">OperationCoordinator</text>
+<polyline points="1210,785 1620,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ prepare(owner, payload): PendingOperation</text>
+<text x="1224" y="832" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ execute(operation):</text>
+<text x="1224" y="852" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">CommandOutcome&lt;OperationResult&gt;</text>
+<text x="1224" y="879" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ reconcile(owner, key):</text>
+<text x="1224" y="899" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">CommandOutcome&lt;OperationResult&gt;</text>
+<rect x="50" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="1130" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="255.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«Room DAO»</text>
+<text x="255.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">DraftDao</text>
+<polyline points="50,1275 460,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ save(entity: DraftEntity): Unit</text>
+<text x="64" y="1322" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ get(owner, id): DraftEntity?</text>
+<text x="64" y="1349" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ purge(owner): Unit</text>
+<rect x="630" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="1130" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«Room DAO»</text>
+<text x="835.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">CacheDao</text>
+<polyline points="630,1275 1040,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ observe(owner, type, id): Flow&lt;CacheEntity?&gt;</text>
+<text x="644" y="1322" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ upsert(entity: CacheEntity): Unit</text>
+<text x="644" y="1349" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ purge(owner): Unit</text>
+<rect x="1210" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="1130" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="1415.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«data orchestration»</text>
+<text x="1415.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">DefaultOperationCoordinator</text>
+<text x="1224" y="1213" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- pending: PendingOperationDao</text>
+<text x="1224" y="1237" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- gateway: OperationGateway</text>
+<text x="1224" y="1261" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17324D">- session: SessionStore</text>
+<polyline points="1210,1288 1620,1288" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="1308" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ prepare(owner, payload): PendingOperation</text>
+<text x="1224" y="1335" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ execute(operation):</text>
+<text x="1224" y="1355" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">CommandOutcome&lt;OperationResult&gt;</text>
+<text x="1224" y="1382" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ reconcile(owner, key):</text>
+<text x="1224" y="1402" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">CommandOutcome&lt;OperationResult&gt;</text>
+<rect x="50" y="1620" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="1620" width="410" height="62" fill="#E9F0FA" stroke="#57718A"/>
+<text x="255.0" y="1638" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«interface»</text>
+<text x="255.0" y="1662" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">OperationGateway</text>
+<polyline points="50,1765 460,1765" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="1785" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ dispatch(operation):</text>
+<text x="64" y="1805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">CommandOutcome&lt;OperationResult&gt;</text>
+<text x="64" y="1832" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ lookup(owner, type, key): OperationResult</text>
+<rect x="630" y="1620" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="1620" width="410" height="62" fill="#F1ECF8" stroke="#57718A"/>
+<text x="835.0" y="1638" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«Room DAO»</text>
+<text x="835.0" y="1662" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">PendingOperationDao</text>
+<polyline points="630,1765 1040,1765" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="1785" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ upsert(entity: PendingOperationEntity): Unit</text>
+<text x="644" y="1812" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ get(owner, key): PendingOperationEntity?</text>
+<text x="644" y="1839" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ listUnresolved(owner): List&lt;PendingOperationEntity&gt;</text>
+<text x="55" y="2015" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17324D">Quan hệ UML trong góc nhìn này:</text>
+<text x="55.0" y="2055" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R01  DefaultBookingRepository → BookingRepository  [realization]</text>
+<text x="890.0" y="2055" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R02  DefaultBookingRepository → BookingApi  [dependency]</text>
+<text x="55.0" y="2095" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R03  DefaultBookingRepository → BookingLocalStore  [dependency]</text>
+<text x="890.0" y="2095" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R04  DefaultBookingRepository → OperationCoordinator  [dependency]</text>
+<text x="55.0" y="2135" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R05  RoomBookingLocalStore → BookingLocalStore  [realization]</text>
+<text x="890.0" y="2135" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R06  RoomBookingLocalStore → DraftDao  [dependency]</text>
+<text x="55.0" y="2175" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R07  RoomBookingLocalStore → CacheDao  [dependency]</text>
+<text x="890.0" y="2175" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R08  DefaultOperationCoordinator → OperationCoordinator  [realization]</text>
+<text x="55.0" y="2215" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R09  DefaultOperationCoordinator → PendingOperationDao  [dependency]</text>
+<text x="890.0" y="2215" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R10  DefaultOperationCoordinator → OperationGateway  [dependency]</text>
+<text x="835.0" y="2335" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#52647A">Thiết kế logic đề xuất · Chữ ký rút gọn, tác vụ I/O dùng suspend · Không phải mã Android đã triển khai</text>
+</svg>

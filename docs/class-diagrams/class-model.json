@@ -1,0 +1,2297 @@
+{
+  "classes": {
+    "BookingScreen": {
+      "kind": "UI boundary",
+      "attrs": [],
+      "methods": [
+        "+ render(state: BookingUiState): Unit",
+        "+ dispatch(action: BookingAction): Unit"
+      ],
+      "role": "Màn hình Fragment hoặc Compose; không chứa transaction nghiệp vụ.",
+      "tables": ""
+    },
+    "ViewModel": {
+      "kind": "framework abstract",
+      "attrs": [],
+      "methods": [
+        "# onCleared(): Unit"
+      ],
+      "role": "Kiểu AndroidX bên ngoài mô hình; không tự lưu nháp bền vững.",
+      "tables": ""
+    },
+    "BookingViewModel": {
+      "kind": "presentation",
+      "attrs": [
+        "- _state: MutableStateFlow<BookingUiState>",
+        "+ state: StateFlow<BookingUiState>"
+      ],
+      "methods": [
+        "+ onAction(action: BookingAction): Unit",
+        "+ restoreDraft(): Unit",
+        "+ submit(): Unit"
+      ],
+      "role": "Giữ UI state, nhận sự kiện, gọi repository/use case; không biết SQL.",
+      "tables": ""
+    },
+    "StaffRequestViewModel": {
+      "kind": "presentation",
+      "attrs": [
+        "- _state: MutableStateFlow<StaffRequestUiState>",
+        "+ state: StateFlow<StaffRequestUiState>"
+      ],
+      "methods": [
+        "+ review(cmd: ReviewCommand): Unit",
+        "+ confirmSeats(): Unit",
+        "+ requestRefund(cmd: RefundCommand): Unit"
+      ],
+      "role": "Giao diện nhà xe; chỉ gửi command theo quyền hiển thị, backend kiểm tra lại.",
+      "tables": ""
+    },
+    "BookingUiState": {
+      "kind": "immutable state",
+      "attrs": [
+        "+ draft: BookingDraft?",
+        "+ booking: Booking?",
+        "+ syncState: SendState",
+        "+ error: AppError?"
+      ],
+      "methods": [],
+      "role": "Trạng thái form/đơn; có loading, dữ liệu cũ, fetchedAt trong thành phần chi tiết.",
+      "tables": ""
+    },
+    "StaffRequestUiState": {
+      "kind": "immutable state",
+      "attrs": [
+        "+ request: Booking?",
+        "+ permissions: StaffPermission?",
+        "+ money: MoneySummary?",
+        "+ error: AppError?"
+      ],
+      "methods": [],
+      "role": "Tách chỗ, hành lý và tiền; quyền UI không thay quyền server.",
+      "tables": ""
+    },
+    "BookingAction": {
+      "kind": "sealed event",
+      "attrs": [],
+      "methods": [
+        "+ EditDraft(command)",
+        "+ Submit",
+        "+ RetrySameOperation",
+        "+ Refresh"
+      ],
+      "role": "Họ sự kiện UI, không lưu mật khẩu hoặc token.",
+      "tables": ""
+    },
+    "SubmitBookingUseCase": {
+      "kind": "domain use case",
+      "attrs": [
+        "- repository: BookingRepository",
+        "- coordinator: OperationCoordinator"
+      ],
+      "methods": [
+        "+ invoke(draft: BookingDraft): CommandOutcome<Booking>"
+      ],
+      "role": "Kiểm tra sơ bộ, tạo/lấy key trước gửi; lưu nháp và theo dõi kết quả.",
+      "tables": ""
+    },
+    "ConfirmSeatsUseCase": {
+      "kind": "domain use case",
+      "attrs": [
+        "- repository: BookingRepository"
+      ],
+      "methods": [
+        "+ invoke(cmd: ConfirmSeatsCommand): CommandOutcome<SeatConfirmation>"
+      ],
+      "role": "Gửi yêu cầu xác nhận tới server; không tự kiểm tra rồi trừ chỗ cục bộ.",
+      "tables": ""
+    },
+    "RequestChangeUseCase": {
+      "kind": "domain use case",
+      "attrs": [
+        "- repository: ChangeRepository"
+      ],
+      "methods": [
+        "+ invoke(cmd: ChangeCommand): CommandOutcome<ChangeRequest>"
+      ],
+      "role": "Gửi đề nghị, chỗ cũ còn hiệu lực đến kết quả chốt từ server.",
+      "tables": ""
+    },
+    "ReconcileOperationUseCase": {
+      "kind": "domain use case",
+      "attrs": [
+        "- coordinator: OperationCoordinator"
+      ],
+      "methods": [
+        "+ invoke(owner: UserId, key: OperationKey): CommandOutcome<OperationResult>"
+      ],
+      "role": "Tra cùng key sau timeout; không tự chuyển tiền/hoàn tiền ngoài hệ thống.",
+      "tables": ""
+    },
+    "BookingRepository": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ observe(id: BookingId): Flow<Cached<Booking>>",
+        "+ submit(cmd: SubmitBookingCommand): CommandOutcome<Booking>",
+        "+ confirm(cmd: ConfirmSeatsCommand): CommandOutcome<SeatConfirmation>"
+      ],
+      "role": "Hợp đồng domain. Các hàm I/O là suspend trừ hàm trả Flow; đầy đủ thao tác trong catalog.",
+      "tables": ""
+    },
+    "DefaultBookingRepository": {
+      "kind": "data implementation",
+      "attrs": [
+        "- api: BookingApi",
+        "- local: BookingLocalStore",
+        "- coordinator: OperationCoordinator"
+      ],
+      "methods": [
+        "+ observe(id): Flow<Cached<Booking>>",
+        "+ submit(cmd): CommandOutcome<Booking>",
+        "+ confirm(cmd): CommandOutcome<SeatConfirmation>"
+      ],
+      "role": "Phối hợp API/cache, ánh xạ DTO; không tự cấp vé từ cache.",
+      "tables": ""
+    },
+    "BookingApi": {
+      "kind": "remote interface",
+      "attrs": [],
+      "methods": [
+        "+ submit(request: SubmitBookingDto): BookingDto",
+        "+ confirm(request: ConfirmSeatsDto): SeatConfirmationDto",
+        "+ operation(key: OperationKey): OperationResultDto"
+      ],
+      "role": "Hợp đồng HTTP logic đề xuất; URI/serialization chưa chốt, dùng Auth header.",
+      "tables": ""
+    },
+    "BookingLocalStore": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ observe(owner, id): Flow<Cached<Booking>>",
+        "+ saveDraft(owner, draft): Unit",
+        "+ cache(owner, dto): Unit"
+      ],
+      "role": "Cổng local theo tài khoản; không phải PostgreSQL.",
+      "tables": ""
+    },
+    "RoomBookingLocalStore": {
+      "kind": "data implementation",
+      "attrs": [
+        "- drafts: DraftDao",
+        "- cache: CacheDao"
+      ],
+      "methods": [
+        "+ saveDraft(owner, draft): Unit",
+        "+ observe(owner, id): Flow<Cached<Booking>>"
+      ],
+      "role": "Hiện thực local đề xuất bằng Room, mappers riêng từ DTO/cache/domain.",
+      "tables": ""
+    },
+    "AppModule": {
+      "kind": "composition root",
+      "attrs": [],
+      "methods": [
+        "+ provideBookingRepository(): BookingRepository",
+        "+ provideSessionBoundary(): SessionBoundary"
+      ],
+      "role": "Điểm wiring constructor; DI thủ công hoặc thư viện sau khi chọn stack.",
+      "tables": ""
+    },
+    "User": {
+      "kind": "domain model",
+      "attrs": [
+        "+ id: UserId",
+        "+ displayName: String",
+        "+ phone: String",
+        "+ status: UserStatus"
+      ],
+      "methods": [
+        "+ isActive(): Boolean"
+      ],
+      "role": "Hồ sơ an toàn; không có password/token.",
+      "tables": "users"
+    },
+    "Operator": {
+      "kind": "domain model",
+      "attrs": [
+        "+ id: OperatorId",
+        "+ name: String",
+        "+ contactPhone: String"
+      ],
+      "methods": [],
+      "role": "Nhà xe; không kế thừa User.",
+      "tables": "operators"
+    },
+    "StaffPermission": {
+      "kind": "read model",
+      "attrs": [
+        "+ staffId: StaffId",
+        "+ operatorId: OperatorId",
+        "+ scope: StaffScope",
+        "+ capabilities: Set<Capability>"
+      ],
+      "methods": [
+        "+ canShow(action: Capability): Boolean"
+      ],
+      "role": "Projection cờ quyền; canShow chỉ quyết định UI, server vẫn xác minh staff hiện tại.",
+      "tables": "operator_staff"
+    },
+    "TripAssignment": {
+      "kind": "read model",
+      "attrs": [
+        "+ staffId: StaffId",
+        "+ tripId: TripId",
+        "+ operatorId: OperatorId"
+      ],
+      "methods": [],
+      "role": "Phạm vi chuyến được phân công.",
+      "tables": "trip_staff"
+    },
+    "TravelPlan": {
+      "kind": "domain model",
+      "attrs": [
+        "+ id: PlanId",
+        "+ ownerId: UserId",
+        "+ expectedDate: LocalDate?",
+        "+ route: RouteSelection"
+      ],
+      "methods": [
+        "+ hasKnownDate(): Boolean"
+      ],
+      "role": "Kế hoạch chưa giữ chỗ; ngày NULL là chưa biết.",
+      "tables": "travel_plans"
+    },
+    "TravelGroup": {
+      "kind": "domain model",
+      "attrs": [
+        "+ id: GroupId",
+        "+ ownerId: UserId",
+        "+ expectedDate: LocalDate?",
+        "+ status: GroupStatus"
+      ],
+      "methods": [
+        "+ acceptsMembers(): Boolean"
+      ],
+      "role": "Thông tin phối hợp; không chứa đơn/tiền riêng của thành viên.",
+      "tables": "travel_groups"
+    },
+    "GroupMembership": {
+      "kind": "domain model",
+      "attrs": [
+        "+ groupId: GroupId",
+        "+ userId: UserId",
+        "+ status: MembershipStatus"
+      ],
+      "methods": [],
+      "role": "Vai trò chủ nhóm lấy ownerId của nhóm, không tự cấp quyền nhà xe.",
+      "tables": "group_members"
+    },
+    "Trip": {
+      "kind": "domain model",
+      "attrs": [
+        "+ id: TripId",
+        "+ departureAt: Instant",
+        "+ sellableCapacity: Int",
+        "+ status: TripStatus"
+      ],
+      "methods": [
+        "+ isSelectable(): Boolean"
+      ],
+      "role": "isSelectable là gợi ý UI từ snapshot; quyết định nhận/xác nhận dựa trạng thái server.",
+      "tables": "trips"
+    },
+    "Location": {
+      "kind": "domain model",
+      "attrs": [
+        "+ id: LocationId",
+        "+ name: String",
+        "+ parentId: LocationId?"
+      ],
+      "methods": [],
+      "role": "Danh mục địa phương không hard-code hệ hành chính.",
+      "tables": "locations"
+    },
+    "Route": {
+      "kind": "domain model",
+      "attrs": [
+        "+ id: RouteId",
+        "+ originId: LocationId",
+        "+ destinationId: LocationId"
+      ],
+      "methods": [],
+      "role": "Nơi đi và nơi đến khác nhau.",
+      "tables": "routes"
+    },
+    "TripStop": {
+      "kind": "domain model",
+      "attrs": [
+        "+ id: StopId",
+        "+ sequenceNo: Int",
+        "+ addressText: String",
+        "+ capabilities: Set<StopCapability>"
+      ],
+      "methods": [],
+      "role": "Địa chỉ đọc được không cần bản đồ; chọn đón trước trả.",
+      "tables": "trip_stops"
+    },
+    "TripPolicy": {
+      "kind": "immutable snapshot",
+      "attrs": [
+        "+ id: PolicyId",
+        "+ version: Int",
+        "+ childRules: String",
+        "+ paymentTerms: PaymentTerms"
+      ],
+      "methods": [
+        "+ needsPrepayment(): Boolean"
+      ],
+      "role": "Đầy đủ child/luggage/cancellation/payee trong DTO; lịch sử không bị ghi đè.",
+      "tables": "trip_policies"
+    },
+    "TripUpdate": {
+      "kind": "read model",
+      "attrs": [
+        "+ id: UpdateId",
+        "+ kind: UpdateKind",
+        "+ message: String",
+        "+ updatedAt: Instant"
+      ],
+      "methods": [],
+      "role": "Thông tin thay đổi theo sự kiện; không phải GPS hoặc push.",
+      "tables": "trip_updates"
+    },
+    "MoneyVnd": {
+      "kind": "value object",
+      "attrs": [
+        "+ value: Long"
+      ],
+      "methods": [
+        "+ plus(other: MoneyVnd): MoneyVnd",
+        "+ format(): String"
+      ],
+      "role": "Giá trị không âm, đơn vị VND; kiểm tra overflow. Bút toán có dấu dùng SignedVnd riêng.",
+      "tables": ""
+    },
+    "BookingDraft": {
+      "kind": "local domain model",
+      "attrs": [
+        "+ draftId: DraftId",
+        "+ ownerId: UserId",
+        "+ tripId: TripId",
+        "+ form: BookingForm"
+      ],
+      "methods": [
+        "+ validate(policy: TripPolicy): ValidationResult"
+      ],
+      "role": "Nháp bền vững; không phải đơn đã được máy chủ tiếp nhận.",
+      "tables": "local_drafts (Android only)"
+    },
+    "Booking": {
+      "kind": "aggregate read model",
+      "attrs": [
+        "+ id: BookingId",
+        "+ status: BookingStatus",
+        "+ rowVersion: Int",
+        "+ currentRevision: BookingRevision?"
+      ],
+      "methods": [
+        "+ hasConfirmedSeat(): Boolean"
+      ],
+      "role": "Có liên kết quote/money/confirmation theo DTO chi tiết; không tải toàn bộ lịch sử mặc định.",
+      "tables": "bookings"
+    },
+    "BookingRevision": {
+      "kind": "immutable snapshot",
+      "attrs": [
+        "+ id: RevisionId",
+        "+ revisionNo: Int",
+        "+ seatCount: Int",
+        "+ contact: ContactSnapshot"
+      ],
+      "methods": [
+        "+ totalPeople(): Int"
+      ],
+      "role": "Dữ liệu yêu cầu đã gửi; sửa tạo revision mới.",
+      "tables": "booking_revisions"
+    },
+    "Passenger": {
+      "kind": "immutable snapshot",
+      "attrs": [
+        "+ name: String",
+        "+ ageBand: String?",
+        "+ isBooker: Boolean"
+      ],
+      "methods": [],
+      "role": "Không yêu cầu tài khoản riêng hoặc giấy tờ khi chính sách không cần.",
+      "tables": "passengers"
+    },
+    "LuggageItem": {
+      "kind": "immutable snapshot",
+      "attrs": [
+        "+ id: LuggageItemId",
+        "+ pieceCount: Int",
+        "+ description: String"
+      ],
+      "methods": [],
+      "role": "Không có dòng nghĩa là không có hành lý.",
+      "tables": "luggage_items"
+    },
+    "BookingReview": {
+      "kind": "read model",
+      "attrs": [
+        "+ id: ReviewId",
+        "+ revisionId: RevisionId",
+        "+ decision: ReviewDecision"
+      ],
+      "methods": [],
+      "role": "Kết quả xét duyệt đúng revision; chưa cấp chỗ.",
+      "tables": "booking_reviews"
+    },
+    "LuggageDecision": {
+      "kind": "read model",
+      "attrs": [
+        "+ luggageItemId: LuggageItemId",
+        "+ acceptedPieces: Int",
+        "+ decision: LuggageDecisionType"
+      ],
+      "methods": [],
+      "role": "Chấp nhận một phần phải được xử lý theo revision/thỏa thuận mới.",
+      "tables": "luggage_decisions"
+    },
+    "Quote": {
+      "kind": "immutable offered snapshot",
+      "attrs": [
+        "+ id: QuoteId",
+        "+ version: Int",
+        "+ total: MoneyVnd?",
+        "+ prepay: MoneyVnd?"
+      ],
+      "methods": [
+        "+ isComplete(): Boolean"
+      ],
+      "role": "isComplete chỉ kiểm tra snapshot; OFFERED/phiên bản hiện hành/đồng ý do server quyết định.",
+      "tables": "quotes"
+    },
+    "QuoteLine": {
+      "kind": "immutable snapshot",
+      "attrs": [
+        "+ kind: QuoteLineKind",
+        "+ description: String",
+        "+ amount: MoneyVnd?"
+      ],
+      "methods": [],
+      "role": "NULL là khoản chưa xác định, không phải số 0.",
+      "tables": "quote_lines"
+    },
+    "QuoteAcceptance": {
+      "kind": "read model",
+      "attrs": [
+        "+ quoteId: QuoteId",
+        "+ acceptedBy: UserId",
+        "+ acceptedAt: Instant"
+      ],
+      "methods": [],
+      "role": "Bằng chứng đồng ý chính xác một phiên bản.",
+      "tables": "quote_acceptances"
+    },
+    "SeatConfirmation": {
+      "kind": "read model",
+      "attrs": [
+        "+ confirmationCode: String",
+        "+ bookingId: BookingId",
+        "+ seatCount: Int",
+        "+ status: AllocationStatus"
+      ],
+      "methods": [],
+      "role": "Projection allocation; chỉ có sau backend cam kết.",
+      "tables": "seat_allocations"
+    },
+    "ChangeRequest": {
+      "kind": "read model",
+      "attrs": [
+        "+ id: ChangeId",
+        "+ bookingId: BookingId",
+        "+ kind: ChangeKind",
+        "+ status: ChangeStatus"
+      ],
+      "methods": [],
+      "role": "Gửi đề nghị chưa hủy chỗ hiện tại.",
+      "tables": "change_requests"
+    },
+    "ChangeProposal": {
+      "kind": "immutable offered snapshot",
+      "attrs": [
+        "+ id: ProposalId",
+        "+ version: Int",
+        "+ replacementBookingId: BookingId?",
+        "+ acceptedAt: Instant?"
+      ],
+      "methods": [],
+      "role": "Chứa phí/điều kiện/báo giá thay thế; backend chốt theo phiên bản.",
+      "tables": "change_proposals"
+    },
+    "PaymentClaim": {
+      "kind": "read model",
+      "attrs": [
+        "+ id: ClaimId",
+        "+ bookingId: BookingId",
+        "+ claimed: MoneyVnd",
+        "+ status: ClaimStatus"
+      ],
+      "methods": [],
+      "role": "Khách tự khai, không được dùng tính tiền đã nhận.",
+      "tables": "payment_claims"
+    },
+    "PaymentReceipt": {
+      "kind": "restricted read model",
+      "attrs": [
+        "+ id: ReceiptId",
+        "+ originalBookingId: BookingId",
+        "+ amount: MoneyVnd",
+        "+ confirmedAt: Instant"
+      ],
+      "methods": [],
+      "role": "Thông tin khoản nhận được cấp theo quyền; confirmedAt là thời điểm xác nhận trên DTO, ánh xạ created_at của receipt.",
+      "tables": "payment_receipts"
+    },
+    "MoneySummary": {
+      "kind": "read projection",
+      "attrs": [
+        "+ due: MoneyVnd",
+        "+ netFunds: MoneyVnd",
+        "+ remaining: MoneyVnd",
+        "+ excess: MoneyVnd"
+      ],
+      "methods": [],
+      "role": "Do server tổng hợp; trên app luôn kèm fetchedAt để không coi số cũ là số dư ghi mới.",
+      "tables": "v_booking_money"
+    },
+    "ChargeEntry": {
+      "kind": "server entity",
+      "attrs": [
+        "+ bookingId: BookingId",
+        "+ delta: SignedVnd",
+        "+ kind: ChargeKind"
+      ],
+      "methods": [],
+      "role": "Sổ nghĩa vụ phải trả, chỉ backend ghi; không phải Room entity.",
+      "tables": "charge_entries"
+    },
+    "FundPosting": {
+      "kind": "server entity",
+      "attrs": [
+        "+ receiptId: ReceiptId",
+        "+ bookingId: BookingId",
+        "+ delta: SignedVnd",
+        "+ movementKey: UUID?"
+      ],
+      "methods": [],
+      "role": "Bút toán phân bổ/chuyển/hoàn; không cung cấp toàn bộ sổ cho khách.",
+      "tables": "fund_postings"
+    },
+    "RefundObligation": {
+      "kind": "restricted read model",
+      "attrs": [
+        "+ id: ObligationId",
+        "+ bookingId: BookingId",
+        "+ authorized: MoneyVnd",
+        "+ status: RefundStatus"
+      ],
+      "methods": [],
+      "role": "Khoản được duyệt phải hoàn, chưa phải thực hoàn.",
+      "tables": "refund_obligations"
+    },
+    "RefundPayment": {
+      "kind": "restricted read model",
+      "attrs": [
+        "+ id: RefundId",
+        "+ obligationId: ObligationId",
+        "+ amount: MoneyVnd",
+        "+ paidAt: Instant"
+      ],
+      "methods": [],
+      "role": "Khoản thực hoàn đã kiểm tra, không gọi ngân hàng từ client.",
+      "tables": "refund_payments"
+    },
+    "OperationCoordinator": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ prepare(owner, payload): PendingOperation",
+        "+ execute(operation): CommandOutcome<OperationResult>",
+        "+ reconcile(owner, key): CommandOutcome<OperationResult>"
+      ],
+      "role": "Cổng đối soát; use case không phụ thuộc DAO hoặc HTTP cụ thể.",
+      "tables": ""
+    },
+    "DefaultOperationCoordinator": {
+      "kind": "data orchestration",
+      "attrs": [
+        "- pending: PendingOperationDao",
+        "- gateway: OperationGateway",
+        "- session: SessionStore"
+      ],
+      "methods": [
+        "+ prepare(owner, payload): PendingOperation",
+        "+ execute(operation): CommandOutcome<OperationResult>",
+        "+ reconcile(owner, key): CommandOutcome<OperationResult>"
+      ],
+      "role": "Giữ key/payload đúng tài khoản; chuẩn bị trước gửi; không retry khác key.",
+      "tables": ""
+    },
+    "OperationGateway": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ dispatch(operation): CommandOutcome<OperationResult>",
+        "+ lookup(owner, type, key): OperationResult"
+      ],
+      "role": "Cổng gửi/tra thao tác; adapter định tuyến tới API của feature, không phải mọi command đều gọi BookingApi.",
+      "tables": ""
+    },
+    "PendingOperation": {
+      "kind": "operation model",
+      "attrs": [
+        "+ ownerId: UserId",
+        "+ key: OperationKey",
+        "+ payloadHash: String",
+        "+ state: SendState"
+      ],
+      "methods": [],
+      "role": "Descriptor thuần, không có Room annotation; mapper chuyển sang PendingOperationEntity.",
+      "tables": "pending_operations (Android only)"
+    },
+    "DraftDao": {
+      "kind": "Room DAO",
+      "attrs": [],
+      "methods": [
+        "+ save(entity: DraftEntity): Unit",
+        "+ get(owner, id): DraftEntity?",
+        "+ purge(owner): Unit"
+      ],
+      "role": "Mọi truy vấn private có khóa owner.",
+      "tables": "local_drafts (Android only)"
+    },
+    "CacheDao": {
+      "kind": "Room DAO",
+      "attrs": [],
+      "methods": [
+        "+ observe(owner, type, id): Flow<CacheEntity?>",
+        "+ upsert(entity: CacheEntity): Unit",
+        "+ purge(owner): Unit"
+      ],
+      "role": "Cache có fetchedAt/serverVersion; public cache được phân vùng rõ.",
+      "tables": "local_cache (Android only)"
+    },
+    "PendingOperationDao": {
+      "kind": "Room DAO",
+      "attrs": [],
+      "methods": [
+        "+ upsert(entity: PendingOperationEntity): Unit",
+        "+ get(owner, key): PendingOperationEntity?",
+        "+ listUnresolved(owner): List<PendingOperationEntity>"
+      ],
+      "role": "Không trả/gửi hàng đợi của tài khoản khác.",
+      "tables": "pending_operations (Android only)"
+    },
+    "DraftEntity": {
+      "kind": "Room entity",
+      "attrs": [
+        "+ ownerKey: String",
+        "+ draftId: UUID",
+        "+ payloadJson: String",
+        "+ updatedAt: Instant"
+      ],
+      "methods": [],
+      "role": "Dữ liệu nháp trên máy; mapper sang BookingDraft.",
+      "tables": "local_drafts (Android only)"
+    },
+    "CacheEntity": {
+      "kind": "Room entity",
+      "attrs": [
+        "+ ownerKey: String",
+        "+ entityKey: String",
+        "+ payloadJson: String",
+        "+ fetchedAt: Instant"
+      ],
+      "methods": [],
+      "role": "Cache tách theo owner; có thêm serverVersion/type trong schema local.",
+      "tables": "local_cache (Android only)"
+    },
+    "PendingOperationEntity": {
+      "kind": "Room entity",
+      "attrs": [
+        "+ ownerKey: String",
+        "+ clientKey: String",
+        "+ payloadHash: String",
+        "+ sendState: SendState"
+      ],
+      "methods": [],
+      "role": "Lưu payload/type/version cùng key trước gửi; mapper sang PendingOperation.",
+      "tables": "pending_operations (Android only)"
+    },
+    "BookingMapper": {
+      "kind": "data mapper",
+      "attrs": [],
+      "methods": [
+        "+ fromDto(dto: BookingDto): Booking",
+        "+ fromDraft(entity: DraftEntity): BookingDraft",
+        "+ toDraftEntity(owner, draft): DraftEntity"
+      ],
+      "role": "Chuyển dữ liệu có kiểm tra null/version; không tự tạo xác nhận chỗ khi DTO thiếu.",
+      "tables": ""
+    },
+    "RoomAppDatabase": {
+      "kind": "local database",
+      "attrs": [],
+      "methods": [
+        "+ drafts(): DraftDao",
+        "+ cache(): CacheDao",
+        "+ pendingOperations(): PendingOperationDao"
+      ],
+      "role": "Cấu trúc Room riêng, không sao chép 33 bảng server vào Android.",
+      "tables": ""
+    },
+    "SessionStore": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ currentOwner(): UserId?",
+        "+ sessionGeneration(): Long",
+        "+ clear(): Unit"
+      ],
+      "role": "Lưu xác thực theo cơ chế bảo vệ phù hợp; token không nằm trong Room nghiệp vụ.",
+      "tables": ""
+    },
+    "SessionBoundary": {
+      "kind": "data guard",
+      "attrs": [
+        "- session: SessionStore"
+      ],
+      "methods": [
+        "+ capture(): SessionStamp",
+        "+ assertCurrent(stamp): Boolean",
+        "+ invalidate(): Unit"
+      ],
+      "role": "Chặn response chậm của tài khoản A ghi cache/UI sau khi đổi sang B.",
+      "tables": ""
+    },
+    "BackendBookingService": {
+      "kind": "server service",
+      "attrs": [],
+      "methods": [
+        "+ submit(cmd, principal): Booking",
+        "+ acceptQuote(cmd, principal): QuoteAcceptance",
+        "+ confirmSeats(cmd, principal): SeatConfirmation"
+      ],
+      "role": "Chỉ backend có quyền quyết định chỗ; kiểm tra đầy đủ trong transaction.",
+      "tables": ""
+    },
+    "AuthorizationPolicy": {
+      "kind": "server policy",
+      "attrs": [],
+      "methods": [
+        "+ requireOwner(principal, booking): Unit",
+        "+ requireStaff(principal, trip, capability): Unit"
+      ],
+      "role": "Đọc quyền hiện hành; không tin ownerId/role từ payload client.",
+      "tables": ""
+    },
+    "CapacityPolicy": {
+      "kind": "server policy",
+      "attrs": [],
+      "methods": [
+        "+ assertAvailable(trip, seats, tx): Unit"
+      ],
+      "role": "Kiểm tra trong khóa/giao dịch cùng bước phân bổ; không tách kiểm tra khỏi commit.",
+      "tables": ""
+    },
+    "PaymentLedgerService": {
+      "kind": "server service",
+      "attrs": [],
+      "methods": [
+        "+ recordReceipt(cmd, tx): PaymentReceipt",
+        "+ transferFunds(cmd, tx): Unit",
+        "+ recordRefund(cmd, tx): RefundPayment"
+      ],
+      "role": "Khóa số dư và nguồn tiền; kiểm tra đối ứng, nghĩa vụ hoàn và chống trùng.",
+      "tables": ""
+    },
+    "ChangeService": {
+      "kind": "server service",
+      "attrs": [],
+      "methods": [
+        "+ request(cmd, principal): ChangeRequest",
+        "+ commitCancel(cmd, principal): ChangeRequest",
+        "+ commitChange(cmd, principal): ChangeRequest"
+      ],
+      "role": "Chốt đổi cả đơn, chỗ và tiền trong một transaction, giữ đơn cũ nếu lỗi.",
+      "tables": ""
+    },
+    "TransactionRunner": {
+      "kind": "server interface",
+      "attrs": [],
+      "methods": [
+        "+ run(block: TransactionBlock): T"
+      ],
+      "role": "Giao dịch DB; retry serialization/deadlock cùng operation key; không HTTP trong transaction.",
+      "tables": ""
+    },
+    "PostgreSqlStore": {
+      "kind": "server interface",
+      "attrs": [],
+      "methods": [
+        "+ lockBooking(id, tx): Booking",
+        "+ lockTrips(ids, tx): List<Trip>",
+        "+ persist(events, tx): Unit"
+      ],
+      "role": "Cổng persistence backend tới schema 33 bảng; Android không import lớp này.",
+      "tables": ""
+    },
+    "OperationService": {
+      "kind": "server service",
+      "attrs": [],
+      "methods": [
+        "+ begin(principal, type, key, hash, tx): OperationResult",
+        "+ complete(key, result, tx): Unit"
+      ],
+      "role": "Bản ghi nghiệp vụ và kết quả operation cùng transaction.",
+      "tables": "operation_requests"
+    },
+    "AuditWriter": {
+      "kind": "server service",
+      "attrs": [],
+      "methods": [
+        "+ append(actor, action, before, after, tx): Unit"
+      ],
+      "role": "Nhật ký có kiểm soát dữ liệu nhạy cảm; không log token.",
+      "tables": "audit_events"
+    },
+    "OperationRecord": {
+      "kind": "server entity",
+      "attrs": [
+        "+ actorId: UserId",
+        "+ key: OperationKey",
+        "+ payloadHash: String",
+        "+ status: OperationStatus"
+      ],
+      "methods": [],
+      "role": "Bản ghi server để đối soát; không đồng nhất với local PendingOperation.",
+      "tables": "operation_requests"
+    },
+    "AuditEvent": {
+      "kind": "server entity",
+      "attrs": [
+        "+ actorId: UserId?",
+        "+ entityType: String",
+        "+ entityId: UUID",
+        "+ action: String"
+      ],
+      "methods": [],
+      "role": "Bản ghi audit append-only; chứa before/after đã giới hạn dữ liệu.",
+      "tables": "audit_events"
+    },
+    "AuthRepository": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ signIn(credentials): AuthOutcome",
+        "+ register(command): AuthOutcome",
+        "+ signOut(): Unit"
+      ],
+      "role": "C01/C02/U01; không phụ thuộc một nhà cung cấp Auth cụ thể.",
+      "tables": ""
+    },
+    "DefaultAuthRepository": {
+      "kind": "data implementation",
+      "attrs": [
+        "- api: AuthApi",
+        "- session: SessionStore"
+      ],
+      "methods": [
+        "+ signIn(credentials): AuthOutcome",
+        "+ register(command): AuthOutcome",
+        "+ signOut(): Unit"
+      ],
+      "role": "Xác thực, ánh xạ tài khoản và kết thúc phiên; không lưu mật khẩu trong nháp.",
+      "tables": ""
+    },
+    "AuthApi": {
+      "kind": "remote interface",
+      "attrs": [],
+      "methods": [
+        "+ signIn(credentials): SessionDto",
+        "+ register(command): AccountDto",
+        "+ revokeCurrentSession(): Unit"
+      ],
+      "role": "Dịch vụ Auth được lựa chọn khi triển khai.",
+      "tables": ""
+    },
+    "LogoutUseCase": {
+      "kind": "domain use case",
+      "attrs": [
+        "- auth: AuthRepository",
+        "- boundary: SessionBoundary",
+        "- local: AccountLocalStore"
+      ],
+      "methods": [
+        "+ invoke(owner: UserId): Unit"
+      ],
+      "role": "Vô hiệu generation, dừng tác vụ account, khóa/xóa dữ liệu; offline vẫn logout local.",
+      "tables": ""
+    },
+    "AccountLocalStore": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ isolateAndClear(owner: UserId): Unit",
+        "+ retainProtectedUnresolved(owner): Unit"
+      ],
+      "role": "Điều phối các DAO; giữ đối soát đúng chủ nếu chưa rõ kết quả, không gửi dưới user mới.",
+      "tables": ""
+    },
+    "TripShareUseCase": {
+      "kind": "domain use case",
+      "attrs": [],
+      "methods": [
+        "+ build(trip: Trip, detail): SharePreview"
+      ],
+      "role": "Tạo nội dung xem trước không có tiền/danh sách khách; chưa gửi Intent.",
+      "tables": ""
+    },
+    "AndroidIntentLauncher": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ openDialer(number: String): LaunchResult",
+        "+ share(preview: SharePreview): LaunchResult"
+      ],
+      "role": "Cổng platform ở presentation; UI thực hiện sau hành động chủ động.",
+      "tables": ""
+    },
+    "AndroidIntentAdapter": {
+      "kind": "platform implementation",
+      "attrs": [],
+      "methods": [
+        "+ openDialer(number): LaunchResult",
+        "+ share(preview): LaunchResult"
+      ],
+      "role": "Dùng trình quay số/bảng chia sẻ; không gọi/gửi tự động, không coi mở intent là đã gửi.",
+      "tables": ""
+    },
+    "ProfileRepository": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ observeProfile(): Flow<Cached<User>>",
+        "+ updateProfile(cmd): CommandOutcome<User>"
+      ],
+      "role": "U02; không cập nhật ngầm liên hệ trong đơn cũ.",
+      "tables": ""
+    },
+    "PlanningRepository": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ savePlan(cmd): CommandOutcome<TravelPlan>",
+        "+ deletePlan(cmd): CommandOutcome<Unit>"
+      ],
+      "role": "U03; kế hoạch không chiếm chỗ.",
+      "tables": ""
+    },
+    "GroupRepository": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ create(cmd): CommandOutcome<TravelGroup>",
+        "+ joinOrLeave(cmd): CommandOutcome<GroupMembership>",
+        "+ updateGroup(cmd): CommandOutcome<TravelGroup>"
+      ],
+      "role": "U04–U06; mã mời và chủ nhóm kiểm tra tại server.",
+      "tables": ""
+    },
+    "TripRepository": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ search(query): Flow<Cached<List<Trip>>>",
+        "+ saveTrip(cmd): CommandOutcome<Trip>",
+        "+ publishUpdate(cmd): CommandOutcome<TripUpdate>"
+      ],
+      "role": "U07/N01/N08; hủy chuyến là command transaction server riêng.",
+      "tables": ""
+    },
+    "QuoteRepository": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ review(cmd): CommandOutcome<BookingReview>",
+        "+ offer(cmd): CommandOutcome<Quote>",
+        "+ respond(cmd): CommandOutcome<QuoteAcceptance?>"
+      ],
+      "role": "N03/N04/U10; phản hồi có thể là đề nghị sửa thay vì đồng ý.",
+      "tables": ""
+    },
+    "PaymentRepository": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ claim(cmd): CommandOutcome<PaymentClaim>",
+        "+ confirmReceipt(cmd): CommandOutcome<PaymentReceipt>",
+        "+ confirmRefund(cmd): CommandOutcome<RefundPayment>"
+      ],
+      "role": "U11/N05/N10; các command xác nhận cần online và quyền server.",
+      "tables": ""
+    },
+    "ChangeRepository": {
+      "kind": "interface",
+      "attrs": [],
+      "methods": [
+        "+ request(cmd): CommandOutcome<ChangeRequest>",
+        "+ propose(cmd): CommandOutcome<ChangeProposal>",
+        "+ resolve(cmd): CommandOutcome<ChangeRequest>"
+      ],
+      "role": "U13/N09; không ghép hai request HTTP hủy cũ/đặt mới để mô phỏng đổi nguyên tử.",
+      "tables": ""
+    },
+    "AuthViewModel": {
+      "kind": "presentation",
+      "attrs": [
+        "- repository: AuthRepository"
+      ],
+      "methods": [
+        "+ signIn(credentials): Unit",
+        "+ register(command): Unit"
+      ],
+      "role": "Điều khiển đăng nhập/đăng ký; đăng xuất gọi LogoutUseCase.",
+      "tables": ""
+    },
+    "ProfileViewModel": {
+      "kind": "presentation",
+      "attrs": [
+        "- repository: ProfileRepository"
+      ],
+      "methods": [
+        "+ load(): Unit",
+        "+ save(command): Unit"
+      ],
+      "role": "U02, phiên bản hồ sơ và lỗi trường nhập.",
+      "tables": ""
+    },
+    "PlanningViewModel": {
+      "kind": "presentation",
+      "attrs": [
+        "- repository: PlanningRepository"
+      ],
+      "methods": [
+        "+ savePlan(command): Unit",
+        "+ deletePlan(command): Unit"
+      ],
+      "role": "U03, bản nháp và ngày chưa xác định.",
+      "tables": ""
+    },
+    "GroupViewModel": {
+      "kind": "presentation",
+      "attrs": [
+        "- repository: GroupRepository"
+      ],
+      "methods": [
+        "+ create(command): Unit",
+        "+ joinOrLeave(command): Unit",
+        "+ update(command): Unit"
+      ],
+      "role": "U04–U06, quyền chủ nhóm.",
+      "tables": ""
+    },
+    "TripSearchViewModel": {
+      "kind": "presentation",
+      "attrs": [
+        "- repository: TripRepository"
+      ],
+      "methods": [
+        "+ search(query): Unit",
+        "+ selectTrip(id): Unit"
+      ],
+      "role": "U07, danh sách/chi tiết chuyến và dữ liệu cũ.",
+      "tables": ""
+    },
+    "MyTripsViewModel": {
+      "kind": "presentation",
+      "attrs": [
+        "- repository: BookingRepository"
+      ],
+      "methods": [
+        "+ observeMyBookings(): Unit",
+        "+ refresh(id): Unit"
+      ],
+      "role": "U12, trạng thái chỗ/hành lý/tiền riêng biệt.",
+      "tables": ""
+    },
+    "TripManagementViewModel": {
+      "kind": "presentation",
+      "attrs": [
+        "- repository: TripRepository"
+      ],
+      "methods": [
+        "+ saveTrip(command): Unit",
+        "+ cancelTrip(command): Unit",
+        "+ publishUpdate(command): Unit"
+      ],
+      "role": "N01/N08, quyền nhà xe và kết quả từ server.",
+      "tables": ""
+    }
+  },
+  "relations": [
+    {
+      "a": "AuthViewModel",
+      "b": "ViewModel",
+      "kind": "generalization",
+      "label": "extends",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "AuthViewModel",
+      "b": "AuthRepository",
+      "kind": "dependency",
+      "label": "feature contract",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "ProfileViewModel",
+      "b": "ViewModel",
+      "kind": "generalization",
+      "label": "extends",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "ProfileViewModel",
+      "b": "ProfileRepository",
+      "kind": "dependency",
+      "label": "feature contract",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "PlanningViewModel",
+      "b": "ViewModel",
+      "kind": "generalization",
+      "label": "extends",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "PlanningViewModel",
+      "b": "PlanningRepository",
+      "kind": "dependency",
+      "label": "feature contract",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "GroupViewModel",
+      "b": "ViewModel",
+      "kind": "generalization",
+      "label": "extends",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "GroupViewModel",
+      "b": "GroupRepository",
+      "kind": "dependency",
+      "label": "feature contract",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "TripSearchViewModel",
+      "b": "ViewModel",
+      "kind": "generalization",
+      "label": "extends",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "TripSearchViewModel",
+      "b": "TripRepository",
+      "kind": "dependency",
+      "label": "feature contract",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "MyTripsViewModel",
+      "b": "ViewModel",
+      "kind": "generalization",
+      "label": "extends",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "MyTripsViewModel",
+      "b": "BookingRepository",
+      "kind": "dependency",
+      "label": "feature contract",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "TripManagementViewModel",
+      "b": "ViewModel",
+      "kind": "generalization",
+      "label": "extends",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "TripManagementViewModel",
+      "b": "TripRepository",
+      "kind": "dependency",
+      "label": "feature contract",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "AuthViewModel",
+      "b": "LogoutUseCase",
+      "kind": "dependency",
+      "label": "logout workflow",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingScreen",
+      "b": "BookingViewModel",
+      "kind": "dependency",
+      "label": "dispatch / observe",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingViewModel",
+      "b": "ViewModel",
+      "kind": "generalization",
+      "label": "extends",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "StaffRequestViewModel",
+      "b": "ViewModel",
+      "kind": "generalization",
+      "label": "extends",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingViewModel",
+      "b": "BookingUiState",
+      "kind": "composition",
+      "label": "owns",
+      "left": "1",
+      "right": "1"
+    },
+    {
+      "a": "StaffRequestViewModel",
+      "b": "StaffRequestUiState",
+      "kind": "composition",
+      "label": "owns",
+      "left": "1",
+      "right": "1"
+    },
+    {
+      "a": "BookingScreen",
+      "b": "BookingAction",
+      "kind": "dependency",
+      "label": "dispatch",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingViewModel",
+      "b": "SubmitBookingUseCase",
+      "kind": "dependency",
+      "label": "invoke",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingViewModel",
+      "b": "RequestChangeUseCase",
+      "kind": "dependency",
+      "label": "invoke",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "StaffRequestViewModel",
+      "b": "ConfirmSeatsUseCase",
+      "kind": "dependency",
+      "label": "invoke",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingViewModel",
+      "b": "QuoteRepository",
+      "kind": "dependency",
+      "label": "quote response",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingViewModel",
+      "b": "PaymentRepository",
+      "kind": "dependency",
+      "label": "self-report payment",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "StaffRequestViewModel",
+      "b": "BookingRepository",
+      "kind": "dependency",
+      "label": "list requests",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "StaffRequestViewModel",
+      "b": "QuoteRepository",
+      "kind": "dependency",
+      "label": "review / offer",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "StaffRequestViewModel",
+      "b": "PaymentRepository",
+      "kind": "dependency",
+      "label": "verify receipt / refund",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "StaffRequestViewModel",
+      "b": "ChangeRepository",
+      "kind": "dependency",
+      "label": "propose / resolve",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "SubmitBookingUseCase",
+      "b": "BookingRepository",
+      "kind": "dependency",
+      "label": "port",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "SubmitBookingUseCase",
+      "b": "OperationCoordinator",
+      "kind": "dependency",
+      "label": "prepare / reconcile",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "ConfirmSeatsUseCase",
+      "b": "BookingRepository",
+      "kind": "dependency",
+      "label": "server command",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "RequestChangeUseCase",
+      "b": "ChangeRepository",
+      "kind": "dependency",
+      "label": "port",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultBookingRepository",
+      "b": "BookingRepository",
+      "kind": "realization",
+      "label": "implements",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultBookingRepository",
+      "b": "BookingApi",
+      "kind": "dependency",
+      "label": "HTTP",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultBookingRepository",
+      "b": "BookingLocalStore",
+      "kind": "dependency",
+      "label": "cache / draft",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultBookingRepository",
+      "b": "OperationCoordinator",
+      "kind": "dependency",
+      "label": "execute prepared key",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingApi",
+      "b": "BackendBookingService",
+      "kind": "dependency",
+      "label": "remote boundary",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "RoomBookingLocalStore",
+      "b": "BookingLocalStore",
+      "kind": "realization",
+      "label": "implements",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "RoomBookingLocalStore",
+      "b": "DraftDao",
+      "kind": "dependency",
+      "label": "persist draft",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "RoomBookingLocalStore",
+      "b": "CacheDao",
+      "kind": "dependency",
+      "label": "observe cache",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "RoomAppDatabase",
+      "b": "DraftDao",
+      "kind": "association",
+      "label": "provides",
+      "left": "1",
+      "right": "1"
+    },
+    {
+      "a": "RoomAppDatabase",
+      "b": "CacheDao",
+      "kind": "association",
+      "label": "provides",
+      "left": "1",
+      "right": "1"
+    },
+    {
+      "a": "RoomAppDatabase",
+      "b": "PendingOperationDao",
+      "kind": "association",
+      "label": "provides",
+      "left": "1",
+      "right": "1"
+    },
+    {
+      "a": "DefaultOperationCoordinator",
+      "b": "OperationCoordinator",
+      "kind": "realization",
+      "label": "implements",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultOperationCoordinator",
+      "b": "PendingOperationDao",
+      "kind": "dependency",
+      "label": "store key before send",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultOperationCoordinator",
+      "b": "SessionStore",
+      "kind": "dependency",
+      "label": "check owner",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultOperationCoordinator",
+      "b": "OperationGateway",
+      "kind": "dependency",
+      "label": "dispatch / lookup",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "PendingOperationDao",
+      "b": "PendingOperationEntity",
+      "kind": "dependency",
+      "label": "persist",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DraftDao",
+      "b": "DraftEntity",
+      "kind": "dependency",
+      "label": "persist",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "CacheDao",
+      "b": "CacheEntity",
+      "kind": "dependency",
+      "label": "persist",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "RoomBookingLocalStore",
+      "b": "BookingMapper",
+      "kind": "dependency",
+      "label": "map local models",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultBookingRepository",
+      "b": "BookingMapper",
+      "kind": "dependency",
+      "label": "map DTO",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "ReconcileOperationUseCase",
+      "b": "OperationCoordinator",
+      "kind": "dependency",
+      "label": "reconcile",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "AppModule",
+      "b": "DefaultBookingRepository",
+      "kind": "dependency",
+      "label": "construct / bind",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "AppModule",
+      "b": "SessionBoundary",
+      "kind": "dependency",
+      "label": "construct",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "OperationService",
+      "b": "OperationRecord",
+      "kind": "dependency",
+      "label": "persist in transaction",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "AuditWriter",
+      "b": "AuditEvent",
+      "kind": "dependency",
+      "label": "append",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "User",
+      "b": "StaffPermission",
+      "kind": "association",
+      "label": "staff profile",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Operator",
+      "b": "StaffPermission",
+      "kind": "association",
+      "label": "grants",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "StaffPermission",
+      "b": "TripAssignment",
+      "kind": "association",
+      "label": "assigned trips",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "User",
+      "b": "TravelPlan",
+      "kind": "association",
+      "label": "owner",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "User",
+      "b": "TravelGroup",
+      "kind": "association",
+      "label": "organizer",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "User",
+      "b": "GroupMembership",
+      "kind": "association",
+      "label": "member",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "TravelGroup",
+      "b": "GroupMembership",
+      "kind": "association",
+      "label": "membership",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "TripAssignment",
+      "b": "Trip",
+      "kind": "association",
+      "label": "trip",
+      "left": "0..*",
+      "right": "1"
+    },
+    {
+      "a": "Operator",
+      "b": "Trip",
+      "kind": "association",
+      "label": "operates",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Trip",
+      "b": "Route",
+      "kind": "association",
+      "label": "route",
+      "left": "0..*",
+      "right": "1"
+    },
+    {
+      "a": "Route",
+      "b": "Location",
+      "kind": "association",
+      "label": "origin / destination",
+      "left": "0..*",
+      "right": "2"
+    },
+    {
+      "a": "Trip",
+      "b": "TripStop",
+      "kind": "composition",
+      "label": "stops",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Trip",
+      "b": "TripPolicy",
+      "kind": "association",
+      "label": "policy versions",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Trip",
+      "b": "TripUpdate",
+      "kind": "association",
+      "label": "updates",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "TripRepository",
+      "b": "Trip",
+      "kind": "dependency",
+      "label": "returns",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "TripPolicy",
+      "b": "MoneyVnd",
+      "kind": "dependency",
+      "label": "payment terms",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "User",
+      "b": "Booking",
+      "kind": "association",
+      "label": "owns",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Trip",
+      "b": "Booking",
+      "kind": "association",
+      "label": "requested trip",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Booking",
+      "b": "BookingRevision",
+      "kind": "association",
+      "label": "revisions",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "BookingRevision",
+      "b": "Passenger",
+      "kind": "composition",
+      "label": "travellers",
+      "left": "1",
+      "right": "1..*"
+    },
+    {
+      "a": "BookingRevision",
+      "b": "LuggageItem",
+      "kind": "composition",
+      "label": "items",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "BookingRevision",
+      "b": "BookingReview",
+      "kind": "association",
+      "label": "reviews",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "BookingReview",
+      "b": "LuggageDecision",
+      "kind": "composition",
+      "label": "decisions",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "LuggageDecision",
+      "b": "LuggageItem",
+      "kind": "association",
+      "label": "judges",
+      "left": "0..*",
+      "right": "1"
+    },
+    {
+      "a": "Booking",
+      "b": "Quote",
+      "kind": "association",
+      "label": "quotes",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Quote",
+      "b": "BookingRevision",
+      "kind": "association",
+      "label": "priced revision",
+      "left": "0..*",
+      "right": "1"
+    },
+    {
+      "a": "Quote",
+      "b": "QuoteLine",
+      "kind": "composition",
+      "label": "lines",
+      "left": "1",
+      "right": "1..*"
+    },
+    {
+      "a": "Quote",
+      "b": "QuoteAcceptance",
+      "kind": "association",
+      "label": "acceptance",
+      "left": "1",
+      "right": "0..1"
+    },
+    {
+      "a": "Booking",
+      "b": "SeatConfirmation",
+      "kind": "association",
+      "label": "confirmation",
+      "left": "1",
+      "right": "0..1"
+    },
+    {
+      "a": "SeatConfirmation",
+      "b": "Quote",
+      "kind": "association",
+      "label": "accepted price",
+      "left": "0..1",
+      "right": "1"
+    },
+    {
+      "a": "Booking",
+      "b": "ChangeRequest",
+      "kind": "association",
+      "label": "requests",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "ChangeRequest",
+      "b": "ChangeProposal",
+      "kind": "association",
+      "label": "versions",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "ChangeProposal",
+      "b": "Booking",
+      "kind": "association",
+      "label": "replacement",
+      "left": "0..*",
+      "right": "0..1"
+    },
+    {
+      "a": "Booking",
+      "b": "PaymentClaim",
+      "kind": "association",
+      "label": "self-report",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Booking",
+      "b": "PaymentReceipt",
+      "kind": "association",
+      "label": "original receipt",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Booking",
+      "b": "MoneySummary",
+      "kind": "association",
+      "label": "projection",
+      "left": "1",
+      "right": "0..1"
+    },
+    {
+      "a": "Booking",
+      "b": "ChargeEntry",
+      "kind": "association",
+      "label": "due ledger",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "Booking",
+      "b": "RefundObligation",
+      "kind": "association",
+      "label": "authorized refund",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "RefundObligation",
+      "b": "RefundPayment",
+      "kind": "association",
+      "label": "actual refunds",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "PaymentReceipt",
+      "b": "FundPosting",
+      "kind": "association",
+      "label": "source funds",
+      "left": "1",
+      "right": "1..*"
+    },
+    {
+      "a": "Booking",
+      "b": "FundPosting",
+      "kind": "association",
+      "label": "allocated funds",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "a": "RefundPayment",
+      "b": "FundPosting",
+      "kind": "association",
+      "label": "refund debits",
+      "left": "0..1",
+      "right": "1..*"
+    },
+    {
+      "a": "BackendBookingService",
+      "b": "AuthorizationPolicy",
+      "kind": "dependency",
+      "label": "authorize",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BackendBookingService",
+      "b": "CapacityPolicy",
+      "kind": "dependency",
+      "label": "check inside tx",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BackendBookingService",
+      "b": "TransactionRunner",
+      "kind": "dependency",
+      "label": "atomic commit",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BackendBookingService",
+      "b": "PostgreSqlStore",
+      "kind": "dependency",
+      "label": "persist",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BackendBookingService",
+      "b": "OperationService",
+      "kind": "dependency",
+      "label": "idempotency",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "ChangeService",
+      "b": "TransactionRunner",
+      "kind": "dependency",
+      "label": "both bookings in one tx",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "ChangeService",
+      "b": "PaymentLedgerService",
+      "kind": "dependency",
+      "label": "transfer / obligations",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "ChangeService",
+      "b": "CapacityPolicy",
+      "kind": "dependency",
+      "label": "new capacity inside tx",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "ChangeService",
+      "b": "AuthorizationPolicy",
+      "kind": "dependency",
+      "label": "authorize",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "ChangeService",
+      "b": "PostgreSqlStore",
+      "kind": "dependency",
+      "label": "persist",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "PaymentLedgerService",
+      "b": "PostgreSqlStore",
+      "kind": "dependency",
+      "label": "lock and post",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "PaymentLedgerService",
+      "b": "AuthorizationPolicy",
+      "kind": "dependency",
+      "label": "verify capability",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "OperationService",
+      "b": "PostgreSqlStore",
+      "kind": "dependency",
+      "label": "save result in tx",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BackendBookingService",
+      "b": "AuditWriter",
+      "kind": "dependency",
+      "label": "append in tx",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultAuthRepository",
+      "b": "AuthRepository",
+      "kind": "realization",
+      "label": "implements",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultAuthRepository",
+      "b": "AuthApi",
+      "kind": "dependency",
+      "label": "authenticate / revoke",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "DefaultAuthRepository",
+      "b": "SessionStore",
+      "kind": "dependency",
+      "label": "protected session",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "LogoutUseCase",
+      "b": "AuthRepository",
+      "kind": "dependency",
+      "label": "sign out",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "LogoutUseCase",
+      "b": "SessionBoundary",
+      "kind": "dependency",
+      "label": "invalidate first",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "LogoutUseCase",
+      "b": "AccountLocalStore",
+      "kind": "dependency",
+      "label": "isolate owner data",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "SessionBoundary",
+      "b": "SessionStore",
+      "kind": "dependency",
+      "label": "generation + owner",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "AndroidIntentAdapter",
+      "b": "AndroidIntentLauncher",
+      "kind": "realization",
+      "label": "implements",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "TripShareUseCase",
+      "b": "Trip",
+      "kind": "dependency",
+      "label": "safe summary",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingScreen",
+      "b": "TripShareUseCase",
+      "kind": "dependency",
+      "label": "preview",
+      "left": "",
+      "right": ""
+    },
+    {
+      "a": "BookingScreen",
+      "b": "AndroidIntentLauncher",
+      "kind": "dependency",
+      "label": "launch on user action",
+      "left": "",
+      "right": ""
+    }
+  ],
+  "views": [
+    [
+      "CD01",
+      "Kiến trúc Android và ranh giới backend",
+      [
+        "BookingScreen",
+        "BookingViewModel",
+        "SubmitBookingUseCase",
+        "BookingRepository",
+        "DefaultBookingRepository",
+        "BookingApi",
+        "BookingLocalStore",
+        "AppModule",
+        "BackendBookingService"
+      ]
+    ],
+    [
+      "CD02",
+      "Presentation: trạng thái và hành động",
+      [
+        "BookingScreen",
+        "BookingViewModel",
+        "BookingUiState",
+        "BookingAction",
+        "ViewModel",
+        "SubmitBookingUseCase",
+        "StaffRequestUiState",
+        "StaffRequestViewModel",
+        "ConfirmSeatsUseCase"
+      ]
+    ],
+    [
+      "CD03",
+      "Tài khoản, quyền và nhóm cùng quê",
+      [
+        "Operator",
+        "StaffPermission",
+        "User",
+        "Trip",
+        "TripAssignment",
+        "TravelPlan",
+        "TravelGroup",
+        "GroupMembership"
+      ]
+    ],
+    [
+      "CD04",
+      "Mô hình chuyến và chính sách",
+      [
+        "Location",
+        "Route",
+        "Trip",
+        "TripStop",
+        "TripPolicy",
+        "TripUpdate",
+        "TripRepository",
+        "MoneyVnd"
+      ]
+    ],
+    [
+      "CD05",
+      "Yêu cầu, hành lý, báo giá và chỗ",
+      [
+        "Booking",
+        "SeatConfirmation",
+        "Quote",
+        "BookingRevision",
+        "BookingReview",
+        "QuoteAcceptance",
+        "Passenger",
+        "LuggageDecision",
+        "QuoteLine",
+        "LuggageItem"
+      ]
+    ],
+    [
+      "CD06",
+      "Đổi/hủy và dữ liệu tài chính",
+      [
+        "ChangeRequest",
+        "Booking",
+        "ChangeProposal",
+        "ChargeEntry",
+        "MoneySummary",
+        "PaymentClaim",
+        "RefundObligation",
+        "PaymentReceipt",
+        "FundPosting",
+        "RefundPayment"
+      ]
+    ],
+    [
+      "CD07",
+      "Repository, dữ liệu cục bộ và đối soát",
+      [
+        "BookingRepository",
+        "DefaultBookingRepository",
+        "BookingApi",
+        "BookingLocalStore",
+        "RoomBookingLocalStore",
+        "OperationCoordinator",
+        "DraftDao",
+        "CacheDao",
+        "DefaultOperationCoordinator",
+        "OperationGateway",
+        "PendingOperationDao"
+      ]
+    ],
+    [
+      "CD08",
+      "Các lớp backend liên quan — không nằm trong APK",
+      [
+        "AuthorizationPolicy",
+        "BackendBookingService",
+        "OperationService",
+        "CapacityPolicy",
+        "ChangeService",
+        "PostgreSqlStore",
+        "TransactionRunner",
+        "PaymentLedgerService",
+        "AuditWriter"
+      ]
+    ],
+    [
+      "CD09",
+      "Phiên đăng nhập và tích hợp Android",
+      [
+        "AuthRepository",
+        "DefaultAuthRepository",
+        "AuthApi",
+        "LogoutUseCase",
+        "SessionBoundary",
+        "SessionStore",
+        "AccountLocalStore",
+        "AndroidIntentLauncher",
+        "AndroidIntentAdapter",
+        "BookingScreen",
+        "TripShareUseCase"
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1670" height="1950" viewBox="0 0 1670 1950">
+<rect width="100%" height="100%" fill="white"/>
+<text x="835.0" y="36" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#17324D">CD08 — Các lớp backend liên quan — không nằm trong APK</text>
+<text x="835.0" y="76" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#17324D">+ public · - private · # protected · ?: nullable · Thuộc tính/phương thức tiêu biểu</text>
+<text x="835.0" y="106" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">Mũi tên UML: dependency nét đứt; realization tam giác rỗng nét đứt; generalization tam giác rỗng; composition thoi đặc.</text>
+<polyline points="630,260 610,260 610,290 480,290 460,290" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,285.20574461395796 460,290 468.77582561890375,294.79425538604204" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="531.0" y="282.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="290.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R01</text>
+<polyline points="630,300 610,300 610,800 480,800 460,800" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,795.205744613958 460,800 468.77582561890375,804.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="596.0" y="542.0" width="28.0" height="18" fill="white"/>
+<text x="610.0" y="550.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R02</text>
+<polyline points="630,330 610,330 480,330 480,1290 460,1290" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,1285.205744613958 460,1290 468.77582561890375,1294.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="466.0" y="802.0" width="28.0" height="18" fill="white"/>
+<text x="480.0" y="810.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R03</text>
+<polyline points="1040,360 1060,360 1060,770 1190,770 1210,770" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,774.794255386042 1210,770 1201.2241743810962,765.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1046.0" y="557.0" width="28.0" height="18" fill="white"/>
+<text x="1060.0" y="565.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R04</text>
+<polyline points="1040,390 1060,390 1190,390 1190,310 1210,310" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,314.79425538604204 1210,310 1201.2241743810962,305.20574461395796" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1111.0" y="382.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="390.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R05</text>
+<polyline points="630,760 610,760 590,760 590,1360 480,1360 460,1360" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,1355.205744613958 460,1360 468.77582561890375,1364.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="576.0" y="1052.0" width="28.0" height="18" fill="white"/>
+<text x="590.0" y="1060.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R06</text>
+<polyline points="1040,800 1060,800 1060,1270 1040,1270" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1048.7758256189038,1265.205744613958 1040,1270 1048.7758256189038,1274.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1046.0" y="1027.0" width="28.0" height="18" fill="white"/>
+<text x="1060.0" y="1035.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R07</text>
+<polyline points="630,840 610,840 610,870 480,870 460,870" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,865.205744613958 460,870 468.77582561890375,874.794255386042" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="531.0" y="862.0" width="28.0" height="18" fill="white"/>
+<text x="545.0" y="870.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R08</text>
+<polyline points="630,870 610,870 600,870 600,350 480,350 460,350" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,345.20574461395796 460,350 468.77582561890375,354.79425538604204" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="586.0" y="602.0" width="28.0" height="18" fill="white"/>
+<text x="600.0" y="610.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R09</text>
+<polyline points="1040,910 1060,910 1190,910 1190,810 1210,810" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,814.794255386042 1210,810 1201.2241743810962,805.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1111.0" y="902.0" width="28.0" height="18" fill="white"/>
+<text x="1125.0" y="910.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R10</text>
+<polyline points="1040,1330 1060,1330 1180,1330 1180,860 1190,860 1210,860" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,864.794255386042 1210,860 1201.2241743810962,855.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1166.0" y="1087.0" width="28.0" height="18" fill="white"/>
+<text x="1180.0" y="1095.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R11</text>
+<polyline points="630,1380 610,1380 490,1380 490,400 480,400 460,400" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="468.77582561890375,395.20574461395796 460,400 468.77582561890375,404.79425538604204" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="476.0" y="882.0" width="28.0" height="18" fill="white"/>
+<text x="490.0" y="890.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R12</text>
+<polyline points="1210,380 1190,380 1200,380 1200,900 1190,900 1210,900" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,904.794255386042 1210,900 1201.2241743810962,895.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1186.0" y="632.0" width="28.0" height="18" fill="white"/>
+<text x="1200.0" y="640.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R13</text>
+<polyline points="1040,430 1060,430 1070,430 1070,1030 1190,1030 1190,1330 1210,1330" fill="none" stroke="#6F7F93" stroke-width="1.4" stroke-dasharray="6 6"/>
+<polyline points="1201.2241743810962,1334.794255386042 1210,1330 1201.2241743810962,1325.205744613958" fill="none" stroke="#6F7F93" stroke-width="1.4"/>
+<rect x="1056.0" y="722.0" width="28.0" height="18" fill="white"/>
+<text x="1070.0" y="730.0" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#6F7F93">R14</text>
+<rect x="50" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="150" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="255.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server policy»</text>
+<text x="255.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">AuthorizationPolicy</text>
+<polyline points="50,295 460,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ requireOwner(principal, booking): Unit</text>
+<text x="64" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ requireStaff(principal, trip, capability): Unit</text>
+<rect x="630" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="150" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="835.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server service»</text>
+<text x="835.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">BackendBookingService</text>
+<polyline points="630,295 1040,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ submit(cmd, principal): Booking</text>
+<text x="644" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ acceptQuote(cmd, principal): QuoteAcceptance</text>
+<text x="644" y="369" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ confirmSeats(cmd, principal): SeatConfirmation</text>
+<rect x="1210" y="150" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="150" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="1415.0" y="168" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server service»</text>
+<text x="1415.0" y="192" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">OperationService</text>
+<polyline points="1210,295 1620,295" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="315" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ begin(principal, type, key, hash, tx): OperationResult</text>
+<text x="1224" y="342" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ complete(key, result, tx): Unit</text>
+<rect x="50" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="640" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="255.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server policy»</text>
+<text x="255.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">CapacityPolicy</text>
+<polyline points="50,785 460,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ assertAvailable(trip, seats, tx): Unit</text>
+<rect x="630" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="640" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="835.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server service»</text>
+<text x="835.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">ChangeService</text>
+<polyline points="630,785 1040,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ request(cmd, principal): ChangeRequest</text>
+<text x="644" y="832" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ commitCancel(cmd, principal): ChangeRequest</text>
+<text x="644" y="859" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ commitChange(cmd, principal): ChangeRequest</text>
+<rect x="1210" y="640" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="640" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="1415.0" y="658" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server interface»</text>
+<text x="1415.0" y="682" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">PostgreSqlStore</text>
+<polyline points="1210,785 1620,785" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ lockBooking(id, tx): Booking</text>
+<text x="1224" y="832" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ lockTrips(ids, tx): List&lt;Trip&gt;</text>
+<text x="1224" y="859" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ persist(events, tx): Unit</text>
+<rect x="50" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="50" y="1130" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="255.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server interface»</text>
+<text x="255.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">TransactionRunner</text>
+<polyline points="50,1275 460,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="64" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ run(block: TransactionBlock): T</text>
+<rect x="630" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="630" y="1130" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="835.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server service»</text>
+<text x="835.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">PaymentLedgerService</text>
+<polyline points="630,1275 1040,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="644" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ recordReceipt(cmd, tx): PaymentReceipt</text>
+<text x="644" y="1322" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ transferFunds(cmd, tx): Unit</text>
+<text x="644" y="1349" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ recordRefund(cmd, tx): RefundPayment</text>
+<rect x="1210" y="1130" width="410" height="350" fill="white" stroke="#57718A"/>
+<rect x="1210" y="1130" width="410" height="62" fill="#FBEBDD" stroke="#57718A"/>
+<text x="1415.0" y="1148" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#52647A">«server service»</text>
+<text x="1415.0" y="1172" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17324D">AuditWriter</text>
+<polyline points="1210,1275 1620,1275" fill="none" stroke="#A7B6C6" stroke-width="1.4"/>
+<text x="1224" y="1295" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#17324D">+ append(actor, action, before, after, tx): Unit</text>
+<text x="55" y="1525" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17324D">Quan hệ UML trong góc nhìn này:</text>
+<text x="55.0" y="1565" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R01  BackendBookingService → AuthorizationPolicy  [dependency]</text>
+<text x="890.0" y="1565" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R02  BackendBookingService → CapacityPolicy  [dependency]</text>
+<text x="55.0" y="1605" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R03  BackendBookingService → TransactionRunner  [dependency]</text>
+<text x="890.0" y="1605" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R04  BackendBookingService → PostgreSqlStore  [dependency]</text>
+<text x="55.0" y="1645" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R05  BackendBookingService → OperationService  [dependency]</text>
+<text x="890.0" y="1645" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R06  ChangeService → TransactionRunner  [dependency]</text>
+<text x="55.0" y="1685" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R07  ChangeService → PaymentLedgerService  [dependency]</text>
+<text x="890.0" y="1685" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R08  ChangeService → CapacityPolicy  [dependency]</text>
+<text x="55.0" y="1725" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R09  ChangeService → AuthorizationPolicy  [dependency]</text>
+<text x="890.0" y="1725" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R10  ChangeService → PostgreSqlStore  [dependency]</text>
+<text x="55.0" y="1765" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R11  PaymentLedgerService → PostgreSqlStore  [dependency]</text>
+<text x="890.0" y="1765" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R12  PaymentLedgerService → AuthorizationPolicy  [dependency]</text>
+<text x="55.0" y="1805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R13  OperationService → PostgreSqlStore  [dependency]</text>
+<text x="890.0" y="1805" text-anchor="start" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#17324D">R14  BackendBookingService → AuditWriter  [dependency]</text>
+<text x="835.0" y="1925" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#52647A">Thiết kế logic đề xuất · Chữ ký rút gọn, tác vụ I/O dùng suspend · Không phải mã Android đã triển khai</text>
+</svg>
