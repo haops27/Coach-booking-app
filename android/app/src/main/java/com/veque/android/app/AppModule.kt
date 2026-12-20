@@ -6,6 +6,9 @@ import com.veque.android.BuildConfig
 import com.veque.android.core.local.AppDatabase
 import com.veque.android.core.network.ApiClient
 import com.veque.android.core.session.SessionStore
+import com.veque.android.feature.auth.AuthGateway
+import com.veque.android.feature.auth.AuthRepository
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,12 +22,20 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import javax.inject.Singleton
 
-@Module @InstallIn(SingletonComponent::class)
+@Module
+@InstallIn(SingletonComponent::class)
 object AppModule {
-    @Provides @Singleton fun database(@ApplicationContext context: Context): AppDatabase =
+    @Provides
+    @Singleton
+    fun database(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "veque-local.db").build()
-    @Provides fun dao(database: AppDatabase) = database.localDao()
-    @Provides @Singleton fun httpClient(): HttpClient = HttpClient(OkHttp) {
+
+    @Provides
+    fun dao(database: AppDatabase) = database.localDao()
+
+    @Provides
+    @Singleton
+    fun httpClient(): HttpClient = HttpClient(OkHttp) {
         expectSuccess = false
         followRedirects = false
         install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = true }) }
@@ -32,5 +43,16 @@ object AppModule {
         // Do not install a body/header logging plugin: these requests may carry private data.
         engine { config { followRedirects(false); followSslRedirects(false); retryOnConnectionFailure(false) } }
     }
-    @Provides @Singleton fun api(client: HttpClient, session: SessionStore) = ApiClient(client, session, BuildConfig.API_BASE_URL)
+
+    @Provides
+    @Singleton
+    fun api(client: HttpClient, session: SessionStore) = ApiClient(client, session, BuildConfig.API_BASE_URL)
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class AuthBindingsModule {
+    @Binds
+    @Singleton
+    abstract fun bindAuthGateway(impl: AuthRepository): AuthGateway
 }
