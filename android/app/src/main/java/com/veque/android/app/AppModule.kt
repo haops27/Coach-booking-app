@@ -8,6 +8,10 @@ import com.veque.android.core.network.ApiClient
 import com.veque.android.core.session.SessionStore
 import com.veque.android.feature.auth.AuthGateway
 import com.veque.android.feature.auth.AuthRepository
+import com.veque.android.feature.staff_trips.StaffTripGateway
+import com.veque.android.feature.staff_trips.StaffTripRepository
+import com.veque.android.feature.trips.TripGateway
+import com.veque.android.feature.trips.TripRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -55,4 +59,12 @@ abstract class AuthBindingsModule {
     @Binds
     @Singleton
     abstract fun bindAuthGateway(impl: AuthRepository): AuthGateway
+
+    @Binds
+    @Singleton
+    abstract fun bindTripGateway(impl: TripRepository): TripGateway
+
+    @Binds
+    @Singleton
+    abstract fun bindStaffTripGateway(impl: StaffTripRepository): StaffTripGateway
 }

@@ -12,8 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -38,26 +36,37 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.veque.android.core.ui.BadgeTone
 import com.veque.android.core.ui.EmptyState
-import com.veque.android.core.ui.InfoBanner
-import com.veque.android.core.ui.StatusBadge
 import com.veque.android.feature.auth.LoginScreen
 import com.veque.android.feature.auth.LoginViewModel
 import com.veque.android.feature.auth.ProfileScreen
 import com.veque.android.feature.auth.ProfileViewModel
 import com.veque.android.feature.auth.RegisterScreen
 import com.veque.android.feature.auth.RegisterViewModel
-import com.veque.android.feature.auth.UserProfileDto
+import com.veque.android.feature.staff_trips.STAFF_GRAPH_ROUTE
+import com.veque.android.feature.staff_trips.staffNavGraph
+import com.veque.android.feature.trips.TripDetailScreen
+import com.veque.android.feature.trips.TripDetailViewModel
+import com.veque.android.feature.trips.TripListScreen
+import com.veque.android.feature.trips.TripListViewModel
+import com.veque.android.feature.trips.TripSearchScreen
+import com.veque.android.feature.trips.TripSearchViewModel
 
 const val ROUTE_TRIPS_SEARCH = "trips/search"
+const val ROUTE_TRIPS_LIST_PATTERN = "trips/list?originId={originId}&destinationId={destinationId}&date={date}"
+const val ROUTE_TRIP_DETAIL_PATTERN = "trips/{tripId}"
 const val ROUTE_PLANNING = "planning"
 const val ROUTE_MY_BOOKINGS = "my-bookings"
 const val ROUTE_ACCOUNT = "account/profile"
 const val ROUTE_LOGIN_PATTERN = "auth/login?redirect={redirect}"
 const val ROUTE_REGISTER = "auth/register"
-const val ROUTE_STAFF_GRAPH = "staff"
+const val ROUTE_STAFF_GRAPH = STAFF_GRAPH_ROUTE
 const val ROUTE_FOUNDATION = "foundation"
+
+fun tripsListRoute(originId: String, destinationId: String, dateIso: String): String =
+    "trips/list?originId=${Uri.encode(originId)}&destinationId=${Uri.encode(destinationId)}&date=${Uri.encode(dateIso)}"
+
+fun tripDetailRoute(tripId: String): String = "trips/${Uri.encode(tripId)}"
 
 fun loginRoute(redirect: String? = null): String =
     if (redirect.isNullOrBlank()) "auth/login?redirect=" else "auth/login?redirect=${Uri.encode(redirect)}"
@@ -83,59 +92,80 @@ fun AppNavHost() {
 
     NavHost(navController = navController, startDestination = ROUTE_TRIPS_SEARCH) {
         composable(ROUTE_TRIPS_SEARCH) {
+            val vm: TripSearchViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
             CustomerRoleScaffold(currentRoute, navigateTab) { padding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text("VỀ QUÊ", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text("Chuyến về quê,\nan tâm hơn.", style = MaterialTheme.typography.displaySmall)
-                    StatusBadge(
-                        label = if (principal == null) "Chế độ công khai" else "Xin chào, ${principal!!.displayName}",
-                        tone = if (principal == null) BadgeTone.INFO else BadgeTone.SUCCESS,
-                    )
-                    EmptyState(
-                        title = "Tìm chuyến công bố đang hoàn thiện (Chặng 1.2)",
-                        description = "Chức năng tìm và xem chi tiết chuyến xe (U07) sẽ được ghép ngay sau khi hoàn tất Chặng 1.1. Hiện chưa hiển thị chuyến giả.",
-                    )
-                    if (principal == null) {
-                        Button(
-                            onClick = { navController.navigate(loginRoute(ROUTE_ACCOUNT)) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text("Đăng nhập")
+                TripSearchScreen(
+                    state = state,
+                    greetingBadge = if (principal == null) "Chế độ công khai" else "Xin chào, ${principal!!.displayName}",
+                    isLoggedIn = principal != null,
+                    hasStaffRole = !profile?.staffAssignments.isNullOrEmpty(),
+                    onRetryLocations = vm::loadLocations,
+                    onSelectOrigin = vm::selectOrigin,
+                    onSelectDestination = vm::selectDestination,
+                    onSwapRoute = vm::swapRoute,
+                    onSelectDate = { vm.selectDate(it) },
+                    onSearchClick = {
+                        vm.validateForSearch()?.let { (originId, destinationId, dateIso) ->
+                            navController.navigate(tripsListRoute(originId, destinationId, dateIso))
                         }
-                        OutlinedButton(
-                            onClick = { navController.navigate(ROUTE_REGISTER) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text("Đăng ký tài khoản khách")
-                        }
-                    } else if (!profile?.staffAssignments.isNullOrEmpty()) {
-                        Button(
-                            onClick = { navController.navigate(ROUTE_STAFF_GRAPH) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text("Chuyển sang giao diện Nhà xe")
-                        }
-                    }
-                    OutlinedButton(
-                        onClick = { navController.navigate(ROUTE_FOUNDATION) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(10.dp),
-                    ) {
-                        Text("Kiểm tra kết nối máy chủ (/health)")
-                    }
-                    InfoBanner("Yêu cầu đặt chỗ chỉ trở thành vé khi được nhà xe xác nhận.")
+                    },
+                    onQuickLogin = { navController.navigate(loginRoute(ROUTE_ACCOUNT)) },
+                    onQuickRegister = { navController.navigate(ROUTE_REGISTER) },
+                    onSwitchToStaff = { navController.navigate(ROUTE_STAFF_GRAPH) },
+                    onOpenHealthCheck = { navController.navigate(ROUTE_FOUNDATION) },
+                    modifier = Modifier.padding(padding),
+                )
+            }
+        }
+
+        composable(
+            route = ROUTE_TRIPS_LIST_PATTERN,
+            arguments = listOf(
+                navArgument("originId") { type = NavType.StringType; defaultValue = "" },
+                navArgument("destinationId") { type = NavType.StringType; defaultValue = "" },
+                navArgument("date") { type = NavType.StringType; defaultValue = "" },
+            ),
+        ) { entry ->
+            val originId = entry.arguments?.getString("originId").orEmpty()
+            val destinationId = entry.arguments?.getString("destinationId").orEmpty()
+            val dateIso = entry.arguments?.getString("date").orEmpty()
+            val vm: TripListViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            LaunchedEffect(originId, destinationId, dateIso) {
+                if (originId.isNotBlank() && destinationId.isNotBlank() && dateIso.isNotBlank()) {
+                    vm.search(originId, destinationId, dateIso)
                 }
             }
+            TripListScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onRetry = { vm.search(originId, destinationId, dateIso) },
+                onOpenTrip = { tripId -> navController.navigate(tripDetailRoute(tripId)) },
+            )
+        }
+
+        composable(
+            route = ROUTE_TRIP_DETAIL_PATTERN,
+            arguments = listOf(navArgument("tripId") { type = NavType.StringType }),
+        ) { entry ->
+            val tripId = entry.arguments?.getString("tripId").orEmpty()
+            val vm: TripDetailViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            LaunchedEffect(tripId) {
+                if (tripId.isNotBlank()) vm.load(tripId)
+            }
+            TripDetailScreen(
+                state = state,
+                isLoggedIn = principal != null,
+                onBack = { navController.popBackStack() },
+                onRetry = { if (tripId.isNotBlank()) vm.load(tripId) },
+                onRequestBookingClick = {
+                    if (principal == null) {
+                        navController.navigate(loginRoute(tripDetailRoute(tripId)))
+                    }
+                },
+            )
         }
 
         composable(ROUTE_PLANNING) {
@@ -278,13 +308,20 @@ fun AppNavHost() {
             )
         }
 
-        // Temporary placeholder matching CONTRACT.md §8 until Dev B plugs in StaffNavGraph.kt (Chặng 1.2).
-        composable(ROUTE_STAFF_GRAPH) {
-            StaffPlaceholderScreen(
-                profile = profile,
-                onBackToCustomer = { navController.popBackStack() },
-            )
-        }
+        staffNavGraph(
+            navController = navController,
+            onSwitchToCustomerMode = {
+                val popped = navController.popBackStack(ROUTE_TRIPS_SEARCH, false)
+                if (!popped) {
+                    navController.navigate(ROUTE_TRIPS_SEARCH) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            },
+            onOpenAccount = {
+                navController.navigate(ROUTE_ACCOUNT) { launchSingleTop = true }
+            },
+        )
 
         composable(ROUTE_FOUNDATION) {
             val model: HealthViewModel = hiltViewModel()
@@ -322,76 +359,5 @@ private fun PlaceholderTabScreen(
     ) {
         Text(title, style = MaterialTheme.typography.headlineLarge)
         EmptyState(title = subtitle, description = description)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun StaffPlaceholderScreen(
-    profile: UserProfileDto?,
-    onBackToCustomer: () -> Unit,
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Khu vực Nhà xe") },
-                navigationIcon = {
-                    TextButton(onClick = onBackToCustomer, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text("‹ Khách")
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            EmptyState(
-                title = "Danh sách chuyến Nhà xe (Chặng 1.2)",
-                description = "Màn hình feature/staff_trips/ (Dev B) sẽ được gắn vào route này theo đúng hợp đồng NavGraphBuilder.staffNavGraph.",
-            )
-            profile?.staffAssignments?.forEach { assignment ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(assignment.operatorName, style = MaterialTheme.typography.titleMedium)
-                        StatusBadge(label = assignment.scope, tone = BadgeTone.INFO)
-                        val p = assignment.permissions
-                        PermissionRow("Quản lý chuyến", p.canManageTrips)
-                        PermissionRow("Duyệt & báo giá", p.canReview)
-                        PermissionRow("Xác nhận chỗ", p.canConfirmSeats)
-                        PermissionRow("Xác nhận thu tiền", p.canReceiveMoney)
-                        PermissionRow("Ghi hoàn tiền", p.canRefund)
-                        PermissionRow("Xử lý đổi/hủy", p.canProcessChanges)
-                        PermissionRow("Cập nhật chuyến", p.canUpdateTrip)
-                    }
-                }
-            }
-            OutlinedButton(
-                onClick = onBackToCustomer,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                Text("Chuyển về chế độ Hành khách")
-            }
-        }
-    }
-}
-
-@Composable
-private fun PermissionRow(label: String, allowed: Boolean) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        StatusBadge(
-            label = if (allowed) "Có" else "Không",
-            tone = if (allowed) BadgeTone.SUCCESS else BadgeTone.NEUTRAL,
-        )
     }
 }
