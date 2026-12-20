@@ -2,7 +2,13 @@ package com.veque.backend
 
 import com.veque.backend.core.db.*
 import com.veque.backend.core.operation.ApiException
+import com.veque.backend.core.auth.AuthorizationPolicy
+import com.veque.backend.core.auth.JwtIssuer
 import com.veque.backend.core.auth.SecurityConfig
+import com.veque.backend.core.operation.OperationService
+import com.veque.backend.feature.auth.AuthService
+import com.veque.backend.feature.auth.ProfileService
+import com.veque.backend.feature.auth.authRoutes
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
@@ -26,6 +32,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.net.URI
+import java.time.Clock
 import javax.sql.DataSource
 import kotlin.time.Duration.Companion.minutes
 
@@ -44,8 +51,15 @@ fun main() {
         }.start(wait = true)
     } finally { source.close() }
 }
-fun Application.module(source: DataSource, security: SecurityConfig) {
-    install(ContentNegotiation) { json(kotlinx.serialization.json.Json { encodeDefaults = true }) }
+fun Application.module(source: DataSource, security: SecurityConfig, clock: Clock = Clock.systemUTC()) {
+    val transactions = TransactionRunner(source)
+    val operations = OperationService(transactions)
+    val authorizationPolicy = AuthorizationPolicy()
+    val jwtIssuer = JwtIssuer(security = security, clock = clock)
+    val authService = AuthService(transactions = transactions, jwtIssuer = jwtIssuer, authorizationPolicy = authorizationPolicy, clock = clock)
+    val profileService = ProfileService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy)
+
+    install(ContentNegotiation) { json(kotlinx.serialization.json.Json { encodeDefaults = true; ignoreUnknownKeys = true }) }
     install(StatusPages) {
         exception<ApiException> { call,error -> call.respond(HttpStatusCode.fromValue(error.status),ErrorResponse(error.code,error.message,error.fieldErrors)) }
         exception<BadRequestException> { call,_ -> call.respond(HttpStatusCode.BadRequest,ErrorResponse("VALIDATION_ERROR","Vui lòng kiểm tra thông tin đã nhập.")) }
@@ -72,6 +86,7 @@ fun Application.module(source: DataSource, security: SecurityConfig) {
             require(uri.scheme in listOf("http","https") && uri.host != null && uri.userInfo == null && uri.rawQuery == null && uri.fragment == null && uri.path.isNullOrEmpty()) { "CORS_ORIGINS must be exact HTTP origins" }
             allowHost(uri.rawAuthority, schemes = listOf(uri.scheme))
         }
+        allowMethod(HttpMethod.Patch)
         allowHeader(HttpHeaders.Authorization); allowHeader(HttpHeaders.ContentType); allowHeader("Idempotency-Key")
     }
     install(RateLimit) {
@@ -94,5 +109,6 @@ fun Application.module(source: DataSource, security: SecurityConfig) {
             if (healthy) call.respond(HealthResponse())
             else call.respond(HttpStatusCode.ServiceUnavailable,ErrorResponse("SERVICE_UNAVAILABLE","Dịch vụ tạm thời không khả dụng."))
         }
+        authRoutes(authService, profileService)
     }
 }
