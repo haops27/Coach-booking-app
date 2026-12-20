@@ -9,6 +9,10 @@ import com.veque.backend.core.operation.OperationService
 import com.veque.backend.feature.auth.AuthService
 import com.veque.backend.feature.auth.ProfileService
 import com.veque.backend.feature.auth.authRoutes
+import com.veque.backend.feature.trips.PublicTripService
+import com.veque.backend.feature.trips.StaffTripService
+import com.veque.backend.feature.trips.publicTripRoutes
+import com.veque.backend.feature.trips.staffTripRoutes
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
@@ -58,6 +62,8 @@ fun Application.module(source: DataSource, security: SecurityConfig, clock: Cloc
     val jwtIssuer = JwtIssuer(security = security, clock = clock)
     val authService = AuthService(transactions = transactions, jwtIssuer = jwtIssuer, authorizationPolicy = authorizationPolicy, clock = clock)
     val profileService = ProfileService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy)
+    val publicTripService = PublicTripService(transactions = transactions, clock = clock)
+    val staffTripService = StaffTripService(transactions = transactions, authorizationPolicy = authorizationPolicy, clock = clock)
 
     install(ContentNegotiation) { json(kotlinx.serialization.json.Json { encodeDefaults = true; ignoreUnknownKeys = true }) }
     install(StatusPages) {
@@ -110,5 +116,7 @@ fun Application.module(source: DataSource, security: SecurityConfig, clock: Cloc
             else call.respond(HttpStatusCode.ServiceUnavailable,ErrorResponse("SERVICE_UNAVAILABLE","Dịch vụ tạm thời không khả dụng."))
         }
         authRoutes(authService, profileService)
+        publicTripRoutes(publicTripService)
+        staffTripRoutes(staffTripService)
     }
 }
