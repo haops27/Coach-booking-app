@@ -43,6 +43,12 @@ import com.veque.android.feature.auth.ProfileScreen
 import com.veque.android.feature.auth.ProfileViewModel
 import com.veque.android.feature.auth.RegisterScreen
 import com.veque.android.feature.auth.RegisterViewModel
+import com.veque.android.feature.booking.BookingDetailScreen
+import com.veque.android.feature.booking.BookingDetailViewModel
+import com.veque.android.feature.booking.BookingFormScreen
+import com.veque.android.feature.booking.BookingFormViewModel
+import com.veque.android.feature.booking.MyBookingsScreen
+import com.veque.android.feature.booking.MyBookingsViewModel
 import com.veque.android.feature.staff_trips.STAFF_GRAPH_ROUTE
 import com.veque.android.feature.staff_trips.staffNavGraph
 import com.veque.android.feature.trips.TripDetailScreen
@@ -57,16 +63,27 @@ const val ROUTE_TRIPS_LIST_PATTERN = "trips/list?originId={originId}&destination
 const val ROUTE_TRIP_DETAIL_PATTERN = "trips/{tripId}"
 const val ROUTE_PLANNING = "planning"
 const val ROUTE_MY_BOOKINGS = "my-bookings"
+const val ROUTE_BOOKING_NEW_PATTERN = "bookings/new/{tripId}"
+const val ROUTE_BOOKING_EDIT_PATTERN = "bookings/{bookingId}/edit"
+const val ROUTE_BOOKING_DETAIL_PATTERN = "bookings/{bookingId}"
 const val ROUTE_ACCOUNT = "account/profile"
 const val ROUTE_LOGIN_PATTERN = "auth/login?redirect={redirect}"
 const val ROUTE_REGISTER = "auth/register"
 const val ROUTE_STAFF_GRAPH = STAFF_GRAPH_ROUTE
 const val ROUTE_FOUNDATION = "foundation"
 
+private const val KEY_REFRESH_BOOKING_DETAIL = "refresh_detail"
+
 fun tripsListRoute(originId: String, destinationId: String, dateIso: String): String =
     "trips/list?originId=${Uri.encode(originId)}&destinationId=${Uri.encode(destinationId)}&date=${Uri.encode(dateIso)}"
 
 fun tripDetailRoute(tripId: String): String = "trips/${Uri.encode(tripId)}"
+
+fun bookingNewRoute(tripId: String): String = "bookings/new/${Uri.encode(tripId)}"
+
+fun bookingEditRoute(bookingId: String): String = "bookings/${Uri.encode(bookingId)}/edit"
+
+fun bookingDetailRoute(bookingId: String): String = "bookings/${Uri.encode(bookingId)}"
 
 fun loginRoute(redirect: String? = null): String =
     if (redirect.isNullOrBlank()) "auth/login?redirect=" else "auth/login?redirect=${Uri.encode(redirect)}"
@@ -161,8 +178,11 @@ fun AppNavHost() {
                 onBack = { navController.popBackStack() },
                 onRetry = { if (tripId.isNotBlank()) vm.load(tripId) },
                 onRequestBookingClick = {
+                    val target = bookingNewRoute(tripId)
                     if (principal == null) {
-                        navController.navigate(loginRoute(tripDetailRoute(tripId)))
+                        navController.navigate(loginRoute(target))
+                    } else {
+                        navController.navigate(target)
                     }
                 },
             )
@@ -180,14 +200,154 @@ fun AppNavHost() {
         }
 
         composable(ROUTE_MY_BOOKINGS) {
+            val vm: MyBookingsViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            LaunchedEffect(principal?.authSubject) {
+                if (principal != null) {
+                    vm.load()
+                }
+            }
             CustomerRoleScaffold(currentRoute, navigateTab) { padding ->
-                PlaceholderTabScreen(
-                    title = "Chuyến của tôi",
-                    subtitle = "Đang xây dựng (Phase 2–3)",
-                    description = "Danh sách yêu cầu, báo giá và chỗ đã xác nhận sẽ mở ở Phase 2–3. Hiện chưa giả lập vé.",
+                MyBookingsScreen(
+                    state = state,
+                    isLoggedIn = principal != null,
+                    onSelectBucket = vm::selectBucket,
+                    onRefresh = vm::refresh,
+                    onReconcilePending = vm::reconcileOperation,
+                    onOpenBooking = { bookingId ->
+                        navController.navigate(bookingDetailRoute(bookingId))
+                    },
+                    onConsumeOpenBookingEvent = vm::consumeOpenBookingEvent,
+                    onExploreTrips = { navigateTab(CustomerTab.TRIPS) },
+                    onLoginClick = { navController.navigate(loginRoute(ROUTE_MY_BOOKINGS)) },
                     modifier = Modifier.padding(padding),
                 )
             }
+        }
+
+        composable(
+            route = ROUTE_BOOKING_NEW_PATTERN,
+            arguments = listOf(navArgument("tripId") { type = NavType.StringType }),
+        ) { entry ->
+            val tripId = entry.arguments?.getString("tripId").orEmpty()
+            val vm: BookingFormViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            LaunchedEffect(tripId) {
+                if (tripId.isNotBlank()) vm.initCreate(tripId)
+            }
+            BookingFormScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onRetryLoad = vm::retryLoad,
+                onSelectPickup = vm::selectPickupStop,
+                onSelectDropoff = vm::selectDropoffStop,
+                onContactNameChange = vm::onContactNameChange,
+                onContactPhoneChange = vm::onContactPhoneChange,
+                onDecrementSeats = vm::decrementSeatCount,
+                onIncrementSeats = vm::incrementSeatCount,
+                onAddPassenger = vm::addPassenger,
+                onRemovePassenger = vm::removePassenger,
+                onPassengerNameChange = vm::updatePassengerName,
+                onPassengerAgeBandChange = vm::updatePassengerAgeBand,
+                onPassengerIsBookerChange = vm::updatePassengerIsBooker,
+                onToggleNoLuggage = vm::setNoLuggage,
+                onAddLuggageItem = vm::addLuggageItem,
+                onRemoveLuggageItem = vm::removeLuggageItem,
+                onLuggagePiecesChange = vm::updateLuggagePieces,
+                onLuggageDescriptionChange = vm::updateLuggageDescription,
+                onProceedToReview = { vm.proceedToReview() },
+                onBackToStep1 = vm::backToEditStep,
+                onSubmit = vm::submit,
+                onCheckPendingResult = vm::checkPendingResult,
+                onNavigateToBooking = { event ->
+                    navController.navigate(bookingDetailRoute(event.bookingId)) {
+                        popUpTo(ROUTE_BOOKING_NEW_PATTERN) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onConsumeNavigation = vm::consumeNavigationEvent,
+            )
+        }
+
+        composable(
+            route = ROUTE_BOOKING_EDIT_PATTERN,
+            arguments = listOf(navArgument("bookingId") { type = NavType.StringType }),
+        ) { entry ->
+            val bookingId = entry.arguments?.getString("bookingId").orEmpty()
+            val vm: BookingFormViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            LaunchedEffect(bookingId) {
+                if (bookingId.isNotBlank()) vm.initEdit(bookingId)
+            }
+            BookingFormScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onRetryLoad = vm::retryLoad,
+                onSelectPickup = vm::selectPickupStop,
+                onSelectDropoff = vm::selectDropoffStop,
+                onContactNameChange = vm::onContactNameChange,
+                onContactPhoneChange = vm::onContactPhoneChange,
+                onDecrementSeats = vm::decrementSeatCount,
+                onIncrementSeats = vm::incrementSeatCount,
+                onAddPassenger = vm::addPassenger,
+                onRemovePassenger = vm::removePassenger,
+                onPassengerNameChange = vm::updatePassengerName,
+                onPassengerAgeBandChange = vm::updatePassengerAgeBand,
+                onPassengerIsBookerChange = vm::updatePassengerIsBooker,
+                onToggleNoLuggage = vm::setNoLuggage,
+                onAddLuggageItem = vm::addLuggageItem,
+                onRemoveLuggageItem = vm::removeLuggageItem,
+                onLuggagePiecesChange = vm::updateLuggagePieces,
+                onLuggageDescriptionChange = vm::updateLuggageDescription,
+                onProceedToReview = { vm.proceedToReview() },
+                onBackToStep1 = vm::backToEditStep,
+                onSubmit = vm::submit,
+                onCheckPendingResult = vm::checkPendingResult,
+                onNavigateToBooking = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_BOOKING_DETAIL, true)
+                    navController.popBackStack()
+                },
+                onConsumeNavigation = vm::consumeNavigationEvent,
+            )
+        }
+
+        composable(
+            route = ROUTE_BOOKING_DETAIL_PATTERN,
+            arguments = listOf(navArgument("bookingId") { type = NavType.StringType }),
+        ) { entry ->
+            val bookingId = entry.arguments?.getString("bookingId").orEmpty()
+            val vm: BookingDetailViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            val shouldRefresh by entry.savedStateHandle
+                .getStateFlow(KEY_REFRESH_BOOKING_DETAIL, false)
+                .collectAsStateWithLifecycle()
+
+            LaunchedEffect(bookingId) {
+                if (bookingId.isNotBlank()) vm.load(bookingId)
+            }
+            LaunchedEffect(shouldRefresh) {
+                if (shouldRefresh && bookingId.isNotBlank()) {
+                    entry.savedStateHandle[KEY_REFRESH_BOOKING_DETAIL] = false
+                    vm.load(bookingId)
+                }
+            }
+            BookingDetailScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onRefresh = vm::refresh,
+                onEditBooking = { id -> navController.navigate(bookingEditRoute(id)) },
+                onOpenAcceptDialog = vm::openAcceptDialog,
+                onDismissAcceptDialog = vm::dismissAcceptDialog,
+                onConfirmAcceptQuote = vm::confirmAcceptQuote,
+                onOpenRequestEditDialog = vm::openRequestEditDialog,
+                onDismissRequestEditDialog = vm::dismissRequestEditDialog,
+                onRequestEditNoteChange = vm::onRequestEditNoteChange,
+                onSubmitRequestQuoteEdit = { vm.submitRequestQuoteEdit() },
+                onToggleQuoteHistory = vm::toggleQuoteHistory,
+                onCheckPendingResult = vm::checkPendingResult,
+            )
         }
 
         composable(ROUTE_ACCOUNT) {

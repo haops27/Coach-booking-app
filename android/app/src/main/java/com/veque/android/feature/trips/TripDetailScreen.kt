@@ -178,26 +178,26 @@ fun TripDetailScreen(
                     }
                 }
 
+                val isTripOpen = trip.status == "OPEN"
                 Button(
                     onClick = onRequestBookingClick,
-                    enabled = trip.availableSeats > 0,
+                    enabled = isTripOpen,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(10.dp),
                 ) {
                     Text(
                         when {
-                            trip.availableSeats <= 0 -> "Chuyến đã hết chỗ"
-                            !isLoggedIn -> "Đăng nhập để gửi yêu cầu (Phase 2)"
-                            else -> "Gửi yêu cầu đặt chỗ (mở ở Phase 2)"
+                            !isTripOpen -> "Chuyến không còn mở nhận yêu cầu"
+                            else -> "Gửi yêu cầu đặt chỗ"
                         }
                     )
                 }
 
                 InfoBanner(
-                    if (!isLoggedIn) {
-                        "Chưa đăng nhập vẫn xem được toàn bộ chuyến. Bấm nút trên sẽ mở Đăng nhập rồi quay lại chuyến này (AND01)."
-                    } else {
-                        "Chức năng gửi yêu cầu đặt chỗ (POST /bookings) sẽ triển khai ở Phase 2. Chưa tạo vé ở Phase 1."
+                    when {
+                        !isTripOpen -> "Chuyến hiện ở trạng thái ${trip.status}, không thể tạo yêu cầu đặt chỗ mới."
+                        !isLoggedIn -> "Chưa đăng nhập vẫn xem được toàn bộ chuyến. Bấm nút trên sẽ mở Đăng nhập rồi chuyển thẳng tới biểu mẫu gửi yêu cầu (AND01)."
+                        else -> "Gửi yêu cầu đặt chỗ chưa phải vé và chưa giữ chỗ cho đến khi nhà xe duyệt, bạn đồng ý báo giá và nhà xe xác nhận chỗ."
                     }
                 )
             }
