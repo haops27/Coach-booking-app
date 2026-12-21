@@ -3,9 +3,15 @@ package com.veque.android.core.network
 import com.veque.android.core.session.SessionStore
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestTimeoutException
-import io.ktor.client.request.*
+import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.*
+import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
+import io.ktor.http.contentType
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -13,7 +19,8 @@ import kotlinx.serialization.json.JsonElement
 import java.io.IOException
 import java.net.URI
 
-@Serializable data class HealthResponse(val status: String, val database: String)
+@Serializable
+data class HealthResponse(val status: String, val database: String)
 
 class ApiClient(
     private val client: HttpClient,
@@ -21,16 +28,50 @@ class ApiClient(
     baseUrl: String,
 ) {
     private val baseUrl = baseUrl.trimEnd('/')
-    private val json = Json { ignoreUnknownKeys = true }
+    val json: Json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
     init {
         val uri = URI(this.baseUrl)
         require(uri.scheme in setOf("https", "http") && uri.host != null && uri.userInfo == null)
         require(uri.query == null && uri.fragment == null && uri.path.isNullOrEmpty())
     }
 
-    suspend fun health(): ApiResult<HealthResponse> = when (val result = request(HttpMethod.Get, "/health", authenticated = false)) {
+    suspend fun health(): ApiResult<HealthResponse> =
+        get("/health", authenticated = false)
+
+    suspend inline fun <reified T> get(
+        path: String,
+        queryParams: Map<String, String> = emptyMap(),
+        authenticated: Boolean = true,
+    ): ApiResult<T> = decodeResult(
+        request(HttpMethod.Get, path, authenticated = authenticated, queryParams = queryParams)
+    )
+
+    suspend inline fun <reified T> post(
+        path: String,
+        payload: JsonElement? = null,
+        authenticated: Boolean = true,
+        operationKey: String? = null,
+    ): ApiResult<T> = decodeResult(
+        request(HttpMethod.Post, path, authenticated = authenticated, payload = payload, operationKey = operationKey)
+    )
+
+    suspend inline fun <reified T> patch(
+        path: String,
+        payload: JsonElement,
+        authenticated: Boolean = true,
+        operationKey: String? = null,
+    ): ApiResult<T> = decodeResult(
+        request(HttpMethod.Patch, path, authenticated = authenticated, payload = payload, operationKey = operationKey)
+    )
+
+    @PublishedApi
+    internal inline fun <reified T> decodeResult(result: ApiResult<String>): ApiResult<T> = when (result) {
         is ApiResult.Success -> try {
-            ApiResult.Success(json.decodeFromString<HealthResponse>(result.data))
+            ApiResult.Success(json.decodeFromString<T>(result.data))
         } catch (_: Exception) {
             ApiResult.Failure(AppError.ServerFailure("Phản hồi máy chủ không đúng định dạng."))
         }
@@ -45,6 +86,7 @@ class ApiClient(
         authenticated: Boolean = true,
         payload: JsonElement? = null,
         operationKey: String? = null,
+        queryParams: Map<String, String> = emptyMap(),
     ): ApiResult<String> {
         require(path.startsWith('/') && !path.startsWith("//") && !path.contains(":") && !path.contains(".."))
         val captured = session.capture()
@@ -52,9 +94,13 @@ class ApiClient(
         return try {
             val response = client.request(baseUrl + path) {
                 this.method = method
+                queryParams.forEach { (key, value) -> parameter(key, value) }
                 if (authenticated) bearerAuth(captured.accessToken!!)
                 operationKey?.let { header("Idempotency-Key", it) }
-                if (payload != null) { contentType(ContentType.Application.Json); setBody(payload) }
+                if (payload != null) {
+                    contentType(ContentType.Application.Json)
+                    setBody(payload.toString())
+                }
             }
             val text = response.bodyAsText()
             if (!session.isCurrent(captured.stamp)) return ApiResult.StaleSession

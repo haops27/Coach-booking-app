@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Về Quê — Phase 1 Design System &amp; Wireframes (360×800)</title>
+<style>
+  :root {
+    --navy-50: #F0F6FC; --navy-100: #DCEAF7; --navy-200: #B9D4EE;
+    --navy-400: #4B89C4; --navy-600: #165A96; --navy-700: #0F4C81;
+    --navy-800: #0B3A63; --navy-900: #072744;
+    --slate-0: #FFFFFF; --slate-50: #F8FAFC; --slate-100: #F1F5F9;
+    --slate-200: #E2E8F0; --slate-300: #CBD5E1; --slate-400: #94A3B8;
+    --slate-500: #64748B; --slate-600: #475569; --slate-700: #334155;
+    --slate-800: #1E293B; --slate-900: #0F172A; --slate-950: #0B1120;
+    --emerald-100: #D1FAE5; --emerald-300: #6EE7B7; --emerald-700: #047857; --emerald-900: #064E3B;
+    --amber-100: #FEF3C7; --amber-300: #FCD34D; --amber-700: #B45309; --amber-900: #78350F;
+    --sky-100: #E0F2FE; --sky-300: #7DD3FC; --sky-700: #0369A1; --sky-900: #0C4A6E;
+    --red-100: #FEE2E2; --red-300: #FCA5A5; --red-700: #B91C1C; --red-900: #7F1D1D;
+
+    --bg-canvas: var(--slate-50);
+    --bg-surface: var(--slate-0);
+    --bg-subtle: var(--slate-100);
+    --primary: var(--navy-700);
+    --primary-pressed: var(--navy-800);
+    --on-primary: var(--slate-0);
+    --primary-container: var(--navy-100);
+    --on-primary-container: var(--navy-900);
+    --text-primary: var(--slate-900);
+    --text-secondary: var(--slate-600);
+    --text-tertiary: var(--slate-500);
+    --border: var(--slate-200);
+    --border-strong: var(--slate-300);
+    --success-bg: var(--emerald-100); --success-fg: var(--emerald-700);
+    --warning-bg: var(--amber-100); --warning-fg: var(--amber-700);
+    --info-bg: var(--sky-100); --info-fg: var(--sky-700);
+    --error-bg: var(--red-100); --error-fg: var(--red-700);
+    --neutral-bg: var(--slate-200); --neutral-fg: var(--slate-700);
+    --shadow-card: 0 2px 8px rgba(15,23,42,0.06);
+    --shadow-bar: 0 -2px 10px rgba(15,23,42,0.08);
+  }
+  [data-theme="dark"] {
+    --bg-canvas: var(--slate-950);
+    --bg-surface: var(--slate-900);
+    --bg-subtle: var(--slate-800);
+    --primary: var(--navy-400);
+    --primary-pressed: var(--navy-200);
+    --on-primary: var(--navy-900);
+    --primary-container: var(--navy-800);
+    --on-primary-container: var(--navy-100);
+    --text-primary: var(--slate-50);
+    --text-secondary: var(--slate-400);
+    --text-tertiary: var(--slate-500);
+    --border: var(--slate-700);
+    --border-strong: var(--slate-600);
+    --success-bg: var(--emerald-900); --success-fg: var(--emerald-300);
+    --warning-bg: var(--amber-900); --warning-fg: var(--amber-300);
+    --info-bg: var(--sky-900); --info-fg: var(--sky-300);
+    --error-bg: var(--red-900); --error-fg: var(--red-300);
+    --neutral-bg: var(--slate-800); --neutral-fg: var(--slate-300);
+    --shadow-card: 0 2px 10px rgba(0,0,0,0.45);
+    --shadow-bar: 0 -2px 12px rgba(0,0,0,0.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg-canvas); color: var(--text-primary);
+    line-height: 1.45; transition: background .2s, color .2s;
+  }
+  .page { max-width: 1520px; margin: 0 auto; padding: 32px 24px 80px; }
+  .hero {
+    background: var(--navy-700); color: #fff; border-radius: 20px;
+    padding: 32px 36px; display: flex; flex-wrap: wrap; gap: 20px;
+    justify-content: space-between; align-items: flex-end; margin-bottom: 28px;
+  }
+  .hero h1 { font-size: 28px; line-height: 36px; font-weight: 700; margin: 10px 0 8px; }
+  .hero p { font-size: 15px; color: #DCEAF7; max-width: 820px; }
+  .hero-tag {
+    display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .5px;
+    padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.16);
+  }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ctrl-btn {
+    border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff;
+    padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;
+    min-height: 44px;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,.22); }
+  .ctrl-btn.active { background: #fff; color: var(--navy-800); border-color: #fff; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .tab {
+    border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-secondary);
+    padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 44px;
+  }
+  .tab.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card-panel {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-card);
+  }
+  .card-panel h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .card-panel .sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 18px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .swatch-box { height: 58px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 6px; }
+  .swatch-name { font-size: 13px; font-weight: 600; }
+  .swatch-meta { font-size: 11.5px; color: var(--text-secondary); font-family: ui-monospace, monospace; }
+  .type-row { display: flex; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+  .type-meta { width: 210px; flex-shrink: 0; }
+  .type-meta strong { display: block; color: var(--primary); font-size: 13px; }
+  .type-meta span { font-size: 12px; color: var(--text-secondary); }
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  /* Mobile Phone Frame 360x800 */
+  .phones { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .phone-wrap { width: 360px; flex-shrink: 0; }
+  .phone-label { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .phone-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+  .phone {
+    width: 360px; min-height: 760px; background: var(--bg-canvas); border: 2px solid var(--border-strong);
+    border-radius: 28px; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 10px 28px rgba(15,23,42,.12);
+  }
+  .statusbar {
+    height: 24px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 600; background: var(--bg-surface); color: var(--text-secondary);
+  }
+  .appbar {
+    min-height: 56px; background: var(--bg-surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 12px 0 8px; gap: 8px;
+  }
+  .appbar-title { font-size: 18px; font-weight: 600; flex: 1; }
+  .icon-btn {
+    width: 48px; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+    color: var(--text-primary); font-size: 18px; flex-shrink: 0;
+  }
+  .screen-body { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .botnav {
+    height: 68px; background: var(--bg-surface); border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-bar); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px;
+  }
+  .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+  .nav-item.active { color: var(--primary); font-weight: 600; }
+  .nav-pill { padding: 3px 14px; border-radius: 999px; font-size: 14px; }
+  .nav-item.active .nav-pill { background: var(--primary-container); color: var(--on-primary-container); }
+  /* Design System UI Primitives */
+  .btn {
+    min-height: 48px; border-radius: 10px; padding: 12px 18px; font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: none;
+  }
+  .btn-primary { background: var(--primary); color: var(--on-primary); }
+  .btn-secondary { background: var(--primary-container); color: var(--on-primary-container); }
+  .btn-outline { background: var(--bg-surface); color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-text { background: transparent; color: var(--primary); width: auto; padding: 8px 12px; }
+  .btn-disabled { background: var(--neutral-bg); color: var(--text-tertiary); }
+  .btn-danger { background: var(--error-bg); color: var(--error-fg); }
+  .badge {
+    display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .b-success { background: var(--success-bg); color: var(--success-fg); }
+  .b-warning { background: var(--warning-bg); color: var(--warning-fg); }
+  .b-info { background: var(--info-bg); color: var(--info-fg); }
+  .b-error { background: var(--error-bg); color: var(--error-fg); }
+  .b-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+  .banner {
+    border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 18px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .bn-warning { background: var(--warning-bg); color: var(--warning-fg); }
+  .bn-error { background: var(--error-bg); color: var(--error-fg); }
+  .bn-info { background: var(--info-bg); color: var(--info-fg); }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .input {
+    min-height: 48px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-surface);
+    padding: 12px 14px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; color: var(--text-primary);
+  }
+  .input.focus { border: 2px solid var(--primary); }
+  .input.error { border: 1.5px solid var(--error-fg); }
+  .input .ph { color: var(--text-tertiary); }
+  .helper { font-size: 12px; color: var(--text-secondary); }
+  .helper.err { color: var(--error-fg); font-weight: 500; }
+  .card {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-card);
+  }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .divider { height: 1px; background: var(--border); }
+  .price { font-size: 18px; font-weight: 700; color: var(--primary); }
+  .caption { font-size: 12px; color: var(--text-secondary); }
+  .prog-track { height: 8px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .chip {
+    padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-secondary); white-space: nowrap;
+  }
+  .chip.active { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
+  .perm-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 13px; align-items: center; }
+  .stop-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+  .stop-dot {
+    width: 22px; height: 22px; border-radius: 999px; background: var(--primary-container);
+    color: var(--on-primary-container); font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+  }
+  .dialog-backdrop {
+    background: rgba(15,23,42,.52); border-radius: 16px; padding: 20px; margin-top: 8px;
+  }
+  .dialog {
+    background: var(--bg-surface); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.22);
+  }
+  .font150 .screen-body { font-size: 1.18em; }
+  .font150 .input, .font150 .btn, .font150 .caption { font-size: 112%; }
+  .flow-box {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px;
+  }
+  .flow-node {
+    background: var(--bg-surface); border: 1.5px solid var(--primary); border-radius: 10px;
+    padding: 10px 14px; font-weight: 600;
+  }
+  .flow-node.staff { border-color: var(--warning-fg); background: var(--warning-bg); color: var(--warning-fg); }
+  .flow-node.pub { border-color: var(--success-fg); background: var(--success-bg); color: var(--success-fg); }
+  .arrow { color: var(--text-tertiary); font-weight: 700; }
+  .empty {
+    background: var(--bg-subtle); border-radius: 12px; padding: 24px 18px; text-align: center;
+    display: flex; flex-direction: column; gap: 8px; align-items: center;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div>
+      <span class="hero-tag">VỀ QUÊ · COACH BOOKING APP · PHASE 1</span>
+      <h1>Design System &amp; Wireframes (360 × 800 dp)</h1>
+      <p>Phong cách tin cậy tối giản (Transit Navy <strong>#0F4C81</strong> &amp; Cool Slate) · Font <strong>Roboto</strong> chuẩn Android Material 3 · Vùng chạm ≥ <strong>48 dp</strong> · Hỗ trợ <strong>Light / Dark</strong> &amp; <strong>Font Scale 150%</strong> · Khớp 100% <code>CONTRACT.md</code> &amp; <code>PHASE_1_PLAN.md</code>.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
+      <button class="ctrl-btn" id="scaleBtn" onclick="toggleScale()">Aa Test Font 150%</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="showTab('foundations', this)">01 · Design System &amp; Components</button>
+    <button class="tab" onclick="showTab('customer', this)">02 · Wireframes Khách (8 màn)</button>
+    <button class="tab" onclick="showTab('staff', this)">03 · Wireframes Nhà xe (4 màn)</button>
+    <button class="tab" onclick="showTab('flows', this)">04 · Luồng Điều Hướng &amp; QA</button>
+  </nav>
+
+  <!-- TAB 1: FOUNDATIONS & COMPONENTS -->
+  <section id="tab-foundations" class="section active">
+    <div class="card-panel">
+      <h2>Color Tokens — Light &amp; Dark (Bấm nút Dark Mode phía trên để xem thực tế)</h2>
+      <p class="sub">Đồng bộ thẳng sang <code>VeQueTheme.kt</code> — alias ngữ nghĩa, tương phản WCAG AA ≥ 4.5:1 để công nhân đọc rõ ngoài trời.</p>
+      <div class="swatches">
+        <div><div class="swatch-box" style="background:var(--primary)"></div><div class="swatch-name">brand/primary</div><div class="swatch-meta">L:#0F4C81 · D:#4B89C4</div></div>
+        <div><div class="swatch-box" style="background:var(--primary-container)"></div><div class="swatch-name">brand/primary-container</div><div class="swatch-meta">L:#DCEAF7 · D:#0B3A63</div></div>
+        <div><div class="swatch-box" style="background:var(--bg-canvas)"></div><div class="swatch-name">bg/canvas</div><div class="swatch-meta">L:#F8FAFC · D:#0B1120</div></div>
+        <div><div class="swatch-box" style="background:var(--bg-surface)"></div><div class="swatch-name">bg/surface</div><div class="swatch-meta">L:#FFFFFF · D:#0F172A</div></div>
+        <div><div class="swatch-box" style="background:var(--bg-subtle)"></div><div class="swatch-name">bg/surface-subtle</div><div class="swatch-meta">L:#F1F5F9 · D:#1E293B</div></div>
+        <div><div class="swatch-box" style="background:var(--text-primary)"></div><div class="swatch-name">text/primary</div><div class="swatch-meta">L:#0F172A · D:#F8FAFC</div></div>
+        <div><div class="swatch-box" style="background:var(--text-secondary)"></div><div class="swatch-name">text/secondary</div><div class="swatch-meta">L:#475569 · D:#94A3B8</div></div>
+        <div><div class="swatch-box" style="background:var(--success-fg)"></div><div class="swatch-name">status/success</div><div class="swatch-meta">L:#047857 · D:#6EE7B7</div></div>
+        <div><div class="swatch-box" style="background:var(--warning-fg)"></div><div class="swatch-name">status/warning</div><div class="swatch-meta">L:#B45309 · D:#FCD34D</div></div>
+        <div><div class="swatch-box" style="background:var(--info-fg)"></div><div class="swatch-name">status/info</div><div class="swatch-meta">L:#0369A1 · D:#7DD3FC</div></div>
+        <div><div class="swatch-box" style="background:var(--error-fg)"></div><div class="swatch-name">status/error</div><div class="swatch-meta">L:#B91C1C · D:#FCA5A5</div></div>
+      </div>
+    </div>
+
+    <div class="card-panel">
+      <h2>Typography Scale — Roboto (Kiểm chứng dấu tiếng Việt)</h2>
+      <p class="sub">Dùng chung trên Figma và Android Material 3 <code>Typography</code>. Giờ 24h theo <code>Asia/Ho_Chi_Minh</code>, tiền nguyên VND (<code>Long</code>).</p>
+      <div class="type-row"><div class="type-meta"><strong>Display/Small</strong><span>28 / 36 Bold</span></div><div style="font-size:28px;font-weight:700">Chuyến về quê an tâm hơn</div></div>
+      <div class="type-row"><div class="type-meta"><strong>Headline/Large</strong><span>24 / 32 Bold</span></div><div style="font-size:24px;font-weight:700">Tìm chuyến xe dịp Tết</div></div>
+      <div class="type-row"><div class="type-meta"><strong>Headline/Medium</strong><span>20 / 28 SemiBold</span></div><div style="font-size:20px;font-weight:600">TP Hồ Chí Minh → Nghệ An</div></div>
+      <div class="type-row"><div class="type-meta"><strong>Title/Large · Medium</strong><span>18 / 24 · 16 / 22 SemiBold</span></div><div style="font-size:17px;font-weight:600">Nhà xe A · DEMO-TRIP-3 · 100.000 đ / chỗ</div></div>
+      <div class="type-row"><div class="type-meta"><strong>Body/Large · Medium</strong><span>16 / 24 · 14 / 20 Regular</span></div><div style="font-size:15px">Điểm đón: Địa chỉ đón giả lập · 08:00, 04/02/2027. Giá cơ sở chưa gồm phụ phí.</div></div>
+      <div class="type-row" style="border:none"><div class="type-meta"><strong>Label &amp; Caption</strong><span>12–14 Medium/SemiBold</span></div><div style="font-size:13px;color:var(--text-secondary)">Cập nhật lúc 10:00, 20/12/2026 · Chưa xác nhận ≠ Có vé</div></div>
+    </div>
+
+    <div class="card-panel">
+      <h2>Core Components — Phase 1 (Vùng chạm ≥ 48 dp)</h2>
+      <p class="sub">Mapping trực tiếp với <code>core/ui/Components.kt</code> và các màn Phase 1 của Dev A &amp; Dev B.</p>
+      <div class="comp-grid">
+        <div class="card">
+          <strong>VeQue / Button (height 48 dp)</strong>
+          <button class="btn btn-primary">Tìm chuyến xe</button>
+          <button class="btn btn-secondary">Chuyển sang Nhà xe</button>
+          <button class="btn btn-outline">Đăng ký tài khoản</button>
+          <button class="btn btn-disabled">⏳ Đang xử lý… (Chống bấm lặp)</button>
+        </div>
+        <div class="card">
+          <strong>VeQue / StatusBadge &amp; Banner</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span class="badge b-neutral">Bản nháp</span>
+            <span class="badge b-info">Đang mở bán</span>
+            <span class="badge b-success">Còn 40 chỗ</span>
+            <span class="badge b-warning">Còn 1 chỗ cuối</span>
+            <span class="badge b-error">Hết chỗ</span>
+          </div>
+          <div class="banner bn-warning">📶 <span><strong>Ngoại tuyến:</strong> Dữ liệu tải lúc 10:00, 20/12/2026. Chưa bảo đảm số chỗ hiện tại.</span></div>
+          <div class="banner bn-error">⚠ <span>Email hoặc mật khẩu không đúng. Vui lòng thử lại.</span></div>
+        </div>
+        <div class="card">
+          <strong>VeQue / TextField (Default / Error)</strong>
+          <div class="field"><label>Email</label><div class="input focus">customer1@example.test</div><span class="helper">Dùng để đăng nhập và theo dõi chuyến</span></div>
+          <div class="field"><label>Số điện thoại</label><div class="input error">0912</div><span class="helper err">Số điện thoại phải gồm 10–11 chữ số bắt đầu bằng 0.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CUSTOMER WIREFRAMES (8 SCREENS) -->
+  <section id="tab-customer" class="section">
+    <div class="phones">
+      <!-- C-01 -->
+      <div class="phone-wrap">
+        <div class="phone-label">C-01 · Tìm chuyến (TripSearchScreen)</div>
+        <div class="phone-desc">Mở công khai không cần đăng nhập (AND01, U07). Chặn ngày đã qua.</div>
+        <div class="phone">
+          <div class="statusbar"><span>08:30</span><span>Wi-Fi · 88%</span></div>
+          <div class="appbar"><span class="appbar-title" style="padding-left:8px;color:var(--primary)">Về Quê</span><span class="badge b-info">Tìm chuyến</span></div>
+          <div class="screen-body">
+            <div><h3 style="font-size:22px;line-height:30px">Chuyến về quê,<br>an tâm hơn.</h3><p class="caption" style="margin-top:4px">Xem giá cơ sở và chính sách trước khi gửi yêu cầu.</p></div>
+            <div class="card">
+              <div class="field"><label>Nơi đi</label><div class="input"><span>TP Hồ Chí Minh</span><span>▾</span></div></div>
+              <div class="row-between"><div class="divider" style="flex:1"></div><button class="btn btn-secondary" style="width:auto;min-height:48px;padding:0 14px">⇅ Đảo tuyến</button><div class="divider" style="flex:1"></div></div>
+              <div class="field"><label>Nơi đến</label><div class="input"><span>Nghệ An</span><span>▾</span></div></div>
+              <div class="field"><label>Ngày đi (giờ Việt Nam)</label><div class="input"><span>04/02/2027</span><span>📅</span></div><span class="helper">Không cho chọn ngày trước hôm nay (20/12/2026)</span></div>
+              <button class="btn btn-primary">🔍 Tìm chuyến</button>
+            </div>
+            <div class="banner bn-info">ℹ <span>Chiều quay lại sẽ được đặt độc lập khi bạn sẵn sàng — không ép khứ hồi.</span></div>
+          </div>
+          <div class="botnav">
+            <div class="nav-item active"><span class="nav-pill">🔍</span>Tìm chuyến</div>
+            <div class="nav-item"><span class="nav-pill">📅</span>Kế hoạch</div>
+            <div class="nav-item"><span class="nav-pill">🎫</span>Chuyến tôi</div>
+            <div class="nav-item"><span class="nav-pill">👤</span>Tài khoản</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C-02 -->
+      <div class="phone-wrap">
+        <div class="phone-label">C-02 · Kết quả chuyến (Fresh)</div>
+        <div class="phone-desc">Hiển thị rõ giá cơ sở chưa gồm phụ phí, số chỗ còn lại &amp; fetchedAt.</div>
+        <div class="phone">
+          <div class="statusbar"><span>08:31</span><span>Wi-Fi · 88%</span></div>
+          <div class="appbar"><div class="icon-btn">‹</div><span class="appbar-title">TP HCM → Nghệ An</span></div>
+          <div class="screen-body">
+            <div class="row-between"><span class="caption">📅 04/02/2027 · 3 chuyến mẫu</span><span class="caption">Cập nhật 08:31</span></div>
+            <div class="card">
+              <div class="row-between"><strong>Nhà xe A · DEMO-TRIP-1</strong><span class="badge b-success">Còn 40 chỗ</span></div>
+              <div class="caption" style="color:var(--primary);font-weight:600">🕗 08:00 · 02/02/2027 · Trả khi lên xe</div>
+              <div class="divider"></div>
+              <div class="row-between"><div><div class="price">100.000 đ</div><div class="caption">Giá cơ sở, chưa gồm phụ phí/hành lý</div></div><span style="color:var(--primary);font-weight:600;font-size:14px">Xem →</span></div>
+            </div>
+            <div class="card" style="border-color:var(--warning-fg)">
+              <div class="row-between"><strong>Nhà xe A · DEMO-TRIP-3</strong><span class="badge b-warning">Còn 1 chỗ</span></div>
+              <div class="caption" style="color:var(--primary);font-weight:600">🕗 08:00 · 04/02/2027 · Trả khi lên xe</div>
+              <div class="divider"></div>
+              <div class="row-between"><div><div class="price">100.000 đ</div><div class="caption">Giá cơ sở, chưa gồm phụ phí/hành lý</div></div><span style="color:var(--primary);font-weight:600;font-size:14px">Xem →</span></div>
+            </div>
+            <div class="card">
+              <div class="row-between"><strong>Nhà xe A · DEMO-TRIP-4</strong><span class="badge b-error">Hết chỗ</span></div>
+              <div class="caption" style="color:var(--text-secondary)">🕗 08:00 · 05/02/2027 · 0 / 2 chỗ khả dụng</div>
+              <div class="divider"></div>
+              <div class="row-between"><div><div class="price" style="color:var(--text-secondary)">100.000 đ</div><div class="caption">Chuyến hiện không còn chỗ xác nhận</div></div><span class="caption">Chi tiết</span></div>
+            </div>
+            <p class="caption" style="text-align:center">Số chỗ hiển thị chưa giữ chỗ cho đến khi nhà xe xác nhận.</p>
+          </div>
+          <div class="botnav">
+            <div class="nav-item active"><span class="nav-pill">🔍</span>Tìm chuyến</div>
+            <div class="nav-item"><span class="nav-pill">📅</span>Kế hoạch</div>
+            <div class="nav-item"><span class="nav-pill">🎫</span>Chuyến tôi</div>
+            <div class="nav-item"><span class="nav-pill">👤</span>Tài khoản</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C-03 -->
+      <div class="phone-wrap">
+        <div class="phone-label">C-03 · Empty &amp; Offline Stale States</div>
+        <div class="phone-desc">Không tự ý đổi ngày khi rỗng (FR03). Offline gắn dấu thời gian (SD07 E3).</div>
+        <div class="phone">
+          <div class="statusbar"><span>08:32</span><span>Mất mạng</span></div>
+          <div class="appbar"><div class="icon-btn">‹</div><span class="appbar-title">TP HCM → Nghệ An</span></div>
+          <div class="screen-body">
+            <div class="banner bn-warning">📶 <span><strong>Ngoại tuyến · Dữ liệu cũ.</strong> Đang hiển thị bản tải lúc 08:31, 20/12/2026. Chưa bảo đảm số chỗ hiện tại.</span></div>
+            <button class="btn btn-outline">↻ Thử tải lại</button>
+            <div class="divider"></div>
+            <div class="caption" style="font-weight:700">MẪU TRẠNG THÁI TRỐNG (01/03/2027)</div>
+            <div class="empty">
+              <div style="font-size:32px">🔍</div>
+              <strong>Không có chuyến phù hợp</strong>
+              <p class="caption">Không có chuyến mở bán cho ngày 01/03/2027. Hệ thống không tự ý đổi sang ngày khác.</p>
+              <button class="btn btn-primary" style="margin-top:6px">Đổi bộ lọc tìm kiếm</button>
+              <button class="btn btn-text">Lưu kế hoạch dự kiến (Phase 4)</button>
+            </div>
+            <div class="banner bn-error">⚠ <span><strong>Lỗi kết nối:</strong> Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.</span></div>
+          </div>
+          <div class="botnav">
+            <div class="nav-item active"><span class="nav-pill">🔍</span>Tìm chuyến</div>
+            <div class="nav-item"><span class="nav-pill">📅</span>Kế hoạch</div>
+            <div class="nav-item"><span class="nav-pill">🎫</span>Chuyến tôi</div>
+            <div class="nav-item"><span class="nav-pill">👤</span>Tài khoản</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C-04 -->
+      <div class="phone-wrap">
+        <div class="phone-label">C-04 · Chi tiết chuyến (TripDetailScreen)</div>
+        <div class="phone-desc">Điểm đón/trả đọc bằng chữ (không phụ thuộc bản đồ). Không lộ khách khác.</div>
+        <div class="phone">
+          <div class="statusbar"><span>08:33</span><span>Wi-Fi · 88%</span></div>
+          <div class="appbar"><div class="icon-btn">‹</div><span class="appbar-title">DEMO-TRIP-3</span><span class="badge b-warning">Còn 1 chỗ</span></div>
+          <div class="screen-body">
+            <div class="card">
+              <div class="row-between"><strong>Nhà xe A</strong><span class="caption">☎ 0000000011</span></div>
+              <div style="font-size:17px;font-weight:700">TP Hồ Chí Minh → Nghệ An</div>
+              <div class="caption">Khởi hành: <strong>08:00 · 04/02/2027</strong> · Giờ đến: Chưa xác định</div>
+              <div class="row-between"><div class="price">100.000 đ</div><span class="caption">Giá cơ sở / chỗ</span></div>
+            </div>
+            <div class="card">
+              <strong style="font-size:14px">Điểm đón / trả (theo thứ tự)</strong>
+              <div class="stop-item"><span class="stop-dot">1</span><div><strong>Điểm đón demo</strong> <span class="badge b-info">Đón</span><div class="caption">Địa chỉ đón giả lập</div></div></div>
+              <div class="stop-item"><span class="stop-dot">2</span><div><strong>Điểm trả demo</strong> <span class="badge b-neutral">Trả</span><div class="caption">Địa chỉ trả giả lập</div></div></div>
+            </div>
+            <div class="card" style="font-size:13px">
+              <strong>Chính sách chuyến (Phiên bản 1 · Giả lập)</strong>
+              <div>• <strong>Trẻ em:</strong> Mỗi hành khách dùng một chỗ.</div>
+              <div>• <strong>Hành lý:</strong> Dữ liệu mẫu không có hành lý.</div>
+              <div>• <strong>Thanh toán:</strong> Cho phép trả tiền khi lên xe / chuyển khoản (không yêu cầu trả trước).</div>
+              <div>• <strong>Đổi/hủy:</strong> Cần nhân viên xem xét.</div>
+            </div>
+            <button class="btn btn-primary">Đặt chỗ (mở ở Phase 2)</button>
+            <p class="caption" style="text-align:center">Nếu chưa đăng nhập, app sẽ mở Đăng nhập rồi quay lại chuyến này (AND01).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- C-05 -->
+      <div class="phone-wrap">
+        <div class="phone-label">C-05 · Đăng nhập (LoginScreen · C01)</div>
+        <div class="phone-desc">Lỗi chung 401 (chống dò email). Không lưu mật khẩu vào Room/log.</div>
+        <div class="phone">
+          <div class="statusbar"><span>08:35</span><span>Wi-Fi · 88%</span></div>
+          <div class="appbar"><div class="icon-btn">‹</div><span class="appbar-title">Đăng nhập</span></div>
+          <div class="screen-body">
+            <div><h3 style="font-size:22px">Chào mừng trở lại</h3><p class="caption" style="margin-top:4px">Đăng nhập để quản lý hồ sơ, yêu cầu đặt chỗ hoặc khu vực nhà xe.</p></div>
+            <div class="banner bn-error">⚠ <span>Email hoặc mật khẩu không đúng. Vui lòng thử lại.</span></div>
+            <div class="card">
+              <div class="field"><label>Email</label><div class="input focus">staff1@example.test</div></div>
+              <div class="field"><label>Mật khẩu</label><div class="input"><span>••••••••••</span><span class="caption">Hiện</span></div><span class="helper">Khóa tạm 5 phút sau 5 lần nhập sai liên tiếp.</span></div>
+              <button class="btn btn-primary">Đăng nhập</button>
+              <button class="btn btn-text" style="align-self:center">Chưa có tài khoản? Đăng ký ngay</button>
+            </div>
+            <div class="banner bn-info">ℹ <span>Bạn vẫn có thể xem các chuyến xe công bố mà không cần đăng nhập.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C-06 -->
+      <div class="phone-wrap">
+        <div class="phone-label">C-06 · Đăng ký (RegisterScreen · U01)</div>
+        <div class="phone-desc">Lỗi theo từng trường (422 fieldErrors). Giữ dữ liệu không nhạy cảm.</div>
+        <div class="phone">
+          <div class="statusbar"><span>08:36</span><span>Wi-Fi · 88%</span></div>
+          <div class="appbar"><div class="icon-btn">‹</div><span class="appbar-title">Đăng ký tài khoản khách</span></div>
+          <div class="screen-body">
+            <div class="card">
+              <div class="field"><label>Email</label><div class="input">huong@example.test</div></div>
+              <div class="field"><label>Tên hiển thị</label><div class="input">Nguyễn Thị Hương</div></div>
+              <div class="field"><label>Số điện thoại</label><div class="input error">0912</div><span class="helper err">Số điện thoại phải gồm 10–11 chữ số bắt đầu bằng 0.</span></div>
+              <div class="field"><label>Mật khẩu</label><div class="input"><span>••••••••</span><span class="caption">Hiện</span></div><span class="helper">Từ 8 đến 72 ký tự (UTF-8 byte).</span></div>
+              <div class="field"><label>Xác nhận mật khẩu</label><div class="input"><span>••••••••</span><span class="caption">Ẩn</span></div></div>
+              <button class="btn btn-primary">Tạo tài khoản</button>
+              <button class="btn btn-text" style="align-self:center">Đã có tài khoản? Đăng nhập</button>
+            </div>
+            <p class="caption" style="text-align:center">Tài khoản đăng ký mới luôn là tài khoản Khách. Quyền Nhà xe do hệ thống cấp riêng.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- C-07 -->
+      <div class="phone-wrap">
+        <div class="phone-label">C-07 · Hồ sơ &amp; Đổi vai trò (Profile · U02)</div>
+        <div class="phone-desc">PATCH /me có expectedRowVersion. Nút Nhà xe chỉ hiện khi staff active.</div>
+        <div class="phone">
+          <div class="statusbar"><span>08:38</span><span>Wi-Fi · 88%</span></div>
+          <div class="appbar"><span class="appbar-title" style="padding-left:8px">Tài khoản</span><span class="badge b-neutral">v1</span></div>
+          <div class="screen-body">
+            <div class="card">
+              <div class="row-between"><div><strong style="font-size:17px">Nhân viên A</strong><div class="caption">staff1@example.test</div></div><span class="badge b-info">Nhà xe A</span></div>
+              <div class="divider"></div>
+              <div class="field"><label>Tên hiển thị</label><div class="input">Nhân viên A</div></div>
+              <div class="field"><label>Số điện thoại liên hệ</label><div class="input">0000000003</div><span class="helper">Không tự sửa ngầm SĐT trong các đơn cũ.</span></div>
+              <button class="btn btn-primary">Lưu thay đổi hồ sơ</button>
+            </div>
+            <div class="card" style="border-color:var(--primary)">
+              <strong style="font-size:14px">Vai trò được cấp quyền từ máy chủ</strong>
+              <p class="caption">Nhà xe A · Phạm vi: Tất cả chuyến (ALL_TRIPS).</p>
+              <button class="btn btn-secondary">🚌 Chuyển sang giao diện Nhà xe</button>
+            </div>
+            <button class="btn btn-danger">Đăng xuất</button>
+          </div>
+          <div class="botnav">
+            <div class="nav-item"><span class="nav-pill">🔍</span>Tìm chuyến</div>
+            <div class="nav-item"><span class="nav-pill">📅</span>Kế hoạch</div>
+            <div class="nav-item"><span class="nav-pill">🎫</span>Chuyến tôi</div>
+            <div class="nav-item active"><span class="nav-pill">👤</span>Tài khoản</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C-08 -->
+      <div class="phone-wrap">
+        <div class="phone-label">C-08 · Xác nhận Đăng xuất &amp; Placeholder</div>
+        <div class="phone-desc">Cảnh báo khi còn nháp/pending operation (SD03). Tab Phase sau ghi rõ.</div>
+        <div class="phone">
+          <div class="statusbar"><span>08:39</span><span>Wi-Fi · 88%</span></div>
+          <div class="appbar"><span class="appbar-title" style="padding-left:8px">Chuyến của tôi</span></div>
+          <div class="screen-body">
+            <div class="empty">
+              <div style="font-size:28px">🎫</div>
+              <strong>Đang xây dựng (Phase 2–3)</strong>
+              <p class="caption">Danh sách yêu cầu, báo giá và vé đã xác nhận sẽ mở ở Phase 2–3. Chưa giả lập vé.</p>
+            </div>
+            <div class="dialog-backdrop">
+              <div class="dialog">
+                <strong style="font-size:17px">Xác nhận đăng xuất?</strong>
+                <p style="font-size:13.5px;color:var(--text-secondary)">Bạn còn <strong>1 bản nháp chưa gửi</strong>. Khi đăng xuất, token trên máy sẽ bị xóa và dữ liệu riêng sẽ bị khóa theo tài khoản gốc.</p>
+                <div style="display:flex;gap:10px">
+                  <button class="btn btn-outline" style="flex:1">Ở lại</button>
+                  <button class="btn btn-danger" style="flex:1">Đăng xuất</button>
+                </div>
+              </div>
+            </div>
+            <div class="caption"><strong>Offline:</strong> Vẫn đăng xuất cục bộ và tăng <code>sessionGeneration</code> để chặn phản hồi trễ (AT13).</div>
+          </div>
+          <div class="botnav">
+            <div class="nav-item"><span class="nav-pill">🔍</span>Tìm chuyến</div>
+            <div class="nav-item"><span class="nav-pill">📅</span>Kế hoạch</div>
+            <div class="nav-item active"><span class="nav-pill">🎫</span>Chuyến tôi</div>
+            <div class="nav-item"><span class="nav-pill">👤</span>Tài khoản</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: STAFF WIREFRAMES (4 SCREENS) -->
+  <section id="tab-staff" class="section">
+    <div class="phones">
+      <!-- S-01 -->
+      <div class="phone-wrap">
+        <div class="phone-label">S-01 · Chuyến Nhà xe (ALL_TRIPS)</div>
+        <div class="phone-desc">Tài khoản <code>staff1</code> (Nhà xe A) thấy DEMO-TRIP-1, 3, 4; không thấy trip2.</div>
+        <div class="phone">
+          <div class="statusbar"><span>09:00</span><span>Wi-Fi · 86%</span></div>
+          <div class="appbar"><span class="appbar-title" style="padding-left:8px">Nhà xe A</span><span class="badge b-info">ALL_TRIPS</span></div>
+          <div class="screen-body">
+            <div class="chip-row">
+              <span class="chip active">Tất cả (3)</span>
+              <span class="chip">Đang mở</span>
+              <span class="chip">Nháp</span>
+              <span class="chip">Đã đóng</span>
+            </div>
+            <div class="card">
+              <div class="row-between"><strong>DEMO-TRIP-1</strong><span class="badge b-info">Đang mở</span></div>
+              <div class="caption">08:00 · 02/02/2027 · TP HCM → Nghệ An</div>
+              <div class="row-between caption"><span>Chỗ đã xác nhận</span><strong style="color:var(--text-primary)">0 / 40 chỗ</strong></div>
+              <div class="prog-track"><div class="prog-fill" style="width:2%"></div></div>
+            </div>
+            <div class="card">
+              <div class="row-between"><strong>DEMO-TRIP-3</strong><span class="badge b-warning">Còn 1 chỗ</span></div>
+              <div class="caption">08:00 · 04/02/2027 · TP HCM → Nghệ An</div>
+              <div class="row-between caption"><span>Chỗ đã xác nhận</span><strong style="color:var(--text-primary)">1 / 2 chỗ</strong></div>
+              <div class="prog-track"><div class="prog-fill" style="width:50%"></div></div>
+            </div>
+            <div class="card">
+              <div class="row-between"><strong>DEMO-TRIP-4</strong><span class="badge b-error">Hết chỗ</span></div>
+              <div class="caption">08:00 · 05/02/2027 · TP HCM → Nghệ An</div>
+              <div class="row-between caption"><span>Chỗ đã xác nhận</span><strong style="color:var(--text-primary)">2 / 2 chỗ</strong></div>
+              <div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>
+            </div>
+            <button class="btn btn-outline">Chuyển về chế độ Hành khách</button>
+          </div>
+          <div class="botnav">
+            <div class="nav-item active"><span class="nav-pill">🚌</span>Chuyến xe</div>
+            <div class="nav-item"><span class="nav-pill">📋</span>Yêu cầu</div>
+            <div class="nav-item"><span class="nav-pill">💳</span>Tài chính</div>
+            <div class="nav-item"><span class="nav-pill">👤</span>Tài khoản</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S-02 -->
+      <div class="phone-wrap">
+        <div class="phone-label">S-02 · Chuyến Nhà xe (ASSIGNED_TRIPS)</div>
+        <div class="phone-desc">Tài khoản <code>staff2</code> (Nhà xe B) chỉ thấy đúng chuyến trong <code>trip_staff</code>.</div>
+        <div class="phone">
+          <div class="statusbar"><span>09:01</span><span>Wi-Fi · 86%</span></div>
+          <div class="appbar"><span class="appbar-title" style="padding-left:8px">Nhà xe B</span><span class="badge b-warning">ASSIGNED</span></div>
+          <div class="screen-body">
+            <div class="banner bn-info">ℹ <span>Phạm vi của bạn chỉ gồm các chuyến được phân công trực tiếp.</span></div>
+            <div class="card">
+              <div class="row-between"><strong>DEMO-TRIP-2</strong><span class="badge b-info">Đang mở</span></div>
+              <div class="caption">08:00 · 03/02/2027 · TP HCM → Nghệ An</div>
+              <div class="caption">Thanh toán: <strong>Yêu cầu trả trước</strong></div>
+              <div class="row-between caption"><span>Chỗ đã xác nhận</span><strong style="color:var(--text-primary)">0 / 40 chỗ</strong></div>
+              <div class="prog-track"><div class="prog-fill" style="width:2%"></div></div>
+            </div>
+            <div class="empty">
+              <strong>Thêm/sửa chuyến mở ở Phase 3</strong>
+              <p class="caption">Tài khoản này cũng không có cờ <code>can_manage_trips</code> nên nút chỉnh sửa luôn ẩn &amp; bị chặn tại API.</p>
+            </div>
+          </div>
+          <div class="botnav">
+            <div class="nav-item active"><span class="nav-pill">🚌</span>Chuyến xe</div>
+            <div class="nav-item"><span class="nav-pill">📋</span>Yêu cầu</div>
+            <div class="nav-item"><span class="nav-pill">💳</span>Tài chính</div>
+            <div class="nav-item"><span class="nav-pill">👤</span>Tài khoản</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S-03 -->
+      <div class="phone-wrap">
+        <div class="phone-label">S-03 · Chi tiết chuyến &amp; 7 cờ quyền</div>
+        <div class="phone-desc"><code>StaffTripDetailScreen</code> hiển thị đúng 7 cờ thật trong <code>operator_staff</code>.</div>
+        <div class="phone">
+          <div class="statusbar"><span>09:02</span><span>Wi-Fi · 86%</span></div>
+          <div class="appbar"><div class="icon-btn">‹</div><span class="appbar-title">DEMO-TRIP-2</span><span class="badge b-info">Đang mở</span></div>
+          <div class="screen-body">
+            <div class="card">
+              <div class="row-between"><strong>Nhà xe B · TP HCM → Nghệ An</strong><span class="caption">v1</span></div>
+              <div class="caption">08:00 · 03/02/2027 · Giá cơ sở: 100.000 đ</div>
+              <div class="row-between caption"><span>Đã xác nhận / Sức chứa bán</span><strong>0 / 40 chỗ</strong></div>
+            </div>
+            <div class="card">
+              <strong style="font-size:14px">Điểm đón / trả</strong>
+              <div class="stop-item"><span class="stop-dot">1</span><div><strong>Điểm đón demo</strong> · Địa chỉ đón giả lập</div></div>
+              <div class="stop-item"><span class="stop-dot">2</span><div><strong>Điểm trả demo</strong> · Địa chỉ trả giả lập</div></div>
+            </div>
+            <div class="card">
+              <strong style="font-size:14px">Quyền của bạn trên chuyến này</strong>
+              <div class="perm-grid">
+                <span>Quản lý chuyến (<code>can_manage_trips</code>)</span><span class="badge b-neutral">Không</span>
+                <span>Duyệt &amp; báo giá (<code>can_review</code>)</span><span class="badge b-success">Có</span>
+                <span>Xác nhận chỗ (<code>can_confirm_seats</code>)</span><span class="badge b-success">Có</span>
+                <span>Xác nhận thu tiền (<code>can_receive_money</code>)</span><span class="badge b-neutral">Không</span>
+                <span>Ghi hoàn tiền (<code>can_refund</code>)</span><span class="badge b-neutral">Không</span>
+                <span>Xử lý đổi/hủy (<code>can_process_changes</code>)</span><span class="badge b-neutral">Không</span>
+                <span>Cập nhật chuyến (<code>can_update_trip</code>)</span><span class="badge b-success">Có</span>
+              </div>
+            </div>
+            <button class="btn btn-disabled">Chỉnh sửa chuyến (Phase 3)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- S-04 -->
+      <div class="phone-wrap">
+        <div class="phone-label">S-04 · 403 FORBIDDEN / REVOKED</div>
+        <div class="phone-desc">Khi gọi ngoài phạm vi hoặc nhân viên bị thu hồi quyền ngay trong DB (AT08).</div>
+        <div class="phone">
+          <div class="statusbar"><span>09:05</span><span>Wi-Fi · 86%</span></div>
+          <div class="appbar"><div class="icon-btn">‹</div><span class="appbar-title">Yêu cầu xử lý</span></div>
+          <div class="screen-body">
+            <div class="banner bn-error">⚠ <span><strong>403 FORBIDDEN:</strong> Quyền nhân viên của bạn đã bị thu hồi hoặc chuyến không thuộc phạm vi phân công.</span></div>
+            <div class="empty">
+              <div style="font-size:32px">🔒</div>
+              <strong>Không có quyền truy cập</strong>
+              <p class="caption">Máy chủ luôn kiểm tra quyền trực tiếp từ PostgreSQL trên mỗi request. Không hiển thị dữ liệu ngoài phạm vi.</p>
+              <button class="btn btn-primary" style="margin-top:8px">Tải lại quyền (/me)</button>
+              <button class="btn btn-outline">Về giao diện Hành khách</button>
+            </div>
+            <div class="card">
+              <strong>Placeholder các tab Nhà xe</strong>
+              <div class="caption">• Tab <strong>Yêu cầu</strong> (N02–N04): mở ở Phase 2</div>
+              <div class="caption">• Tab <strong>Tài chính</strong> (N05, N10): mở ở Phase 3 &amp; 6</div>
+            </div>
+          </div>
+          <div class="botnav">
+            <div class="nav-item"><span class="nav-pill">🚌</span>Chuyến xe</div>
+            <div class="nav-item active"><span class="nav-pill">📋</span>Yêu cầu</div>
+            <div class="nav-item"><span class="nav-pill">💳</span>Tài chính</div>
+            <div class="nav-item"><span class="nav-pill">👤</span>Tài khoản</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: FLOWS & QA -->
+  <section id="tab-flows" class="section">
+    <div class="card-panel">
+      <h2>Sơ đồ điều hướng 2 vai trò — Phase 1</h2>
+      <p class="sub">Khớp chính xác mục 8 của <code>docs/api/CONTRACT.md</code>: Dev A sở hữu <code>AppNavHost.kt</code>, Dev B export <code>NavGraphBuilder.staffNavGraph(...)</code>.</p>
+      <div class="flow-box" style="margin-bottom:16px">
+        <span class="flow-node pub">C-01 Tìm chuyến (Public)</span><span class="arrow">→</span>
+        <span class="flow-node pub">C-02 Kết quả / C-03 Offline</span><span class="arrow">→</span>
+        <span class="flow-node pub">C-04 Chi tiết chuyến</span><span class="arrow">→</span>
+        <span class="flow-node">C-05 Đăng nhập (redirect)</span><span class="arrow">↔</span>
+        <span class="flow-node">C-06 Đăng ký</span>
+      </div>
+      <div class="flow-box">
+        <span class="flow-node">C-07 Hồ sơ (/me)</span><span class="arrow">→</span>
+        <span class="flow-node staff">Nếu staffAssignments ≠ [] → S-01 / S-02 Nhà xe</span><span class="arrow">→</span>
+        <span class="flow-node staff">S-03 Chi tiết &amp; 7 cờ quyền</span><span class="arrow">→</span>
+        <span class="flow-node staff">S-04 403 / REVOKED</span>
+      </div>
+    </div>
+
+    <div class="card-panel">
+      <h2>Checklist UX &amp; Accessibility bắt buộc khi code Compose</h2>
+      <p class="sub">Dùng chung cho Dev A và Dev B khi review PR Phase 1.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;font-size:14px">
+        <div class="card"><strong>1. Tương thích &amp; Vùng chạm (NFR01/07)</strong><p class="caption">Chạy mượt ở chiều rộng ~360 dp, RAM 2 GB, API 26+. Mọi nút, icon back, chip lọc, tab điều hướng có chiều cao/vùng chạm ≥ <strong>48 dp</strong>.</p></div>
+        <div class="card"><strong>2. Chữ lớn 150% (Accessibility)</strong><p class="caption">Bấm nút <em>"Aa Test Font 150%"</em> ở góc trên để xem trước. Không cố định chiều cao cứng cho card chứa chữ; cho phép cuộn dọc.</p></div>
+        <div class="card"><strong>3. Không dùng màu đơn độc (BR01/02)</strong><p class="caption">Mọi badge trạng thái chỗ/chuyến/quyền luôn có text tiếng Việt rõ nghĩa. Không có chữ "Thành công" chung chung.</p></div>
+        <div class="card"><strong>4. Bảo mật &amp; Trạng thái offline</strong><p class="caption">Token chỉ nằm RAM; mật khẩu không vào Room/log; offline hiển thị <code>fetchedAt</code>; lỗi mạng giữ nguyên dữ liệu form hợp lệ.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = isDark ? '🌙 Dark Mode' : '☀️ Light Mode';
+  }
+  function toggleScale() {
+    document.body.classList.toggle('font150');
+    document.getElementById('scaleBtn').classList.toggle('active');
+  }
+</script>
+</body>
+</html>
