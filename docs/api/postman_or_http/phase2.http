@@ -1,0 +1,326 @@
+### Phase 2 API smoke & RBAC checks (use with IntelliJ HTTP Client / VS Code REST Client)
+### Replace baseUrl / demoPassword with your local values before running.
+@baseUrl = http://localhost:8080
+@demoPassword = REPLACE_WITH_LOCAL_DEMO_PASSWORD
+
+### Seeded demo IDs from backend/src/main/resources/seed_demo.sql
+@trip1Id = 50000000-0000-0000-0000-000000000001
+@trip1PolicyId = 51000000-0000-0000-0000-000000000001
+@trip1PickupId = 52000000-0000-0000-0000-000000000001
+@trip1DropoffId = 53000000-0000-0000-0000-000000000001
+
+### Fixed client keys for idempotency checks (regenerate if repeating a fresh run)
+@createKey = 91000000-0000-4000-8000-000000000001
+@reviseKey = 91000000-0000-4000-8000-000000000002
+@reviewKey = 91000000-0000-4000-8000-000000000003
+@draftQuoteKey = 91000000-0000-4000-8000-000000000004
+@offerV1Key = 91000000-0000-4000-8000-000000000005
+@offerV2Key = 91000000-0000-4000-8000-000000000006
+@acceptOldKey = 91000000-0000-4000-8000-000000000007
+@acceptV2Key = 91000000-0000-4000-8000-000000000008
+
+### ---------------------------------------------------------
+### 0. Login customer1, customer2, staff1 (Op A), staff2 (Op B)
+### ---------------------------------------------------------
+
+### @name loginCustomer1
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer1@example.test",
+  "password": "{{demoPassword}}"
+}
+
+### @name loginCustomer2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer2@example.test",
+  "password": "{{demoPassword}}"
+}
+
+### @name loginStaff1
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "staff1@example.test",
+  "password": "{{demoPassword}}"
+}
+
+### @name loginStaff2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "staff2@example.test",
+  "password": "{{demoPassword}}"
+}
+
+@customer1Token = {{loginCustomer1.response.body.accessToken}}
+@customer2Token = {{loginCustomer2.response.body.accessToken}}
+@staff1Token = {{loginStaff1.response.body.accessToken}}
+@staff2Token = {{loginStaff2.response.body.accessToken}}
+
+### ---------------------------------------------------------
+### 1. AT02: Create booking (1 adult + 2 children, 2 seats, 3 luggage pieces)
+###    Expected: 201, status=PENDING_REVIEW, confirmationCode=null, capacity unchanged (40/40)
+### ---------------------------------------------------------
+
+### @name createBooking
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{createKey}}
+Content-Type: application/json
+
+{
+  "tripId": "{{trip1Id}}",
+  "expectedPolicyId": "{{trip1PolicyId}}",
+  "pickupStopId": "{{trip1PickupId}}",
+  "dropoffStopId": "{{trip1DropoffId}}",
+  "contactName": "Khách A",
+  "contactPhone": "0912345678",
+  "seatCount": 2,
+  "passengers": [
+    { "displayName": "Khách A", "ageBand": "ADULT", "isBooker": true },
+    { "displayName": "Bé Minh", "ageBand": "CHILD_UNDER_6", "isBooker": false },
+    { "displayName": "Bé An", "ageBand": "CHILD_6_11", "isBooker": false }
+  ],
+  "luggageItems": [
+    { "pieceCount": 2, "description": "Vali quần áo ~20kg" },
+    { "pieceCount": 1, "description": "Thùng quà Tết (bánh kẹo)" }
+  ]
+}
+
+@bookingId = {{createBooking.response.body.bookingId}}
+@revisionId = {{createBooking.response.body.currentRevision.revisionId}}
+@luggage1Id = {{createBooking.response.body.currentRevision.luggageItems[0].id}}
+@luggage2Id = {{createBooking.response.body.currentRevision.luggageItems[1].id}}
+
+### 1.2 Replay same Idempotency-Key + same payload (expected: same bookingId, no duplicate)
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{createKey}}
+Content-Type: application/json
+
+{
+  "tripId": "{{trip1Id}}",
+  "expectedPolicyId": "{{trip1PolicyId}}",
+  "pickupStopId": "{{trip1PickupId}}",
+  "dropoffStopId": "{{trip1DropoffId}}",
+  "contactName": "Khách A",
+  "contactPhone": "0912345678",
+  "seatCount": 2,
+  "passengers": [
+    { "displayName": "Khách A", "ageBand": "ADULT", "isBooker": true },
+    { "displayName": "Bé Minh", "ageBand": "CHILD_UNDER_6", "isBooker": false },
+    { "displayName": "Bé An", "ageBand": "CHILD_6_11", "isBooker": false }
+  ],
+  "luggageItems": [
+    { "pieceCount": 2, "description": "Vali quần áo ~20kg" },
+    { "pieceCount": 1, "description": "Thùng quà Tết (bánh kẹo)" }
+  ]
+}
+
+### 1.3 Same Idempotency-Key + different payload (expected: 409 KEY_PAYLOAD_CONFLICT)
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{createKey}}
+Content-Type: application/json
+
+{
+  "tripId": "{{trip1Id}}",
+  "expectedPolicyId": "{{trip1PolicyId}}",
+  "pickupStopId": "{{trip1PickupId}}",
+  "dropoffStopId": "{{trip1DropoffId}}",
+  "contactName": "Khách A",
+  "contactPhone": "0912345678",
+  "seatCount": 3,
+  "passengers": [
+    { "displayName": "Khách A", "ageBand": "ADULT", "isBooker": true }
+  ],
+  "luggageItems": []
+}
+
+### 1.4 SD08: Operation lookup by owner (expected: 200, found=true, status=SUCCEEDED)
+GET {{baseUrl}}/operations/CREATE_BOOKING/{{createKey}}
+Authorization: Bearer {{customer1Token}}
+
+### 1.5 SD08 privacy: customer2 cannot see customer1's operation (expected: 200, found=false, status=NOT_FOUND)
+GET {{baseUrl}}/operations/CREATE_BOOKING/{{createKey}}
+Authorization: Bearer {{customer2Token}}
+
+### 1.6 AT08: customer2 cannot view customer1's booking (expected: 404 NOT_FOUND)
+GET {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{customer2Token}}
+
+### ---------------------------------------------------------
+### 2. N02 & AT08: Staff listing and RBAC checks
+### ---------------------------------------------------------
+
+### 2.1 staff1 (Op A) lists bookings for DEMO-TRIP-1 (expected: 200, contains bookingId)
+GET {{baseUrl}}/staff/bookings?tripId={{trip1Id}}
+Authorization: Bearer {{staff1Token}}
+
+### 2.2 customer1 calling /staff/bookings (expected: 403 FORBIDDEN)
+GET {{baseUrl}}/staff/bookings
+Authorization: Bearer {{customer1Token}}
+
+### 2.3 staff2 (Op B) viewing Op A booking (expected: 403 FORBIDDEN)
+GET {{baseUrl}}/staff/bookings/{{bookingId}}
+Authorization: Bearer {{staff2Token}}
+
+### ---------------------------------------------------------
+### 3. N03 + N04 + AT07: Partial luggage review, DRAFT quote with null, OFFERED v1 -> v2
+### ---------------------------------------------------------
+
+### 3.1 staff1 reviews booking: accept 2/3 luggage pieces, reject bulky box (expected: 200, status=PENDING_REVIEW, luggageStatus=PARTIAL)
+### @name reviewBooking
+POST {{baseUrl}}/staff/bookings/{{bookingId}}/reviews
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{reviewKey}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{revisionId}}",
+  "expectedRowVersion": 1,
+  "decision": "ACCEPTED",
+  "reason": "Nhận 2/3 kiện hành lý",
+  "luggageDecisions": [
+    { "luggageItemId": "{{luggage1Id}}", "acceptedPieces": 2, "decision": "ACCEPTED", "note": null },
+    { "luggageItemId": "{{luggage2Id}}", "acceptedPieces": 0, "decision": "REJECTED", "note": "Thùng quá cồng kềnh" }
+  ]
+}
+
+### 3.2 staff1 saves DRAFT quote with unknown surcharge (amountVnd=null) -> allowed, booking stays PENDING_REVIEW
+POST {{baseUrl}}/staff/bookings/{{bookingId}}/quotes
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{draftQuoteKey}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{revisionId}}",
+  "expectedRowVersion": 2,
+  "mode": "DRAFT",
+  "prepayVnd": null,
+  "termsSnapshot": { "paymentMethods": ["BANK_TRANSFER", "CASH"] },
+  "lines": [
+    { "kind": "FARE", "description": "Tiền vé 2 chỗ", "amountVnd": 200000 },
+    { "kind": "SURCHARGE", "description": "Phụ thu Tết (chưa chốt)", "amountVnd": null }
+  ]
+}
+
+### 3.3 staff1 sends incomplete OFFERED quote (expected: 422 VALIDATION_ERROR or 409 QUOTE_INCOMPLETE)
+POST {{baseUrl}}/staff/bookings/{{bookingId}}/quotes
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: 91000000-0000-4000-8000-000000000099
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{revisionId}}",
+  "expectedRowVersion": 2,
+  "mode": "OFFERED",
+  "prepayVnd": 50000,
+  "termsSnapshot": { "paymentMethods": ["BANK_TRANSFER", "CASH"] },
+  "lines": [
+    { "kind": "FARE", "description": "Tiền vé 2 chỗ", "amountVnd": 200000 },
+    { "kind": "SURCHARGE", "description": "Phụ thu Tết (chưa chốt)", "amountVnd": null }
+  ]
+}
+
+### 3.4 staff1 sends OFFERED quote v1 (expected: 200, status=WAITING_CUSTOMER)
+### @name offerV1
+POST {{baseUrl}}/staff/bookings/{{bookingId}}/quotes
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{offerV1Key}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{revisionId}}",
+  "expectedRowVersion": 2,
+  "mode": "OFFERED",
+  "prepayVnd": 100000,
+  "termsSnapshot": { "paymentMethods": ["BANK_TRANSFER", "CASH"], "payeeName": "Nhà xe A (Demo)" },
+  "lines": [
+    { "kind": "FARE", "description": "Tiền vé 2 chỗ", "amountVnd": 200000 },
+    { "kind": "SURCHARGE", "description": "Phụ thu cao điểm Tết (demo)", "amountVnd": 50000 }
+  ]
+}
+
+@quoteV1Id = {{offerV1.response.body.currentQuote.quoteId}}
+
+### 3.5 staff1 replaces with OFFERED quote v2 (v1 becomes SUPERSEDED)
+### @name offerV2
+POST {{baseUrl}}/staff/bookings/{{bookingId}}/quotes
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{offerV2Key}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{revisionId}}",
+  "expectedRowVersion": 3,
+  "mode": "OFFERED",
+  "prepayVnd": 100000,
+  "termsSnapshot": { "paymentMethods": ["BANK_TRANSFER", "CASH"], "payeeName": "Nhà xe A (Demo)" },
+  "lines": [
+    { "kind": "FARE", "description": "Tiền vé 2 chỗ", "amountVnd": 200000 },
+    { "kind": "SURCHARGE", "description": "Phụ thu cao điểm Tết (demo)", "amountVnd": 50000 },
+    { "kind": "LUGGAGE", "description": "Phí 2 kiện hành lý (demo)", "amountVnd": 30000 }
+  ]
+}
+
+@quoteV2Id = {{offerV2.response.body.currentQuote.quoteId}}
+
+### 3.6 customer1 tries accepting superseded quote v1 (expected: 409 VERSION_CONFLICT)
+POST {{baseUrl}}/bookings/{{bookingId}}/quote-response
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{acceptOldKey}}
+Content-Type: application/json
+
+{
+  "quoteId": "{{quoteV1Id}}",
+  "expectedRowVersion": 4,
+  "action": "ACCEPT",
+  "note": null
+}
+
+### 3.7 customer1 accepts current quote v2 (expected: 200, status=WAITING_CONFIRMATION, confirmationCode=null, dueVnd=280000)
+POST {{baseUrl}}/bookings/{{bookingId}}/quote-response
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{acceptV2Key}}
+Content-Type: application/json
+
+{
+  "quoteId": "{{quoteV2Id}}",
+  "expectedRowVersion": 4,
+  "action": "ACCEPT",
+  "note": null
+}
+
+### ---------------------------------------------------------
+### 4. R03: Edit booking before confirmation invalidates quote & review
+### ---------------------------------------------------------
+PUT {{baseUrl}}/bookings/{{bookingId}}/revisions
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{reviseKey}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 5,
+  "expectedPolicyId": "{{trip1PolicyId}}",
+  "pickupStopId": "{{trip1PickupId}}",
+  "dropoffStopId": "{{trip1DropoffId}}",
+  "contactName": "Khách A",
+  "contactPhone": "0912345678",
+  "seatCount": 2,
+  "passengers": [
+    { "displayName": "Khách A", "ageBand": "ADULT", "isBooker": true },
+    { "displayName": "Bé Minh", "ageBand": "CHILD_UNDER_6", "isBooker": false },
+    { "displayName": "Bé An", "ageBand": "CHILD_6_11", "isBooker": false }
+  ],
+  "luggageItems": [
+    { "pieceCount": 2, "description": "Vali quần áo ~20kg (đã bỏ thùng quà)" }
+  ]
+}
