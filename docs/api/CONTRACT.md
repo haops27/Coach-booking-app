@@ -727,16 +727,31 @@ Tách riêng hoàn toàn khỏi `bookings.status`, `luggageStatus` và `moneySum
 
 ## 13. Hợp đồng Route & Gateway Android Phase 2 (Dev A UI/UX ↔ Dev B Backend + Data)
 
-### 13.1. Route điều hướng Phase 2
-- **Khách (`AppNavHost.kt` — Dev A sở hữu):**
-  - `bookings/new/{tripId}` — tạo yêu cầu đặt chỗ mới (`U08`, `U09`)
-  - `bookings/{bookingId}/edit` — sửa yêu cầu chưa xác nhận (`R03`)
-  - `my-bookings` — tab **Chuyến của tôi** (`U12` giai đoạn 1)
-  - `bookings/{bookingId}` — chi tiết yêu cầu & phản hồi báo giá (`U10`)
-- **Nhà xe (`StaffNavGraph.kt` — Dev A sở hữu):**
-  - `staff/requests` — tab **Yêu cầu** (`N02`)
-  - `staff/requests/{bookingId}` — chi tiết + mở `LuggageReviewDialog` (`N02`, `N03`)
-  - `staff/requests/{bookingId}/quote` — lập/gửi báo giá (`N04`)
+### 13.1. Hợp đồng Route Android — Phase 2
+
+Tài liệu wireframe tương tác & State Matrix tham chiếu: [phase2-booking-quote-wireframes.html](../design/phase2-booking-quote-wireframes.html) (`docs/design/phase2-booking-quote-wireframes.html`).
+
+**Quy ước chung tham số route:**
+- `{tripId}`: `NavType.StringType` (UUID dạng `String`, encode qua `Uri.encode(tripId)` giống `tripDetailRoute` trong `AppNavHost.kt`), khớp 100% với `CreateBookingRequest.tripId`, `BookingTripSnapshotDto.tripId`, `StaffBookingSummaryDto.tripId`.
+- `{bookingId}`: `NavType.StringType` (UUID dạng `String`, encode qua `Uri.encode(bookingId)`), khớp 100% với `BookingSummaryDto.bookingId`, `BookingDetailDto.bookingId`, `StaffBookingSummaryDto.bookingId`, `StaffBookingDetailDto.bookingId`.
+- Làm mới dữ liệu khi quay lại màn chi tiết: các màn chỉnh sửa/tạo báo giá đặt cờ `savedStateHandle["refresh_detail"] = true` trên `previousBackStackEntry` trước khi `popBackStack()` (kết hợp kiểm tra `SessionStamp` theo `AT13`).
+
+#### A. Luồng Hành khách (`AppNavHost.kt` — Dev A sở hữu)
+
+| Route pattern | Màn hình Compose đích | Tham số & kiểu | Điểm vào (Entry point) | Hành vi Backstack |
+|---|---|---|---|---|
+| `bookings/new/{tripId}` | `BookingFormScreen` (chế độ tạo mới, 2 bước · `U08`, `U09`) | `tripId`: `NavType.StringType` (UUID `String`) | Nút **Đặt chỗ** trên `TripDetailScreen` (`trips/{tripId}`). Nếu chưa đăng nhập (`principal == null`) → chuyển `auth/login?redirect=...` rồi quay lại sau khi đăng nhập (`AND01`). | - Bấm Quay lại: `popBackStack()` về `trips/{tripId}` (lưu nháp cục bộ theo `ownerAuthSubject`).<br>- Sau khi gửi yêu cầu (`POST /bookings` được tiếp nhận): `navigate("bookings/${Uri.encode(bookingId)}") { popUpTo("bookings/new/{tripId}") { inclusive = true }; launchSingleTop = true }` để không quay lại form đã gửi. |
+| `bookings/{bookingId}/edit` | `BookingFormScreen` (chế độ sửa yêu cầu `R03`, 2 bước) | `bookingId`: `NavType.StringType` (UUID `String`) | Nút **Sửa yêu cầu (R03)** trên `BookingDetailScreen` (`bookings/{bookingId}`) khi đơn còn trạng thái cho phép sửa. | - Bấm Quay lại: `popBackStack()` về `bookings/{bookingId}`.<br>- Sau khi gửi phiên bản mới (`PUT /bookings/{bookingId}/revisions`): gắn cờ `refresh_detail = true` trên `previousBackStackEntry` rồi `popBackStack()` về `bookings/{bookingId}` để tải lại dữ liệu mới nhất. |
+| `my-bookings` | `MyBookingsScreen` (Tab **Chuyến của tôi** · `U12` giai đoạn 1) | Không có tham số | Bottom bar tab **Chuyến tôi** (`ROUTE_MY_BOOKINGS`) qua `navigateTab`. | - Chuẩn tab gốc `AppNavHost`: `popUpTo(findStartDestination().id) { saveState = true }`, `launchSingleTop = true`, `restoreState = true`.<br>- Khi đăng xuất (`C02`): xóa toàn bộ backstack về `trips/search` (`popUpTo(0) { inclusive = true }`). |
+| `bookings/{bookingId}` | `BookingDetailScreen` (kèm Dialog xác nhận đồng ý báo giá · `U10`, `R03`) | `bookingId`: `NavType.StringType` (UUID `String`) | - Chọn card đơn trên `MyBookingsScreen` (`my-bookings`).<br>- Điều hướng sau khi tạo đơn mới từ `bookings/new/{tripId}` hoặc sau đối soát `UNKNOWN` (`SD08`). | - Bấm Quay lại: `popBackStack()` về màn trước (`my-bookings` hoặc `trips/{tripId}`).<br>- Khi quay lại từ `bookings/{bookingId}/edit` có cờ `refresh_detail = true`: tự động gọi lại `getBookingDetail(bookingId)` và xóa cờ. |
+
+#### B. Luồng Nhà xe (`StaffNavGraph.kt` — Dev A sở hữu)
+
+| Route pattern | Màn hình Compose đích | Tham số & kiểu | Điểm vào (Entry point) | Hành vi Backstack |
+|---|---|---|---|---|
+| `staff/requests` | `StaffRequestListScreen` (Tab **Yêu cầu** · `N02`) | Không có tham số | Bottom bar tab **Yêu cầu** trong `StaffNavGraph` (`STAFF_REQUESTS_ROUTE`, `launchSingleTop = true`). | - Chuyển tab trong khu vực Nhà xe giữ `launchSingleTop = true`; chọn tab **Chuyến xe** thực hiện `popBackStack(STAFF_TRIPS_ROUTE, false)`.<br>- Khi nhận `403 FORBIDDEN` (bị thu hồi quyền) và bấm chuyển về Hành khách → gọi `onSwitchToCustomerMode()`. |
+| `staff/requests/{bookingId}` | `StaffRequestDetailScreen` + `LuggageReviewDialog` (`N02`, `N03`) | `bookingId`: `NavType.StringType` (UUID `String`) | Chọn card yêu cầu trên `StaffRequestListScreen` (`staff/requests`). | - Bấm Quay lại: `popBackStack()` về `staff/requests`.<br>- `LuggageReviewDialog` mở dạng modal trong cùng màn (không tạo route riêng); sau khi lưu review cập nhật trực tiếp state.<br>- Khi quay lại từ `staff/requests/{bookingId}/quote` có cờ `refresh_detail = true`: tự động gọi lại `getBookingDetail(bookingId)` và xóa cờ. |
+| `staff/requests/{bookingId}/quote` | `QuoteBuilderScreen` (`N04`) | `bookingId`: `NavType.StringType` (UUID `String`) | Nút **Lập / Gửi báo giá** trên `StaffRequestDetailScreen` (chỉ mở khi `myPermissions.canReview == true` và đã có review `ACCEPTED`). | - Bấm Quay lại: `popBackStack()` về `staff/requests/{bookingId}`.<br>- Sau khi lưu nháp (`DRAFT`) hoặc gửi báo giá (`OFFERED`): gắn cờ `refresh_detail = true` trên `previousBackStackEntry` rồi `popBackStack()` về `staff/requests/{bookingId}` để cập nhật phiên bản báo giá và `rowVersion` mới nhất. |
 
 ### 13.2. Skeleton Gateway interfaces (Dev B tạo sẵn ở Chặng 2.0)
 - `android/app/src/main/java/com/veque/android/core/operation/OperationLookupModels.kt`

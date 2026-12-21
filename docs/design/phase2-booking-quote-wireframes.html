@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Về Quê — Phase 2 Booking &amp; Quote Wireframes (360px · Interactive)</title>
+<style>
+  :root {
+    --navy-50: #F0F6FC; --navy-100: #DCEAF7; --navy-200: #B9D4EE;
+    --navy-400: #4B89C4; --navy-600: #165A96; --navy-700: #0F4C81;
+    --navy-800: #0B3A63; --navy-900: #072744;
+    --slate-0: #FFFFFF; --slate-50: #F8FAFC; --slate-100: #F1F5F9;
+    --slate-200: #E2E8F0; --slate-300: #CBD5E1; --slate-400: #94A3B8;
+    --slate-500: #64748B; --slate-600: #475569; --slate-700: #334155;
+    --slate-800: #1E293B; --slate-900: #0F172A; --slate-950: #0B1120;
+    --emerald-100: #D1FAE5; --emerald-300: #6EE7B7; --emerald-700: #047857; --emerald-900: #064E3B;
+    --amber-100: #FEF3C7; --amber-300: #FCD34D; --amber-700: #B45309; --amber-900: #78350F;
+    --sky-100: #E0F2FE; --sky-300: #7DD3FC; --sky-700: #0369A1; --sky-900: #0C4A6E;
+    --red-100: #FEE2E2; --red-300: #FCA5A5; --red-700: #B91C1C; --red-900: #7F1D1D;
+
+    --bg-canvas: var(--slate-50);
+    --bg-surface: var(--slate-0);
+    --bg-subtle: var(--slate-100);
+    --primary: var(--navy-700);
+    --primary-pressed: var(--navy-800);
+    --on-primary: var(--slate-0);
+    --primary-container: var(--navy-100);
+    --on-primary-container: var(--navy-900);
+    --text-primary: var(--slate-900);
+    --text-secondary: var(--slate-600);
+    --text-tertiary: var(--slate-500);
+    --border: var(--slate-200);
+    --border-strong: var(--slate-300);
+    --success-bg: var(--emerald-100); --success-fg: var(--emerald-700);
+    --warning-bg: var(--amber-100); --warning-fg: var(--amber-700);
+    --info-bg: var(--sky-100); --info-fg: var(--sky-700);
+    --error-bg: var(--red-100); --error-fg: var(--red-700);
+    --neutral-bg: var(--slate-200); --neutral-fg: var(--slate-700);
+    --shadow-card: 0 2px 8px rgba(15,23,42,0.06);
+    --shadow-bar: 0 -2px 10px rgba(15,23,42,0.08);
+  }
+  [data-theme="dark"] {
+    --bg-canvas: var(--slate-950);
+    --bg-surface: var(--slate-900);
+    --bg-subtle: var(--slate-800);
+    --primary: var(--navy-400);
+    --primary-pressed: var(--navy-200);
+    --on-primary: var(--navy-900);
+    --primary-container: var(--navy-800);
+    --on-primary-container: var(--navy-100);
+    --text-primary: var(--slate-50);
+    --text-secondary: var(--slate-400);
+    --text-tertiary: var(--slate-500);
+    --border: var(--slate-700);
+    --border-strong: var(--slate-600);
+    --success-bg: var(--emerald-900); --success-fg: var(--emerald-300);
+    --warning-bg: var(--amber-900); --warning-fg: var(--amber-300);
+    --info-bg: var(--sky-900); --info-fg: var(--sky-300);
+    --error-bg: var(--red-900); --error-fg: var(--red-300);
+    --neutral-bg: var(--slate-800); --neutral-fg: var(--slate-300);
+    --shadow-card: 0 2px 10px rgba(0,0,0,0.45);
+    --shadow-bar: 0 -2px 12px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg-canvas); color: var(--text-primary);
+    line-height: 1.45; transition: background .2s, color .2s;
+  }
+  button, input, select, textarea { font-family: inherit; }
+
+  /* Shell & Toolbar */
+  .page { max-width: 1460px; margin: 0 auto; padding: 20px 20px 80px; }
+  .hero {
+    background: var(--navy-700); color: #fff; border-radius: 18px;
+    padding: 22px 26px; display: flex; flex-wrap: wrap; gap: 16px;
+    justify-content: space-between; align-items: flex-end; margin-bottom: 16px;
+  }
+  .hero-tag {
+    display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .4px;
+    padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16);
+  }
+  .hero h1 { font-size: 24px; line-height: 32px; font-weight: 700; margin: 8px 0 4px; }
+  .hero p { font-size: 14px; color: #DCEAF7; max-width: 800px; }
+  .hero-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ctrl-btn {
+    border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff;
+    padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;
+    min-height: 48px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,.22); }
+  .ctrl-btn.active { background: #fff; color: var(--navy-800); border-color: #fff; }
+
+  .toolbar {
+    position: sticky; top: 8px; z-index: 40;
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 20px; box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .4px; margin-right: 4px; }
+  .nav-pill-btn {
+    border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
+    padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    min-height: 48px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .nav-pill-btn:hover { border-color: var(--primary); }
+  .nav-pill-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .state-btn {
+    border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-primary);
+    padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    min-height: 48px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .state-btn.active { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
+
+  /* Workspace Layout */
+  .workspace { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .phone-col { width: 360px; max-width: 100%; flex-shrink: 0; }
+  .inspector-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 16px; }
+  .panel {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 12px;
+  }
+  .panel h2 { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+  .panel h3 { font-size: 15px; font-weight: 700; color: var(--primary); }
+  .panel p, .panel li { font-size: 13.5px; color: var(--text-secondary); }
+  .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .route-tag {
+    display: inline-block; font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+    background: var(--bg-subtle); color: var(--primary); border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 6px;
+  }
+
+  /* Phone 360px Frame */
+  .phone {
+    width: 360px; max-width: 100%; min-height: 760px; background: var(--bg-canvas);
+    border: 2px solid var(--border-strong); border-radius: 26px; overflow: hidden;
+    display: flex; flex-direction: column; position: relative;
+    box-shadow: 0 12px 30px rgba(15,23,42,.14);
+    font-size: 14px;
+  }
+  .phone.font150 { font-size: 21px; }
+  .phone * { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+
+  .statusbar {
+    min-height: 24px; padding: 4px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.78em; font-weight: 600; background: var(--bg-surface); color: var(--text-secondary);
+  }
+  .appbar {
+    min-height: 56px; background: var(--bg-surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 4px 10px 4px 6px; gap: 6px; flex-wrap: wrap;
+  }
+  .appbar-title { font-size: 1.15em; font-weight: 600; flex: 1; min-width: 140px; line-height: 1.3; }
+  .icon-btn {
+    min-width: 48px; min-height: 48px; border-radius: 999px; border: none; background: transparent;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    color: var(--text-primary); font-size: 1.2em; flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--bg-subtle); }
+  .screen-body {
+    flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .botnav {
+    min-height: 68px; background: var(--bg-surface); border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-bar); display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px;
+  }
+  .nav-item {
+    min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; font-size: 0.72em; color: var(--text-secondary); font-weight: 500; text-align: center;
+    border: none; background: transparent; cursor: pointer; padding: 4px 2px;
+  }
+  .nav-item.active { color: var(--primary); font-weight: 700; }
+  .nav-pill { padding: 2px 10px; border-radius: 999px; font-size: 1.05em; }
+  .nav-item.active .nav-pill { background: var(--primary-container); color: var(--on-primary-container); }
+
+  /* Phase 1 Design System Primitives (strict >= 48px touch targets) */
+  .btn {
+    min-height: 48px; border-radius: 10px; padding: 10px 14px; font-size: 0.95em; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    border: none; cursor: pointer; text-align: center; line-height: 1.25;
+  }
+  .btn-primary { background: var(--primary); color: var(--on-primary); }
+  .btn-secondary { background: var(--primary-container); color: var(--on-primary-container); }
+  .btn-outline { background: var(--bg-surface); color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-text { background: transparent; color: var(--primary); width: auto; padding: 8px 12px; }
+  .btn-danger { background: var(--error-bg); color: var(--error-fg); }
+  .btn:disabled, .btn-disabled {
+    background: var(--neutral-bg); color: var(--text-tertiary); border-color: transparent;
+    cursor: not-allowed; opacity: .88;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-row > .btn { flex: 1 1 130px; }
+  .phone.font150 .btn-row { flex-direction: column; }
+  .phone.font150 .btn-row > .btn { flex: 1 1 auto; width: 100%; }
+
+  .badge {
+    display: inline-flex; align-items: center; font-size: 0.8em; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; line-height: 1.25;
+  }
+  .b-success { background: var(--success-bg); color: var(--success-fg); }
+  .b-warning { background: var(--warning-bg); color: var(--warning-fg); }
+  .b-info { background: var(--info-bg); color: var(--info-fg); }
+  .b-error { background: var(--error-bg); color: var(--error-fg); }
+  .b-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+
+  .banner {
+    border-radius: 10px; padding: 12px 13px; font-size: 0.88em; line-height: 1.4;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .bn-warning { background: var(--warning-bg); color: var(--warning-fg); }
+  .bn-error { background: var(--error-bg); color: var(--error-fg); }
+  .bn-info { background: var(--info-bg); color: var(--info-fg); }
+  .bn-success { background: var(--success-bg); color: var(--success-fg); }
+
+  .card {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-card);
+  }
+  .card-subtle { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .phone.font150 .row-between.stack-150 { flex-direction: column; align-items: flex-start; }
+  .divider { height: 1px; background: var(--border); width: 100%; }
+  .price { font-size: 1.2em; font-weight: 700; color: var(--primary); }
+  .caption { font-size: 0.82em; color: var(--text-secondary); line-height: 1.38; }
+  .section-kicker { font-size: 0.78em; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .3px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 0.88em; font-weight: 600; color: var(--text-primary); }
+  .input-el, .select-el, .textarea-el {
+    width: 100%; min-height: 48px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--bg-surface); color: var(--text-primary); padding: 10px 12px; font-size: 0.95em;
+  }
+  .textarea-el { min-height: 76px; resize: vertical; }
+  .input-el.error, .select-el.error { border: 1.5px solid var(--error-fg); }
+  .helper { font-size: 0.8em; color: var(--text-secondary); }
+  .helper.err { color: var(--error-fg); font-weight: 600; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 48px; padding: 8px 12px; border-radius: 999px; font-size: 0.85em; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-secondary);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .chip.active { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
+
+  .check-row {
+    min-height: 48px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+    font-size: 0.9em; padding: 6px 4px;
+  }
+  .check-row input[type="checkbox"], .check-row input[type="radio"] {
+    width: 22px; height: 22px; accent-color: var(--primary); flex-shrink: 0;
+  }
+
+  .stepper { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .step-btn {
+    min-width: 48px; min-height: 48px; border-radius: 10px; border: 1.5px solid var(--primary);
+    background: var(--bg-surface); color: var(--primary); font-size: 1.2em; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .step-btn:disabled { border-color: var(--border); color: var(--text-tertiary); cursor: not-allowed; }
+  .step-val { font-size: 1.15em; font-weight: 700; min-width: 36px; text-align: center; }
+
+  /* 4 Independent Statuses Grid (BR01, BR02) */
+  .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .phone.font150 .status-grid { grid-template-columns: 1fr; }
+  .status-tile {
+    background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .status-tile-label { font-size: 0.74em; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; }
+
+  /* Progress & Skeleton */
+  .prog-track { height: 8px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+  .skel { height: 16px; border-radius: 6px; background: var(--neutral-bg); opacity: .7; }
+  .skel.lg { height: 24px; width: 65%; }
+  .skel.card-sk { height: 96px; border-radius: 12px; }
+
+  /* Modal inside phone */
+  .modal-overlay {
+    position: absolute; inset: 0; z-index: 25; background: rgba(15,23,42,.62);
+    display: none; align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-height: 92%; overflow-y: auto; background: var(--bg-surface);
+    border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 14px 36px rgba(0,0,0,.3);
+  }
+
+  /* Overview Flow & State Matrix */
+  .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .flow-lane { display: flex; flex-direction: column; gap: 10px; }
+  .flow-node {
+    background: var(--bg-subtle); border: 1.5px solid var(--primary); border-radius: 10px;
+    padding: 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+  }
+  .flow-node:hover { background: var(--primary-container); }
+  .flow-node.staff { border-color: var(--warning-fg); }
+  .flow-arrow { text-align: center; font-weight: 700; color: var(--text-tertiary); font-size: 14px; }
+  .matrix-wrap { overflow-x: auto; }
+  table.matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.matrix th, table.matrix td {
+    border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top;
+  }
+  table.matrix th { background: var(--bg-subtle); font-weight: 700; color: var(--text-primary); }
+
+  .variant-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .var-btn {
+    min-height: 48px; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-primary); cursor: pointer;
+  }
+  .var-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div>
+      <span class="hero-tag">VỀ QUÊ · PHASE 2 · CHẶNG 2.0 (AB2.3)</span>
+      <h1>Booking &amp; Quote Interactive Wireframes (360 px)</h1>
+      <p>Kế thừa 100% Design System Phase 1 (Transit Navy <strong>#0F4C81</strong>, Roboto, vùng chạm ≥ <strong>48 px</strong>, tiền nguyên VND, giờ 24h <code>Asia/Ho_Chi_Minh</code>). Bao gồm 6 màn hình + 1 dialog + State Matrix cho cả luồng Hành khách và Nhà xe.</p>
+    </div>
+    <div class="hero-controls">
+      <button class="ctrl-btn" id="scaleBtn" onclick="toggleFontScale()">Aa Cỡ chữ: 100%</button>
+      <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
+    </div>
+  </header>
+
+  <!-- STICKY TESTING TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <span class="toolbar-label">Màn hình:</span>
+      <button class="nav-pill-btn active" data-screen="overview" onclick="selectScreen('overview')">00 · Luồng &amp; State Matrix</button>
+      <button class="nav-pill-btn" data-screen="booking-form" onclick="selectScreen('booking-form')">01 · BookingForm</button>
+      <button class="nav-pill-btn" data-screen="my-bookings" onclick="selectScreen('my-bookings')">02 · MyBookings</button>
+      <button class="nav-pill-btn" data-screen="booking-detail" onclick="selectScreen('booking-detail')">03 · BookingDetail</button>
+      <button class="nav-pill-btn" data-screen="staff-list" onclick="selectScreen('staff-list')">04 · StaffRequestList</button>
+      <button class="nav-pill-btn" data-screen="staff-detail" onclick="selectScreen('staff-detail')">05 · StaffRequestDetail</button>
+      <button class="nav-pill-btn" data-screen="quote-builder" onclick="selectScreen('quote-builder')">06 · QuoteBuilder</button>
+    </div>
+    <div class="toolbar-row" id="globalStateRow">
+      <span class="toolbar-label">Trạng thái màn:</span>
+      <button class="state-btn active" data-state="normal" onclick="setGlobalState('normal')">Normal (Happy Path)</button>
+      <button class="state-btn" data-state="loading" onclick="setGlobalState('loading')">Loading</button>
+      <button class="state-btn" data-state="empty" onclick="setGlobalState('empty')">Empty</button>
+      <button class="state-btn" data-state="error" onclick="setGlobalState('error')">Error + Retry</button>
+      <button class="state-btn" data-state="offline" onclick="setGlobalState('offline')">Offline (fetchedAt)</button>
+    </div>
+  </div>
+
+  <!-- VIEW 0: OVERVIEW FLOW & STATE MATRIX -->
+  <section id="view-overview">
+    <div class="panel" style="margin-bottom:20px">
+      <h2>Sơ đồ điều hướng 6 màn hình + 7 route Android (Phase 2)</h2>
+      <p>Bấm trực tiếp vào từng nút màn hình bên dưới để mở khung preview tương tác <code>360px</code>.</p>
+      <div class="flow-grid">
+        <div class="flow-lane">
+          <h3>Luồng Hành khách (<code>AppNavHost.kt</code>)</h3>
+          <div class="flow-node" onclick="selectScreen('booking-form')">
+            <strong>1. BookingFormScreen (2 bước)</strong>
+            <div><span class="route-tag">bookings/new/{tripId}</span> <span class="route-tag">bookings/{bookingId}/edit</span></div>
+            <span class="caption">U08, U09, R03 · Nháp Room theo tài khoản · Chưa phải vé, chưa giữ chỗ</span>
+          </div>
+          <div class="flow-arrow">↓ Gửi yêu cầu (Idempotency-Key + SD08)</div>
+          <div class="flow-node" onclick="selectScreen('my-bookings')">
+            <strong>2. MyBookingsScreen (Tab Chuyến của tôi)</strong>
+            <div><span class="route-tag">my-bookings</span></div>
+            <span class="caption">U12 giai đoạn 1 · 3 bộ lọc · OfflineFreshnessBanner · Nhắc đối soát UNKNOWN</span>
+          </div>
+          <div class="flow-arrow">↓ Mở chi tiết yêu cầu</div>
+          <div class="flow-node" onclick="selectScreen('booking-detail')">
+            <strong>3. BookingDetailScreen + Dialog đồng ý báo giá</strong>
+            <div><span class="route-tag">bookings/{bookingId}</span></div>
+            <span class="caption">U10, R03 · 4 trạng thái tách biệt · Hành lý từng nhóm · Báo giá v{n} &amp; lịch sử SUPERSEDED</span>
+          </div>
+        </div>
+
+        <div class="flow-lane">
+          <h3>Luồng Nhà xe (<code>StaffNavGraph.kt</code>)</h3>
+          <div class="flow-node staff" onclick="selectScreen('staff-list')">
+            <strong>4. StaffRequestListScreen (Tab Yêu cầu)</strong>
+            <div><span class="route-tag">staff/requests</span></div>
+            <span class="caption">N02 · Lọc theo chuyến, trạng thái, tìm mã/tên/SĐT · Trạng thái 403 FORBIDDEN</span>
+          </div>
+          <div class="flow-arrow">↓ Chọn yêu cầu trong phạm vi quyền</div>
+          <div class="flow-node staff" onclick="selectScreen('staff-detail')">
+            <strong>5. StaffRequestDetailScreen + LuggageReviewDialog</strong>
+            <div><span class="route-tag">staff/requests/{bookingId}</span></div>
+            <span class="caption">N02, N03 · Sức chứa hiện tại · Khóa nút khi canReview = false · Duyệt từng nhóm hành lý</span>
+          </div>
+          <div class="flow-arrow">↓ Sau khi có review ACCEPTED cho current_revision_id</div>
+          <div class="flow-node staff" onclick="selectScreen('quote-builder')">
+            <strong>6. QuoteBuilderScreen</strong>
+            <div><span class="route-tag">staff/requests/{bookingId}/quote</span></div>
+            <span class="caption">N04 · Dòng FARE / SURCHARGE / LUGGAGE · Lưu nháp (DRAFT) vs Gửi khách (OFFERED)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>State Matrix — 6 màn hình Phase 2 (BR01, BR02, SD08, SD09, AT02, AT07, AT08)</h2>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Màn hình / Route</th>
+              <th>Normal (Happy Path)</th>
+              <th>Loading</th>
+              <th>Empty</th>
+              <th>Error + Retry</th>
+              <th>Offline (`fetchedAt`)</th>
+              <th>Ràng buộc đặc thù</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. BookingFormScreen</strong><br><code>bookings/new/{tripId}</code><br><code>bookings/{id}/edit</code></td>
+              <td>2 bước: nhập điểm đón/trả, liên hệ, hành khách, số chỗ độc lập, hành lý → xem lại &amp; gửi.</td>
+              <td>Skeleton tải chuyến/chính sách hoặc nút <code>Đang gửi…</code> vô hiệu hóa chống bấm lặp.</td>
+              <td>Chuyến không có điểm đón/trả khả dụng → nút quay lại chọn chuyến khác.</td>
+              <td><strong>Giữ nguyên dữ liệu hợp lệ đã nhập</strong>, tô đỏ lỗi theo trường + banner lỗi + nút thử lại.</td>
+              <td><code>OfflineFreshnessBanner</code> + cho phép tiếp tục nhập &amp; lưu nháp cục bộ (<code>Chưa gửi</code>).</td>
+              <td>Cảnh báo chưa phải vé; chế độ <code>R03</code> cảnh báo hủy báo giá cũ; trạng thái gửi <code>SD08</code> (<code>Chưa gửi</code>/<code>Đang gửi</code>/<code>Chưa xác định</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>2. MyBookingsScreen</strong><br><code>my-bookings</code></td>
+              <td>3 bộ lọc Đang xử lý / Đã xác nhận / Đã kết thúc; card phân biệt rõ yêu cầu chưa giữ chỗ vs vé đã xác nhận.</td>
+              <td>3 card skeleton giữ khung bố cục.</td>
+              <td>Empty state theo từng bộ lọc + nút tìm chuyến mới.</td>
+              <td>Banner lỗi kết nối + nút tải lại; giữ cache nếu có.</td>
+              <td><code>OfflineFreshnessBanner</code> kèm <code>fetchedAt</code> + banner nhắc đối soát nếu còn thao tác <code>UNKNOWN</code>.</td>
+              <td>Không thiết kế card chờ duyệt/chờ khách/chờ xác nhận giống vé đã xác nhận.</td>
+            </tr>
+            <tr>
+              <td><strong>3. BookingDetailScreen</strong><br><code>bookings/{bookingId}</code></td>
+              <td>4 trạng thái tách biệt, điểm đón/trả chữ, duyệt từng nhóm hành lý, báo giá v{n} + lịch sử <code>SUPERSEDED</code> + Dialog xác nhận.</td>
+              <td>Skeleton 4 khối trạng thái + thẻ báo giá.</td>
+              <td>Không tìm thấy đơn (<code>404</code>) → nút về danh sách.</td>
+              <td>Lỗi phiên bản (<code>409 VERSION_CONFLICT</code>) yêu cầu tải bản mới nhất trước khi thao tác lại.</td>
+              <td><code>OfflineFreshnessBanner</code> kèm <code>fetchedAt</code>; khóa nút ghi khi ngoại tuyến.</td>
+              <td>Dòng phí <code>null</code> hiện <strong>Chưa xác định</strong> và khóa nút Đồng ý báo giá.</td>
+            </tr>
+            <tr>
+              <td><strong>4. StaffRequestListScreen</strong><br><code>staff/requests</code></td>
+              <td>Lọc chuyến, chip trạng thái, ô tìm mã/tên/SĐT, danh sách đơn thuộc phạm vi.</td>
+              <td>Skeleton danh sách đơn nhà xe.</td>
+              <td>Không có yêu cầu khớp bộ lọc + nút xóa bộ lọc.</td>
+              <td>Banner lỗi tải + nút thử lại; nhánh riêng <strong>403 FORBIDDEN</strong> khi bị thu hồi quyền.</td>
+              <td><code>OfflineFreshnessBanner</code> kèm <code>fetchedAt</code> + nhắc dữ liệu có thể đã thay đổi.</td>
+              <td>Kiểm tra quyền thực tế từ server; không tin filter để nới phạm vi.</td>
+            </tr>
+            <tr>
+              <td><strong>5. StaffRequestDetailScreen</strong><br><code>staff/requests/{id}</code><br>+ <code>LuggageReviewDialog</code></td>
+              <td>Thông tin khách, sức chứa chuyến, hành khách, hành lý, lịch sử revision/review/quote, mở dialog duyệt.</td>
+              <td>Skeleton chi tiết đơn + nút hành động vô hiệu hóa.</td>
+              <td>Không tìm thấy đơn hoặc ngoài phạm vi.</td>
+              <td>Banner lỗi xung đột phiên bản/kết nối + nút tải lại.</td>
+              <td><code>OfflineFreshnessBanner</code> kèm <code>fetchedAt</code>; khóa nút duyệt/báo giá.</td>
+              <td>Banner <em>Duyệt ở bước này chưa phân bổ chỗ</em>; khóa nút khi <code>canReview = false</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>6. QuoteBuilderScreen</strong><br><code>staff/requests/{id}/quote</code></td>
+              <td>Dòng <code>FARE</code>/<code>SURCHARGE</code>/<code>LUGGAGE</code> động, <code>prepayVnd</code>, xem trước Tổng/Còn lại, nút Lưu nháp &amp; Gửi báo giá.</td>
+              <td>Trạng thái đang lưu/gửi báo giá, chống bấm lặp.</td>
+              <td>Chưa có dòng phí → nút thêm dòng phí.</td>
+              <td>Giữ nguyên các dòng đã nhập, báo lỗi trường (ví dụ <code>prepayVnd &gt; totalVnd</code>) + thử lại.</td>
+              <td><code>OfflineFreshnessBanner</code> kèm <code>fetchedAt</code>; khóa nút gửi báo giá.</td>
+              <td>Dòng trống hiện <strong>Chưa xác định</strong>; cho Lưu nháp (<code>DRAFT</code>), khóa Gửi (<code>OFFERED</code>) kèm lý do.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE PHONE WORKSPACE (SCREENS 1..6) -->
+  <section id="view-phone" class="workspace hidden">
+    <div class="phone-col">
+      <div class="phone" id="phoneFrame">
+        <div class="statusbar">
+          <span>10:18</span>
+          <span id="statusNet">Wi-Fi · 86%</span>
+        </div>
+        <div class="appbar" id="phoneAppBar"></div>
+        <div class="screen-body" id="phoneBody"></div>
+        <div class="botnav" id="phoneBotNav"></div>
+        <!-- Modal overlay inside 360px frame -->
+        <div class="modal-overlay" id="phoneModal" onclick="if(event.target===this) closeModal()">
+          <div class="modal-sheet" id="phoneModalContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inspector-col">
+      <div class="panel" id="inspectorVariants"></div>
+      <div class="panel" id="inspectorChecklist"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ================= STATE =================
+const app = {
+  screen: 'overview',
+  globalState: 'normal', // normal | loading | empty | error | offline
+  font150: false,
+  dark: false,
+
+  // Screen 1: BookingForm
+  bfStep: 1,
+  bfMode: 'create', // create | edit
+  bfSendState: 'NOT_SENT', // NOT_SENT | SENDING | UNKNOWN
+  bfPickupId: 's1',
+  bfDropoffId: 's3',
+  bfContactName: 'Nguyễn Thị Hương',
+  bfContactPhone: '0912345678',
+  bfSeatCount: 2,
+  bfPassengers: [
+    { name: 'Nguyễn Thị Hương', ageBand: 'ADULT', isBooker: true },
+    { name: 'Bé Minh', ageBand: 'CHILD_UNDER_6', isBooker: false },
+    { name: 'Bé An', ageBand: 'CHILD_6_11', isBooker: false }
+  ],
+  bfNoLuggage: false,
+  bfLuggage: [
+    { pieces: 2, desc: 'Vali quần áo ~20kg' },
+    { pieces: 1, desc: 'Thùng quà Tết (bánh kẹo)' }
+  ],
+
+  // Screen 2: MyBookings
+  mbBucket: 'ACTIVE', // ACTIVE | CONFIRMED | HISTORY
+  mbHasUnknown: true,
+
+  // Screen 3: BookingDetail
+  bdQuoteMode: 'complete', // complete | incomplete
+  bdShowHistory: false,
+  bdShowEditReq: false,
+  bdEditReqNote: '',
+
+  // Screen 4: StaffRequestList
+  srTrip: 'ALL',
+  srStatus: 'ALL',
+  srQuery: '',
+  srForbidden: false,
+
+  // Screen 5: StaffRequestDetail + LuggageReviewDialog
+  sdCanReview: true,
+  sdReviewDecision: 'ACCEPTED',
+  sdReviewReason: '',
+  sdLuggageDecisions: [
+    { id: 'l1', label: 'Vali quần áo ~20kg', total: 2, decision: 'ACCEPTED', accepted: 2, note: '' },
+    { id: 'l2', label: 'Thùng xốp đặc sản', total: 2, decision: 'PARTIAL', accepted: 1, note: 'Khoang gầm chỉ nhận 1 thùng lớn' },
+    { id: 'l3', label: 'Thùng quà Tết cồng kềnh', total: 1, decision: 'REJECTED', accepted: 0, note: 'Vượt kích thước khoang hành lý' }
+  ],
+
+  // Screen 6: QuoteBuilder
+  qbLines: [
+    { kind: 'FARE', desc: 'Tiền vé 2 chỗ', amount: '200000' },
+    { kind: 'SURCHARGE', desc: 'Phụ thu cao điểm Tết (demo)', amount: '50000' },
+    { kind: 'LUGGAGE', desc: 'Phí 2 kiện hành lý (demo)', amount: '30000' }
+  ],
+  qbPrepay: '100000',
+  qbLastActionNote: ''
+};
+
+const STOPS = [
+  { id: 's1', seq: 1, name: 'Bến xe Miền Đông mới', addr: '501 Hoàng Hữu Nam, TP Thủ Đức', canPickup: true, canDropoff: false },
+  { id: 's2', seq: 2, name: 'Ngã tư Bình Phước', addr: 'QL13, Hiệp Bình Phước, TP Thủ Đức', canPickup: true, canDropoff: false },
+  { id: 's3', seq: 3, name: 'Bến xe Bắc Vinh', addr: 'Đường Thăng Long, Nghi Kim, TP Vinh', canPickup: false, canDropoff: true },
+  { id: 's4', seq: 4, name: 'Ngã tư Diễn Châu', addr: 'QL1A, Thị trấn Diễn Châu, Nghệ An', canPickup: false, canDropoff: true }
+];
+
+const AGE_BANDS = {
+  ADULT: 'Người lớn',
+  CHILD_UNDER_6: 'Trẻ em dưới 6 tuổi',
+  CHILD_6_11: 'Trẻ em 6–11 tuổi',
+  SENIOR: 'Người cao tuổi'
+};
+
+// ================= FORMATTERS =================
+function formatVnd(num) {
+  if (num === null || num === undefined || num === '' || Number.isNaN(Number(num))) return 'Chưa xác định';
+  const n = Math.trunc(Number(num));
+  const neg = n < 0;
+  const s = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (neg ? '-' : '') + s + ' đ';
+}
+
+function parseIntOrNull(raw) {
+  const cleaned = String(raw ?? '').replace(/[^0-9]/g, '');
+  if (!cleaned) return null;
+  return parseInt(cleaned, 10);
+}
+
+function offlineBannerHtml() {
+  return `<div class="banner bn-warning">📶 <span><strong>Ngoại tuyến ·</strong> Dữ liệu tải lúc 10:15, 21/12/2026. Thông tin có thể đã thay đổi.</span></div>`;
+}
+
+// ================= CONTROLS =================
+function toggleFontScale() {
+  app.font150 = !app.font150;
+  document.getElementById('phoneFrame').classList.toggle('font150', app.font150);
+  const btn = document.getElementById('scaleBtn');
+  btn.classList.toggle('active', app.font150);
+  btn.textContent = app.font150 ? 'Aa Cỡ chữ: 150%' : 'Aa Cỡ chữ: 100%';
+}
+
+function toggleTheme() {
+  app.dark = !app.dark;
+  document.documentElement.setAttribute('data-theme', app.dark ? 'dark' : '');
+  const btn = document.getElementById('themeBtn');
+  btn.classList.toggle('active', app.dark);
+  btn.textContent = app.dark ? '☀ Light Mode' : '🌙 Dark Mode';
+}
+
+function selectScreen(id) {
+  app.screen = id;
+  closeModal();
+  document.querySelectorAll('.nav-pill-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === id));
+  const isOverview = id === 'overview';
+  document.getElementById('view-overview').classList.toggle('hidden', !isOverview);
+  document.getElementById('view-phone').classList.toggle('hidden', isOverview);
+  document.getElementById('globalStateRow').classList.toggle('hidden', isOverview);
+  if (!isOverview) render();
+}
+
+function setGlobalState(st) {
+  app.globalState = st;
+  closeModal();
+  document.querySelectorAll('.state-btn').forEach(b => b.classList.toggle('active', b.dataset.state === st));
+  render();
+}
+
+function openModal(html) {
+  document.getElementById('phoneModalContent').innerHTML = html;
+  document.getElementById('phoneModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('phoneModal').classList.remove('open');
+}
+
+// ================= RENDER DISPATCH =================
+function render() {
+  const activeEl = document.activeElement;
+  const activeId = activeEl && activeEl.id ? activeEl.id : null;
+  const selStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+
+  document.getElementById('statusNet').textContent = app.globalState === 'offline' ? 'Ngoại tuyến' : 'Wi-Fi · 86%';
+  const appBar = document.getElementById('phoneAppBar');
+  const body = document.getElementById('phoneBody');
+  const botNav = document.getElementById('phoneBotNav');
+  const variants = document.getElementById('inspectorVariants');
+  const checklist = document.getElementById('inspectorChecklist');
+
+  botNav.classList.add('hidden');
+  botNav.innerHTML = '';
+
+  if (app.screen === 'booking-form') renderBookingForm(appBar, body, variants, checklist);
+  else if (app.screen === 'my-bookings') renderMyBookings(appBar, body, botNav, variants, checklist);
+  else if (app.screen === 'booking-detail') renderBookingDetail(appBar, body, variants, checklist);
+  else if (app.screen === 'staff-list') renderStaffList(appBar, body, botNav, variants, checklist);
+  else if (app.screen === 'staff-detail') renderStaffDetail(appBar, body, variants, checklist);
+  else if (app.screen === 'quote-builder') renderQuoteBuilder(appBar, body, variants, checklist);
+
+  if (activeId) {
+    const restored = document.getElementById(activeId);
+    if (restored) {
+      restored.focus();
+      if (selStart !== null && typeof restored.setSelectionRange === 'function') {
+        restored.setSelectionRange(selStart, selStart);
+      }
+    }
+  }
+}
+
+// ================= 1. BOOKING FORM SCREEN =================
+function renderBookingForm(appBar, body, variants, checklist) {
+  const isEdit = app.bfMode === 'edit';
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="selectScreen('overview')">‹</button>
+    <span class="appbar-title">${isEdit ? 'Sửa yêu cầu (R03)' : 'Gửi yêu cầu đặt chỗ'}</span>
+    <span class="badge b-info">Bước ${app.bfStep}/2</span>
+  `;
+
+  variants.innerHTML = `
+    <h3>Biến thể màn hình BookingFormScreen</h3>
+    <div><span class="route-tag">bookings/new/{tripId}</span> <span class="route-tag">bookings/{bookingId}/edit</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.bfStep === 1 ? 'active' : ''}" onclick="app.bfStep=1;render()">Bước 1 · Nhập thông tin</button>
+      <button class="var-btn ${app.bfStep === 2 ? 'active' : ''}" onclick="app.bfStep=2;render()">Bước 2 · Xem lại &amp; Gửi</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${!isEdit ? 'active' : ''}" onclick="app.bfMode='create';render()">Chế độ Tạo mới (U08/U09)</button>
+      <button class="var-btn ${isEdit ? 'active' : ''}" onclick="app.bfMode='edit';render()">Chế độ Sửa yêu cầu (R03)</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.bfSendState === 'NOT_SENT' ? 'active' : ''}" onclick="app.bfSendState='NOT_SENT';render()">SD08: Chưa gửi</button>
+      <button class="var-btn ${app.bfSendState === 'SENDING' ? 'active' : ''}" onclick="app.bfSendState='SENDING';render()">SD08: Đang gửi</button>
+      <button class="var-btn ${app.bfSendState === 'UNKNOWN' ? 'active' : ''}" onclick="app.bfSendState='UNKNOWN';render()">SD08: Chưa xác định kết quả</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (U08, U09, R03, SD08)</h3>
+    <ul>
+      <li>Điểm trả chỉ cho chọn các điểm có <code>canDropoff = true</code> và <code>sequenceNo &gt; pickup.sequenceNo</code>.</li>
+      <li>Số chỗ độc lập với số hành khách; hiển thị trích dẫn <code>childRules</code> và ô giải thích khi <code>số chỗ ≠ số người</code>.</li>
+      <li>Bước 2 luôn hiển thị banner: <strong>"Gửi yêu cầu chưa phải vé và chưa giữ chỗ"</strong>.</li>
+      <li>Chế độ <code>Error + Retry</code> giữ nguyên toàn bộ dữ liệu hợp lệ đã nhập, chỉ gắn lỗi vào đúng trường sai.</li>
+      <li>Thanh trạng thái gửi tách biệt theo <code>SD08</code>: <code>Chưa gửi</code> / <code>Đang gửi</code> / <code>Chưa xác định kết quả gửi</code> (kèm nút đối soát).</li>
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `
+      <div class="card"><div class="skel lg"></div><div class="skel"></div><div class="skel"></div></div>
+      <div class="skel card-sk"></div>
+      <div class="skel card-sk"></div>
+      <button class="btn btn-primary" disabled>⏳ Đang tải thông tin chuyến…</button>
+    `;
+    return;
+  }
+
+  if (app.globalState === 'empty') {
+    body.innerHTML = `
+      <div class="card-subtle" style="text-align:center;padding:22px 14px">
+        <div style="font-size:28px">🚌</div>
+        <strong>Chuyến chưa có điểm đón/trả khả dụng</strong>
+        <p class="caption">Chuyến DEMO-TRIP-1 hiện chưa công bố đầy đủ điểm đón và điểm trả hợp lệ để tạo yêu cầu.</p>
+        <button class="btn btn-primary" onclick="setGlobalState('normal')">Quay lại chọn chuyến khác</button>
+      </div>
+    `;
+    return;
+  }
+
+  const pickup = STOPS.find(s => s.id === app.bfPickupId) || STOPS[0];
+  const validDropoffs = STOPS.filter(s => s.canDropoff && s.seq > pickup.seq);
+  let dropoff = validDropoffs.find(s => s.id === app.bfDropoffId) || validDropoffs[0];
+  if (dropoff) app.bfDropoffId = dropoff.id;
+
+  let sendBanner = '';
+  if (app.bfSendState === 'NOT_SENT') {
+    sendBanner = `<div class="banner bn-info">💾 <span><strong>Trạng thái gửi: Chưa gửi.</strong> Bản nháp đã lưu cục bộ theo tài khoản của bạn.</span></div>`;
+  } else if (app.bfSendState === 'SENDING') {
+    sendBanner = `<div class="banner bn-info">⏳ <span><strong>Trạng thái gửi: Đang gửi…</strong> Đã khóa mã thao tác chống trùng lặp, vui lòng chờ phản hồi máy chủ.</span></div>`;
+  } else {
+    sendBanner = `
+      <div class="banner bn-warning" style="flex-direction:column">
+        <div>⚠ <strong>Chưa xác định kết quả gửi (mất kết nối sau khi gửi).</strong> Máy chủ có thể đã ghi nhận yêu cầu. Không tạo đơn mới để tránh trùng lặp.</div>
+        <button class="btn btn-outline" onclick="openReconcileModal()">↻ Đối soát kết quả gửi</button>
+      </div>`;
+  }
+
+  const offlineHtml = app.globalState === 'offline' ? offlineBannerHtml() : '';
+  const editWarn = isEdit ? `<div class="banner bn-warning">⚠ <span><strong>Chế độ sửa yêu cầu (R03):</strong> Sửa thông tin sẽ tạo phiên bản mới và <strong>hủy báo giá hiện hành</strong>. Nhà xe cần duyệt và gửi báo giá lại.</span></div>` : '';
+  const errBanner = app.globalState === 'error'
+    ? `<div class="banner bn-error" style="flex-direction:column"><div>⚠ <strong>Không thể gửi yêu cầu:</strong> Vui lòng kiểm tra số điện thoại liên hệ bên dưới. Toàn bộ dữ liệu hợp lệ bạn đã nhập vẫn được giữ nguyên.</div><button class="btn btn-outline" onclick="setGlobalState('normal')">↻ Thử gửi lại</button></div>`
+    : '';
+
+  if (app.bfStep === 1) {
+    const passengersHtml = app.bfPassengers.map((p, idx) => `
+      <div class="card-subtle">
+        <div class="row-between">
+          <strong>Hành khách #${idx + 1}</strong>
+          ${app.bfPassengers.length > 1 ? `<button class="btn btn-text" style="color:var(--error-fg)" onclick="app.bfPassengers.splice(${idx},1);render()">Xóa</button>` : ''}
+        </div>
+        <div class="field">
+          <label>Họ và tên</label>
+          <input class="input-el" value="${p.name}" oninput="app.bfPassengers[${idx}].name=this.value">
+        </div>
+        <div class="field">
+          <label>Nhóm tuổi (tùy chọn)</label>
+          <select class="select-el" onchange="app.bfPassengers[${idx}].ageBand=this.value">
+            ${Object.entries(AGE_BANDS).map(([k, v]) => `<option value="${k}" ${p.ageBand === k ? 'selected' : ''}>${v}</option>`).join('')}
+          </select>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" ${p.isBooker ? 'checked' : ''} onchange="app.bfPassengers[${idx}].isBooker=this.checked">
+          <span>Là người đặt chỗ</span>
+        </label>
+      </div>
+    `).join('');
+
+    const seatMismatch = app.bfSeatCount !== app.bfPassengers.length;
+    const luggageHtml = app.bfNoLuggage
+      ? `<p class="caption">Đã chọn: <strong>Không có hành lý</strong>.</p>`
+      : app.bfLuggage.map((l, idx) => `
+        <div class="card-subtle">
+          <div class="row-between">
+            <strong>Nhóm hành lý #${idx + 1}</strong>
+            <button class="btn btn-text" style="color:var(--error-fg)" onclick="app.bfLuggage.splice(${idx},1);render()">Xóa</button>
+          </div>
+          <div class="field">
+            <label>Số kiện</label>
+            <input class="input-el" type="number" min="1" value="${l.pieces}" oninput="app.bfLuggage[${idx}].pieces=Math.max(1,parseInt(this.value||'1',10))">
+          </div>
+          <div class="field">
+            <label>Mô tả kích thước / loại đồ</label>
+            <input class="input-el" value="${l.desc}" oninput="app.bfLuggage[${idx}].desc=this.value">
+          </div>
+        </div>
+      `).join('') + `<button class="btn btn-outline" onclick="app.bfLuggage.push({pieces:1,desc:'Túi xách tay'});render()">+ Thêm nhóm hành lý</button>`;
+
+    body.innerHTML = `
+      ${offlineHtml}${editWarn}${errBanner}${sendBanner}
+      <div class="card">
+        <div class="row-between stack-150"><strong>Nhà xe A · DEMO-TRIP-1</strong><span class="badge b-info">08:00 · 02/02/2027</span></div>
+        <div class="caption">TP Hồ Chí Minh → Nghệ An · Giá cơ sở 100.000 đ / chỗ</div>
+      </div>
+
+      <div class="card">
+        <strong>1. Điểm đón &amp; Điểm trả</strong>
+        <div class="field">
+          <label>Điểm đón (canPickup)</label>
+          <select class="select-el" onchange="app.bfPickupId=this.value;render()">
+            ${STOPS.filter(s => s.canPickup).map(s => `<option value="${s.id}" ${s.id === pickup.id ? 'selected' : ''}>#${s.seq} · ${s.name}</option>`).join('')}
+          </select>
+          <span class="helper">${pickup.addr}</span>
+        </div>
+        <div class="field">
+          <label>Điểm trả (chỉ hiện điểm sau #${pickup.seq})</label>
+          <select class="select-el" onchange="app.bfDropoffId=this.value;render()">
+            ${validDropoffs.map(s => `<option value="${s.id}" ${s.id === dropoff.id ? 'selected' : ''}>#${s.seq} · ${s.name}</option>`).join('')}
+          </select>
+          <span class="helper">${dropoff ? dropoff.addr : ''}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>2. Người liên hệ (tự điền từ hồ sơ)</strong>
+        <div class="field">
+          <label>Tên liên hệ</label>
+          <input class="input-el" value="${app.bfContactName}" oninput="app.bfContactName=this.value">
+        </div>
+        <div class="field">
+          <label>Số điện thoại liên hệ</label>
+          <input class="input-el ${app.globalState === 'error' ? 'error' : ''}" value="${app.globalState === 'error' ? '09123' : app.bfContactPhone}" oninput="app.bfContactPhone=this.value">
+          ${app.globalState === 'error'
+            ? `<span class="helper err">Số điện thoại phải gồm 10–11 chữ số bắt đầu bằng 0.</span>`
+            : `<span class="helper">Sửa tại đây không làm thay đổi hồ sơ tài khoản.</span>`}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between"><strong>3. Hành khách (${app.bfPassengers.length} người)</strong></div>
+        ${passengersHtml}
+        <button class="btn btn-outline" onclick="app.bfPassengers.push({name:'Người đi cùng mới',ageBand:'ADULT',isBooker:false});render()">+ Thêm hành khách</button>
+      </div>
+
+      <div class="card">
+        <strong>4. Số chỗ yêu cầu (độc lập với số người)</strong>
+        <div class="banner bn-info">ℹ <span><strong>Quy tắc trẻ em (Chính sách v1 · Giả lập):</strong> Trẻ dưới 6 tuổi có thể đi kèm theo đánh giá của nhà xe; vui lòng chọn đúng số chỗ cần ngồi.</span></div>
+        <div class="stepper">
+          <button class="step-btn" ${app.bfSeatCount <= 1 ? 'disabled' : ''} onclick="app.bfSeatCount=Math.max(1,app.bfSeatCount-1);render()">−</button>
+          <span class="step-val">${app.bfSeatCount} chỗ</span>
+          <button class="step-btn" onclick="app.bfSeatCount++;render()">+</button>
+        </div>
+        ${seatMismatch ? `<div class="banner bn-warning">⚠ <span>Bạn đang yêu cầu <strong>${app.bfSeatCount} chỗ</strong> cho <strong>${app.bfPassengers.length} hành khách</strong>. Nhà xe sẽ đối chiếu quy tắc trẻ em khi duyệt và báo giá.</span></div>` : ''}
+      </div>
+
+      <div class="card">
+        <strong>5. Hành lý mang theo</strong>
+        <label class="check-row">
+          <input type="checkbox" ${app.bfNoLuggage ? 'checked' : ''} onchange="app.bfNoLuggage=this.checked;render()">
+          <span>Không có hành lý</span>
+        </label>
+        ${luggageHtml}
+      </div>
+
+      <button class="btn btn-primary" onclick="app.bfStep=2;render()">Tiếp tục · Xem lại yêu cầu →</button>
+    `;
+  } else {
+    const totalPieces = app.bfNoLuggage ? 0 : app.bfLuggage.reduce((a, b) => a + b.pieces, 0);
+    const disabledSend = app.bfSendState === 'SENDING' || app.globalState === 'offline';
+    body.innerHTML = `
+      ${offlineHtml}${editWarn}${errBanner}${sendBanner}
+      <div class="banner bn-warning">⚠ <span><strong>Gửi yêu cầu chưa phải vé và chưa giữ chỗ.</strong> Chỗ chỉ được xác nhận sau khi nhà xe duyệt, bạn đồng ý báo giá và nhà xe xác nhận chỗ.</span></div>
+
+      <div class="card">
+        <strong>Tóm tắt yêu cầu</strong>
+        <div class="row-between stack-150"><span class="caption">Chuyến</span><strong>DEMO-TRIP-1 · 08:00 · 02/02/2027</strong></div>
+        <div class="row-between stack-150"><span class="caption">Điểm đón</span><strong>${pickup.name}</strong></div>
+        <div class="row-between stack-150"><span class="caption">Điểm trả</span><strong>${dropoff ? dropoff.name : ''}</strong></div>
+        <div class="divider"></div>
+        <div class="row-between stack-150"><span class="caption">Liên hệ</span><strong>${app.bfContactName} · ${app.bfContactPhone}</strong></div>
+        <div class="row-between stack-150"><span class="caption">Số chỗ / Số người</span><strong>${app.bfSeatCount} chỗ · ${app.bfPassengers.length} hành khách</strong></div>
+        <div class="caption">${app.bfPassengers.map(p => `• ${p.name} (${AGE_BANDS[p.ageBand] || 'Khác'}${p.isBooker ? ', Người đặt' : ''})`).join('<br>')}</div>
+        <div class="divider"></div>
+        <div class="row-between stack-150"><span class="caption">Hành lý</span><strong>${app.bfNoLuggage ? 'Không có hành lý' : totalPieces + ' kiện (' + app.bfLuggage.length + ' nhóm)'}</strong></div>
+        ${!app.bfNoLuggage ? `<div class="caption">${app.bfLuggage.map(l => `• ${l.pieces} kiện — ${l.desc}`).join('<br>')}</div>` : ''}
+        <div class="divider"></div>
+        <div class="row-between stack-150"><span class="caption">Tổng tiền báo giá</span><span class="badge b-neutral">Chưa xác định (chờ nhà xe)</span></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="app.bfStep=1;render()">‹ Quay lại sửa</button>
+        <button class="btn btn-primary" ${disabledSend ? 'disabled' : ''} onclick="app.bfSendState='SENDING';render()">
+          ${app.bfSendState === 'SENDING' ? '⏳ Đang gửi yêu cầu…' : (isEdit ? 'Gửi phiên bản mới' : 'Gửi yêu cầu')}
+        </button>
+      </div>
+    `;
+  }
+}
+
+function openReconcileModal() {
+  openModal(`
+    <strong>Đối soát thao tác gửi (SD08)</strong>
+    <p class="caption">Hệ thống đang tra cứu <code>GET /operations/CREATE_BOOKING/{clientKey}</code> theo đúng tài khoản của bạn.</p>
+    <div class="banner bn-info">ℹ <span>Nếu máy chủ đã ghi nhận đơn, ứng dụng sẽ mở thẳng mã yêu cầu đã lưu mà không tạo đơn trùng. Nếu chưa thấy, bạn có thể thử gửi lại bằng chính mã thao tác này.</span></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal()">Đóng</button>
+      <button class="btn btn-primary" onclick="closeModal();app.bfSendState='NOT_SENT';selectScreen('booking-detail')">Mở yêu cầu đã ghi nhận</button>
+    </div>
+  `);
+}
+
+// ================= 2. MY BOOKINGS SCREEN =================
+function renderMyBookings(appBar, body, botNav, variants, checklist) {
+  appBar.innerHTML = `
+    <span class="appbar-title" style="padding-left:8px">Chuyến của tôi</span>
+    <span class="badge b-neutral">Hành khách</span>
+  `;
+  botNav.classList.remove('hidden');
+  botNav.innerHTML = `
+    <button class="nav-item" onclick="selectScreen('overview')"><span class="nav-pill">🔍</span>Tìm chuyến</button>
+    <button class="nav-item" onclick="selectScreen('overview')"><span class="nav-pill">📅</span>Kế hoạch</button>
+    <button class="nav-item active"><span class="nav-pill">🎫</span>Chuyến tôi</button>
+    <button class="nav-item" onclick="selectScreen('staff-list')"><span class="nav-pill">👤</span>Nhà xe</button>
+  `;
+
+  variants.innerHTML = `
+    <h3>Biến thể màn hình MyBookingsScreen</h3>
+    <div><span class="route-tag">my-bookings</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.mbBucket === 'ACTIVE' ? 'active' : ''}" onclick="app.mbBucket='ACTIVE';render()">Đang xử lý</button>
+      <button class="var-btn ${app.mbBucket === 'CONFIRMED' ? 'active' : ''}" onclick="app.mbBucket='CONFIRMED';render()">Đã xác nhận</button>
+      <button class="var-btn ${app.mbBucket === 'HISTORY' ? 'active' : ''}" onclick="app.mbBucket='HISTORY';render()">Đã kết thúc</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.mbHasUnknown ? 'active' : ''}" onclick="app.mbHasUnknown=!app.mbHasUnknown;render()">
+        ${app.mbHasUnknown ? '✓ Đang hiện banner UNKNOWN' : 'Bật banner thao tác UNKNOWN'}
+      </button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (U12 giai đoạn 1, BR01, SD08)</h3>
+    <ul>
+      <li>3 bộ lọc: <strong>Đang xử lý</strong> (<code>ACTIVE</code>), <strong>Đã xác nhận</strong> (<code>CONFIRMED</code>), <strong>Đã kết thúc</strong> (<code>HISTORY</code>).</li>
+      <li>Luôn hiển thị <code>OfflineFreshnessBanner</code> kèm <code>fetchedAt</code> khi ngoại tuyến; hiện banner nhắc đối soát khi còn thao tác <code>UNKNOWN</code>.</li>
+      <li>Card <code>PENDING_REVIEW</code> / <code>WAITING_CUSTOMER</code> / <code>WAITING_CONFIRMATION</code> <strong>không</strong> có giao diện vé (không mã xác nhận, không khung vé, ghi rõ chưa giữ chỗ).</li>
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+  if (app.globalState === 'error') {
+    body.innerHTML = `
+      <div class="banner bn-error">⚠ <span>Không tải được danh sách yêu cầu từ máy chủ. Vui lòng kiểm tra kết nối mạng.</span></div>
+      <button class="btn btn-primary" onclick="setGlobalState('normal')">↻ Thử tải lại</button>
+    `;
+    return;
+  }
+
+  const filterRow = `
+    <div class="chip-row">
+      <button class="chip ${app.mbBucket === 'ACTIVE' ? 'active' : ''}" onclick="app.mbBucket='ACTIVE';render()">Đang xử lý (3)</button>
+      <button class="chip ${app.mbBucket === 'CONFIRMED' ? 'active' : ''}" onclick="app.mbBucket='CONFIRMED';render()">Đã xác nhận (1)</button>
+      <button class="chip ${app.mbBucket === 'HISTORY' ? 'active' : ''}" onclick="app.mbBucket='HISTORY';render()">Đã kết thúc (1)</button>
+    </div>
+  `;
+  const offlineHtml = app.globalState === 'offline'
+    ? offlineBannerHtml()
+    : `<div class="caption">Dữ liệu đồng bộ lúc 10:15 · 21/12/2026</div>`;
+  const unknownHtml = app.mbHasUnknown ? `
+    <div class="banner bn-warning" style="flex-direction:column">
+      <div>⚠ <strong>Còn 1 thao tác gửi chưa xác định kết quả (SD08).</strong> Hãy đối soát để tránh gửi trùng yêu cầu.</div>
+      <button class="btn btn-outline" onclick="openReconcileModal()">↻ Đối soát ngay</button>
+    </div>` : '';
+
+  if (app.globalState === 'empty') {
+    body.innerHTML = `
+      ${filterRow}${offlineHtml}
+      <div class="card-subtle" style="text-align:center;padding:24px 14px">
+        <div style="font-size:28px">📋</div>
+        <strong>Chưa có yêu cầu nào trong mục này</strong>
+        <p class="caption">Bạn có thể tìm chuyến mở bán dịp Tết và gửi yêu cầu đặt chỗ mới.</p>
+        <button class="btn btn-primary" onclick="selectScreen('booking-form')">Tạo yêu cầu đặt chỗ</button>
+      </div>
+    `;
+    return;
+  }
+
+  let cards = '';
+  if (app.mbBucket === 'ACTIVE') {
+    cards = `
+      <div class="card" style="cursor:pointer" onclick="selectScreen('booking-detail')">
+        <div class="row-between stack-150"><strong>VQ-20270202-A1B2C3</strong><span class="badge b-warning">Có báo giá · Chờ bạn phản hồi</span></div>
+        <div><strong>TP Hồ Chí Minh → Nghệ An</strong></div>
+        <div class="caption">Nhà xe A · 08:00 · 02/02/2027 · 2 chỗ (3 hành khách)</div>
+        <div class="row-between stack-150">
+          <span class="badge b-info">Hành lý: Chấp nhận một phần</span>
+          <strong style="color:var(--primary)">Báo giá v2: 280.000 đ</strong>
+        </div>
+        <div class="caption">Yêu cầu chưa giữ chỗ · Bấm để xem chi tiết &amp; phản hồi →</div>
+      </div>
+
+      <div class="card">
+        <div class="row-between stack-150"><strong>VQ-20270204-D4E5F6</strong><span class="badge b-info">Chờ nhà xe duyệt</span></div>
+        <div><strong>TP Hồ Chí Minh → Nghệ An</strong></div>
+        <div class="caption">Nhà xe A · 08:00 · 04/02/2027 · 1 chỗ (1 hành khách)</div>
+        <div class="row-between stack-150">
+          <span class="badge b-neutral">Hành lý: Chờ duyệt</span>
+          <span class="caption">Báo giá: <strong>Chưa xác định</strong></span>
+        </div>
+        <div class="caption">Yêu cầu chưa phải vé và chưa giữ chỗ.</div>
+      </div>
+
+      <div class="card">
+        <div class="row-between stack-150"><strong>VQ-20270205-G7H8I9</strong><span class="badge b-info">Đã đồng ý giá · Chờ xác nhận chỗ</span></div>
+        <div><strong>TP Hồ Chí Minh → Nghệ An</strong></div>
+        <div class="caption">Nhà xe A · 08:00 · 05/02/2027 · 2 chỗ · Công nợ: 250.000 đ</div>
+        <div class="caption">Chỗ chưa được phân bổ cho đến khi nhà xe xác nhận ở bước tiếp theo.</div>
+      </div>
+    `;
+  } else if (app.mbBucket === 'CONFIRMED') {
+    cards = `
+      <div class="card" style="border:2px solid var(--success-fg)">
+        <div class="row-between stack-150"><span class="badge b-success">✓ Đã xác nhận chỗ</span><strong>Mã xác nhận: VQ-CONF-8821</strong></div>
+        <div><strong>TP Hồ Chí Minh → Nghệ An</strong></div>
+        <div class="caption">Nhà xe A · 08:00 · 06/02/2027 · 2 chỗ đã phân bổ</div>
+        <div class="divider"></div>
+        <div class="row-between stack-150"><span class="caption">Trạng thái tiền</span><strong>Còn phải trả khi lên xe: 250.000 đ</strong></div>
+      </div>
+    `;
+  } else {
+    cards = `
+      <div class="card">
+        <div class="row-between stack-150"><strong>VQ-20270128-Z9Y8X7</strong><span class="badge b-error">Nhà xe từ chối</span></div>
+        <div><strong>TP Hồ Chí Minh → Nghệ An</strong></div>
+        <div class="caption">Lý do: Hàng cồng kềnh vượt sức chứa khoang xe.</div>
+      </div>
+    `;
+  }
+
+  body.innerHTML = `${filterRow}${offlineHtml}${unknownHtml}${cards}`;
+}
+
+// ================= 3. BOOKING DETAIL SCREEN =================
+function renderBookingDetail(appBar, body, variants, checklist) {
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="selectScreen('my-bookings')">‹</button>
+    <span class="appbar-title">VQ-20270202-A1B2C3</span>
+  `;
+
+  const isComplete = app.bdQuoteMode === 'complete';
+  variants.innerHTML = `
+    <h3>Biến thể màn hình BookingDetailScreen</h3>
+    <div><span class="route-tag">bookings/{bookingId}</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${isComplete ? 'active' : ''}" onclick="app.bdQuoteMode='complete';render()">Báo giá đầy đủ (OFFERED)</button>
+      <button class="var-btn ${!isComplete ? 'active' : ''}" onclick="app.bdQuoteMode='incomplete';render()">Báo giá còn dòng null (Chưa xác định)</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.bdShowHistory ? 'active' : ''}" onclick="app.bdShowHistory=!app.bdShowHistory;render()">${app.bdShowHistory ? 'Ẩn lịch sử báo giá cũ' : 'Xem lịch sử báo giá SUPERSEDED'}</button>
+      <button class="var-btn" onclick="openAcceptQuoteModal()">Mở Dialog xác nhận đồng ý</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (U10, R03, BR01, BR02)</h3>
+    <ul>
+      <li>Tách biệt rõ <strong>4 trạng thái</strong>: Yêu cầu/Chỗ · Duyệt hành lý · Tài chính · Đồng bộ mạng.</li>
+      <li>Hiển thị đủ 3 trạng thái duyệt nhóm hành lý: <code>ACCEPTED</code>, <code>PARTIAL</code> (số kiện nhận + ghi chú), <code>REJECTED</code> (lý do).</li>
+      <li>Khi báo giá còn dòng <code>null</code>: hiển thị đúng <strong>"Chưa xác định"</strong> và <strong>vô hiệu hóa nút Đồng ý báo giá</strong>.</li>
+      <li>Bấm <strong>Đồng ý báo giá</strong> mở dialog xác nhận ghi rõ phiên bản <code>v2</code> + tổng tiền VND nguyên.</li>
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+  if (app.globalState === 'empty') {
+    body.innerHTML = `
+      <div class="card-subtle" style="text-align:center;padding:22px 14px">
+        <strong>Không tìm thấy yêu cầu (404)</strong>
+        <p class="caption">Yêu cầu này không tồn tại hoặc không thuộc tài khoản hiện tại.</p>
+        <button class="btn btn-primary" onclick="selectScreen('my-bookings')">Về danh sách của tôi</button>
+      </div>`;
+    return;
+  }
+
+  const offlineHtml = app.globalState === 'offline' ? offlineBannerHtml() : '';
+  const errHtml = app.globalState === 'error'
+    ? `<div class="banner bn-error" style="flex-direction:column"><div>⚠ <strong>Báo giá đã thay đổi (409 VERSION_CONFLICT):</strong> Nhà xe vừa phát hành phiên bản báo giá mới hơn. Vui lòng tải lại trước khi phản hồi.</div><button class="btn btn-outline" onclick="setGlobalState('normal')">↻ Tải phiên bản mới nhất</button></div>`
+    : '';
+
+  const disableWrite = app.globalState === 'offline' || !isComplete;
+
+  body.innerHTML = `
+    ${offlineHtml}${errHtml}
+
+    <div class="card">
+      <div class="section-kicker">4 trạng thái độc lập (BR01 · BR02)</div>
+      <div class="status-grid">
+        <div class="status-tile">
+          <span class="status-tile-label">1. Yêu cầu / Chỗ</span>
+          <span class="badge b-warning">Chờ bạn phản hồi</span>
+          <span class="caption">Chưa giữ chỗ · Chưa có mã xác nhận</span>
+        </div>
+        <div class="status-tile">
+          <span class="status-tile-label">2. Duyệt hành lý</span>
+          <span class="badge b-info">Nhận một phần</span>
+          <span class="caption">3/5 kiện được chấp nhận</span>
+        </div>
+        <div class="status-tile">
+          <span class="status-tile-label">3. Tài chính</span>
+          <span class="badge b-neutral">Chưa phát sinh thu</span>
+          <span class="caption">Công nợ chưa chốt cho đến khi đồng ý</span>
+        </div>
+        <div class="status-tile">
+          <span class="status-tile-label">4. Đồng bộ mạng</span>
+          <span class="badge ${app.globalState === 'offline' ? 'b-warning' : 'b-success'}">${app.globalState === 'offline' ? 'Ngoại tuyến' : 'Đã đồng bộ'}</span>
+          <span class="caption">Tải lúc 10:15 · 21/12/2026</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Hành trình &amp; Điểm đón / trả</strong>
+      <div><strong>TP Hồ Chí Minh → Nghệ An</strong> · DEMO-TRIP-1</div>
+      <div class="caption">Khởi hành: <strong>08:00 · 02/02/2027</strong> · Nhà xe A</div>
+      <div class="divider"></div>
+      <div class="caption"><strong>Điểm đón (#1):</strong> Bến xe Miền Đông mới — 501 Hoàng Hữu Nam, TP Thủ Đức</div>
+      <div class="caption"><strong>Điểm trả (#3):</strong> Bến xe Bắc Vinh — Đường Thăng Long, TP Vinh</div>
+      <div class="caption"><strong>Số chỗ / Hành khách:</strong> 2 chỗ · 3 hành khách (Nguyễn Thị Hương, Bé Minh, Bé An)</div>
+    </div>
+
+    <div class="card">
+      <strong>Kết quả duyệt hành lý (Phiên bản đơn #1)</strong>
+      <div class="card-subtle">
+        <div class="row-between stack-150"><strong>Vali quần áo ~20kg</strong><span class="badge b-success">Chấp nhận đủ (2/2 kiện)</span></div>
+      </div>
+      <div class="card-subtle">
+        <div class="row-between stack-150"><strong>Thùng xốp đặc sản</strong><span class="badge b-warning">Chấp nhận một phần (1/2 kiện)</span></div>
+        <div class="caption">Ghi chú nhà xe: Khoang gầm chỉ nhận tối đa 1 thùng lớn.</div>
+      </div>
+      <div class="card-subtle">
+        <div class="row-between stack-150"><strong>Thùng quà Tết cồng kềnh</strong><span class="badge b-error">Từ chối (0/1 kiện)</span></div>
+        <div class="caption">Lý do: Vượt kích thước khoang hành lý.</div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:var(--primary)">
+      <div class="row-between stack-150">
+        <strong>Báo giá hiện hành (v2)</strong>
+        <span class="badge ${isComplete ? 'b-info' : 'b-warning'}">${isComplete ? 'OFFERED · Đầy đủ' : 'Chưa đầy đủ khoản phí'}</span>
+      </div>
+      <div class="row-between stack-150"><span class="caption">FARE · Tiền vé 2 chỗ</span><strong>200.000 đ</strong></div>
+      <div class="row-between stack-150"><span class="caption">SURCHARGE · Phụ thu cao điểm Tết (demo)</span><strong>${isComplete ? '50.000 đ' : '<span class="badge b-warning">Chưa xác định</span>'}</strong></div>
+      <div class="row-between stack-150"><span class="caption">LUGGAGE · Phí 3 kiện hành lý (demo)</span><strong>30.000 đ</strong></div>
+      <div class="divider"></div>
+      <div class="row-between stack-150"><strong>Tổng cộng</strong><span class="price">${isComplete ? '280.000 đ' : 'Chưa xác định'}</span></div>
+      <div class="row-between stack-150"><span class="caption">Trả trước theo điều kiện</span><strong>${isComplete ? '100.000 đ' : 'Chưa xác định'}</strong></div>
+      <div class="row-between stack-150"><span class="caption">Còn lại khi lên xe</span><strong>${isComplete ? '180.000 đ' : 'Chưa xác định'}</strong></div>
+      ${!isComplete ? `<div class="banner bn-warning">⚠ <span>Báo giá còn khoản phí <strong>Chưa xác định</strong>. Nút Đồng ý bị vô hiệu hóa cho đến khi nhà xe điền đủ mọi khoản.</span></div>` : ''}
+      <button class="btn btn-text" onclick="app.bdShowHistory=!app.bdShowHistory;render()">${app.bdShowHistory ? '▴ Ẩn lịch sử báo giá cũ' : '▾ Xem lịch sử báo giá cũ (1 bản SUPERSEDED)'}</button>
+      ${app.bdShowHistory ? `
+        <div class="card-subtle">
+          <div class="row-between stack-150"><strong>Báo giá v1</strong><span class="badge b-neutral">SUPERSEDED</span></div>
+          <div class="caption">Tổng: 250.000 đ (chưa gồm phí hành lý) · Đã bị thay thế bởi v2 lúc 09:40 · 21/12/2026.</div>
+        </div>` : ''}
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" ${disableWrite ? 'disabled' : ''} onclick="openAcceptQuoteModal()">Đồng ý báo giá v2</button>
+      <button class="btn btn-outline" ${app.globalState === 'offline' ? 'disabled' : ''} onclick="app.bdShowEditReq=!app.bdShowEditReq;render()">Yêu cầu điều chỉnh</button>
+      <button class="btn btn-secondary" ${app.globalState === 'offline' ? 'disabled' : ''} onclick="app.bfMode='edit';app.bfStep=1;selectScreen('booking-form')">Sửa yêu cầu (R03)</button>
+    </div>
+
+    ${app.bdShowEditReq ? `
+      <div class="card">
+        <strong>Gửi yêu cầu điều chỉnh báo giá</strong>
+        <div class="field">
+          <label>Nội dung cần làm rõ / điều chỉnh (bắt buộc)</label>
+          <textarea class="textarea-el" placeholder="Ví dụ: Nhờ nhà xe xem lại phụ thu hành lý nếu tôi bỏ bớt 1 kiện..." oninput="app.bdEditReqNote=this.value">${app.bdEditReqNote}</textarea>
+        </div>
+        <button class="btn btn-primary" onclick="app.bdShowEditReq=false;render()">Gửi phản hồi điều chỉnh</button>
+      </div>` : ''}
+  `;
+}
+
+function openAcceptQuoteModal() {
+  openModal(`
+    <strong>Xác nhận đồng ý báo giá v2?</strong>
+    <div class="card-subtle">
+      <div class="row-between stack-150"><span class="caption">Phiên bản báo giá</span><strong>v2 (Hiện hành)</strong></div>
+      <div class="row-between stack-150"><span class="caption">Tổng tiền</span><span class="price">280.000 đ</span></div>
+      <div class="row-between stack-150"><span class="caption">Trả trước</span><strong>100.000 đ</strong></div>
+      <div class="row-between stack-150"><span class="caption">Còn lại</span><strong>180.000 đ</strong></div>
+    </div>
+    <div class="banner bn-info">ℹ <span>Đồng ý báo giá sẽ ghi nhận thỏa thuận cho phiên bản <strong>v2</strong> và chuyển yêu cầu sang trạng thái <strong>Chờ xác nhận chỗ</strong>. Bước này chưa phân bổ chỗ.</span></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal()">Xem lại</button>
+      <button class="btn btn-primary" onclick="closeModal()">Xác nhận đồng ý v2</button>
+    </div>
+  `);
+}
+
+// ================= 4. STAFF REQUEST LIST SCREEN =================
+function renderStaffList(appBar, body, botNav, variants, checklist) {
+  appBar.innerHTML = `
+    <span class="appbar-title" style="padding-left:8px">Yêu cầu · Nhà xe A</span>
+    <span class="badge b-info">ALL_TRIPS</span>
+  `;
+  botNav.classList.remove('hidden');
+  botNav.innerHTML = `
+    <button class="nav-item" onclick="selectScreen('overview')"><span class="nav-pill">🚌</span>Chuyến xe</button>
+    <button class="nav-item active"><span class="nav-pill">📋</span>Yêu cầu</button>
+    <button class="nav-item" onclick="selectScreen('overview')"><span class="nav-pill">💳</span>Tài chính</button>
+    <button class="nav-item" onclick="selectScreen('my-bookings')"><span class="nav-pill">👤</span>Khách</button>
+  `;
+
+  variants.innerHTML = `
+    <h3>Biến thể màn hình StaffRequestListScreen</h3>
+    <div><span class="route-tag">staff/requests</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${!app.srForbidden ? 'active' : ''}" onclick="app.srForbidden=false;render()">Có quyền (Staff ACTIVE)</button>
+      <button class="var-btn ${app.srForbidden ? 'active' : ''}" onclick="app.srForbidden=true;render()">Bị thu hồi quyền (403 FORBIDDEN)</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (N02, AT08)</h3>
+    <ul>
+      <li>Bộ lọc theo chuyến (<code>tripId</code>), chip lọc trạng thái (<code>status</code>), ô tìm kiếm mã đơn / tên / SĐT (<code>q</code>).</li>
+      <li>Khi tài khoản bị thu hồi quyền (<code>REVOKED</code>) hoặc gọi ngoài phạm vi: hiển thị rõ màn <strong>403 FORBIDDEN</strong> kèm nút chuyển về Hành khách.</li>
+      <li>Mọi chip, ô chọn chuyến và ô tìm kiếm đạt vùng chạm <code>≥ 48px</code>.</li>
+    </ul>
+  `;
+
+  if (app.srForbidden) {
+    body.innerHTML = `
+      <div class="banner bn-error">⛔ <span><strong>Không có quyền truy cập (403 FORBIDDEN).</strong> Quyền nhân viên của bạn đã bị thu hồi hoặc chuyến này không thuộc phạm vi được giao.</span></div>
+      <div class="card-subtle" style="text-align:center;padding:20px 14px">
+        <p class="caption">Dữ liệu yêu cầu phía nhà xe đã được khóa theo kiểm tra trực tiếp từ máy chủ.</p>
+        <button class="btn btn-primary" onclick="app.srForbidden=false;selectScreen('my-bookings')">Chuyển về chế độ Hành khách</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+  if (app.globalState === 'error') {
+    body.innerHTML = `
+      <div class="banner bn-error">⚠ <span>Không tải được danh sách yêu cầu nhà xe. Vui lòng thử lại.</span></div>
+      <button class="btn btn-primary" onclick="setGlobalState('normal')">↻ Thử tải lại</button>
+    `;
+    return;
+  }
+
+  const allItems = [
+    { code: 'VQ-20270202-A1B2C3', trip: 'DEMO-TRIP-1', status: 'PENDING_REVIEW', statusLabel: 'Chờ duyệt', tone: 'b-warning', name: 'Nguyễn Thị Hương', phone: '0912345678', seats: 2, pax: 3, lug: 5 },
+    { code: 'VQ-20270202-B2C3D4', trip: 'DEMO-TRIP-1', status: 'WAITING_CUSTOMER', statusLabel: 'Chờ khách', tone: 'b-info', name: 'Trần Văn Nam', phone: '0988112233', seats: 1, pax: 1, lug: 1 },
+    { code: 'VQ-20270204-C3D4E5', trip: 'DEMO-TRIP-3', status: 'WAITING_CONFIRMATION', statusLabel: 'Chờ xác nhận', tone: 'b-success', name: 'Lê Thị Hoa', phone: '0905123456', seats: 1, pax: 2, lug: 2 }
+  ];
+
+  const q = app.srQuery.trim().toLowerCase();
+  const filtered = app.globalState === 'empty' ? [] : allItems.filter(it =>
+    (app.srTrip === 'ALL' || it.trip === app.srTrip) &&
+    (app.srStatus === 'ALL' || it.status === app.srStatus) &&
+    (!q || it.code.toLowerCase().includes(q) || it.name.toLowerCase().includes(q) || it.phone.includes(q))
+  );
+
+  const listHtml = filtered.length === 0
+    ? `<div class="card-subtle" style="text-align:center;padding:22px 14px">
+         <strong>Không có yêu cầu phù hợp</strong>
+         <p class="caption">Không tìm thấy yêu cầu nào khớp bộ lọc hiện tại.</p>
+         <button class="btn btn-outline" onclick="app.srTrip='ALL';app.srStatus='ALL';app.srQuery='';setGlobalState('normal')">Xóa bộ lọc</button>
+       </div>`
+    : filtered.map(it => `
+      <div class="card" style="cursor:pointer" onclick="selectScreen('staff-detail')">
+        <div class="row-between stack-150"><strong>${it.code}</strong><span class="badge ${it.tone}">${it.statusLabel}</span></div>
+        <div class="caption"><strong>${it.trip}</strong> · TP HCM → Nghệ An</div>
+        <div class="row-between stack-150"><span>${it.name}</span><span class="caption">☎ ${it.phone}</span></div>
+        <div class="caption">${it.seats} chỗ · ${it.pax} hành khách · ${it.lug} kiện hành lý</div>
+      </div>`).join('');
+
+  body.innerHTML = `
+    ${app.globalState === 'offline' ? offlineBannerHtml() : ''}
+    <div class="card">
+      <div class="field">
+        <label>Lọc theo chuyến</label>
+        <select class="select-el" onchange="app.srTrip=this.value;render()">
+          <option value="ALL" ${app.srTrip === 'ALL' ? 'selected' : ''}>Tất cả chuyến được giao</option>
+          <option value="DEMO-TRIP-1" ${app.srTrip === 'DEMO-TRIP-1' ? 'selected' : ''}>DEMO-TRIP-1 (02/02/2027)</option>
+          <option value="DEMO-TRIP-3" ${app.srTrip === 'DEMO-TRIP-3' ? 'selected' : ''}>DEMO-TRIP-3 (04/02/2027)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tìm mã đơn / tên / SĐT</label>
+        <input id="srSearchInput" class="input-el" placeholder="Nhập mã VQ-, tên hoặc SĐT..." value="${app.srQuery}" oninput="app.srQuery=this.value;render()">
+      </div>
+      <div class="chip-row">
+        <button class="chip ${app.srStatus === 'ALL' ? 'active' : ''}" onclick="app.srStatus='ALL';render()">Tất cả</button>
+        <button class="chip ${app.srStatus === 'PENDING_REVIEW' ? 'active' : ''}" onclick="app.srStatus='PENDING_REVIEW';render()">Chờ duyệt</button>
+        <button class="chip ${app.srStatus === 'WAITING_CUSTOMER' ? 'active' : ''}" onclick="app.srStatus='WAITING_CUSTOMER';render()">Chờ khách</button>
+        <button class="chip ${app.srStatus === 'WAITING_CONFIRMATION' ? 'active' : ''}" onclick="app.srStatus='WAITING_CONFIRMATION';render()">Chờ xác nhận</button>
+      </div>
+    </div>
+    ${listHtml}
+  `;
+}
+
+// ================= 5. STAFF REQUEST DETAIL + LUGGAGE REVIEW DIALOG =================
+function renderStaffDetail(appBar, body, variants, checklist) {
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="selectScreen('staff-list')">‹</button>
+    <span class="appbar-title">Chi tiết yêu cầu</span>
+  `;
+
+  variants.innerHTML = `
+    <h3>Biến thể StaffRequestDetailScreen &amp; LuggageReviewDialog</h3>
+    <div><span class="route-tag">staff/requests/{bookingId}</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.sdCanReview ? 'active' : ''}" onclick="app.sdCanReview=true;render()">canReview = true</button>
+      <button class="var-btn ${!app.sdCanReview ? 'active' : ''}" onclick="app.sdCanReview=false;render()">canReview = false (khóa duyệt)</button>
+      <button class="var-btn" onclick="openLuggageReviewDialog()">Mở LuggageReviewDialog</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (N02, N03, BR03, AT08)</h3>
+    <ul>
+      <li>Hiển thị sức chứa hiện tại của chuyến kèm banner: <strong>"Duyệt ở bước này chưa phân bổ chỗ"</strong>.</li>
+      <li>Khi <code>canReview = false</code>: khóa cả nút <strong>Duyệt yêu cầu &amp; hành lý</strong> lẫn <strong>Lập / Gửi báo giá</strong> (song song với kiểm tra DB phía server).</li>
+      <li><code>LuggageReviewDialog</code> duyệt đủ kết quả tổng (<code>ACCEPTED</code> / <code>NEEDS_EDIT</code> / <code>REJECTED</code>) và từng nhóm hành lý (<code>ACCEPTED</code> / <code>PARTIAL</code> + số kiện + ghi chú / <code>REJECTED</code> + lý do bắt buộc).</li>
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+  if (app.globalState === 'empty') {
+    body.innerHTML = `<div class="card-subtle" style="text-align:center;padding:22px 14px"><strong>Không tìm thấy yêu cầu</strong><button class="btn btn-primary" onclick="selectScreen('staff-list')">Về danh sách</button></div>`;
+    return;
+  }
+
+  const offlineHtml = app.globalState === 'offline' ? offlineBannerHtml() : '';
+  const errHtml = app.globalState === 'error'
+    ? `<div class="banner bn-error" style="flex-direction:column"><div>⚠ <strong>Dữ liệu đã thay đổi (409 VERSION_CONFLICT):</strong> Khách vừa cập nhật phiên bản đơn mới. Vui lòng tải lại trước khi duyệt.</div><button class="btn btn-outline" onclick="setGlobalState('normal')">↻ Tải lại đơn</button></div>`
+    : '';
+  const lockActions = !app.sdCanReview || app.globalState === 'offline';
+
+  body.innerHTML = `
+    ${offlineHtml}${errHtml}
+    <div class="banner bn-info">ℹ <span><strong>Duyệt ở bước này chưa phân bổ chỗ.</strong> Sức chứa chuyến chỉ giảm khi xác nhận chỗ nguyên tử ở bước sau.</span></div>
+
+    ${!app.sdCanReview ? `<div class="banner bn-warning">🔒 <span>Tài khoản của bạn hiện không có quyền duyệt yêu cầu (<code>canReview = false</code>). Các thao tác duyệt và báo giá đã bị khóa.</span></div>` : ''}
+
+    <div class="card">
+      <div class="row-between stack-150"><strong>VQ-20270202-A1B2C3</strong><span class="badge b-warning">Chờ duyệt · rev #1</span></div>
+      <div class="caption"><strong>DEMO-TRIP-1</strong> · TP Hồ Chí Minh → Nghệ An · 08:00 · 02/02/2027</div>
+      <div class="row-between stack-150"><span class="caption">Sức chứa hiện tại của chuyến</span><strong>Đã xác nhận 12 / 40 chỗ (còn 28)</strong></div>
+      <div class="prog-track"><div class="prog-fill" style="width:30%"></div></div>
+    </div>
+
+    <div class="card">
+      <strong>Thông tin khách &amp; Hành khách</strong>
+      <div class="caption"><strong>Liên hệ:</strong> Nguyễn Thị Hương · 0912345678</div>
+      <div class="caption"><strong>Điểm đón → trả:</strong> Bến xe Miền Đông mới → Bến xe Bắc Vinh</div>
+      <div class="caption"><strong>Số chỗ yêu cầu:</strong> 2 chỗ · 3 hành khách (1 người lớn, 2 trẻ em)</div>
+    </div>
+
+    <div class="card">
+      <strong>Hành lý cần duyệt (3 nhóm · 5 kiện)</strong>
+      ${app.sdLuggageDecisions.map(l => `
+        <div class="card-subtle">
+          <div class="row-between stack-150">
+            <strong>${l.label} (${l.total} kiện)</strong>
+            <span class="badge ${l.decision === 'ACCEPTED' ? 'b-success' : (l.decision === 'PARTIAL' ? 'b-warning' : 'b-error')}">
+              ${l.decision === 'ACCEPTED' ? 'Nhận đủ ' + l.total : (l.decision === 'PARTIAL' ? 'Nhận ' + l.accepted + '/' + l.total : 'Từ chối')}
+            </span>
+          </div>
+          ${l.note ? `<div class="caption">Ghi chú: ${l.note}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <strong>Lịch sử Revision · Review · Quote</strong>
+      <div class="caption">• <strong>Revision #1:</strong> Khách gửi lúc 09:00 · 21/12/2026 (2 chỗ, 3 nhóm hành lý)</div>
+      <div class="caption">• <strong>Review #1:</strong> Đang chờ ghi nhận quyết định</div>
+      <div class="caption">• <strong>Quote:</strong> Chưa phát hành (cần review <code>ACCEPTED</code> trước)</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" ${lockActions ? 'disabled' : ''} onclick="openLuggageReviewDialog()">Duyệt yêu cầu &amp; hành lý</button>
+      <button class="btn btn-secondary" ${lockActions ? 'disabled' : ''} onclick="selectScreen('quote-builder')">Lập / Gửi báo giá →</button>
+    </div>
+  `;
+}
+
+function openLuggageReviewDialog() {
+  const needsReason = app.sdReviewDecision !== 'ACCEPTED';
+  const itemsHtml = app.sdLuggageDecisions.map((l, idx) => `
+    <div class="card-subtle">
+      <strong>${l.label} (${l.total} kiện)</strong>
+      <div class="chip-row">
+        <button class="chip ${l.decision === 'ACCEPTED' ? 'active' : ''}" onclick="setLuggageDecision(${idx},'ACCEPTED')">Chấp nhận đủ</button>
+        <button class="chip ${l.decision === 'PARTIAL' ? 'active' : ''}" onclick="setLuggageDecision(${idx},'PARTIAL')">Một phần</button>
+        <button class="chip ${l.decision === 'REJECTED' ? 'active' : ''}" onclick="setLuggageDecision(${idx},'REJECTED')">Từ chối</button>
+      </div>
+      ${l.decision === 'PARTIAL' ? `
+        <div class="field">
+          <label>Số kiện chấp nhận (1..${Math.max(1, l.total - 1)})</label>
+          <input class="input-el" type="number" min="1" max="${Math.max(1, l.total - 1)}" value="${l.accepted}" oninput="app.sdLuggageDecisions[${idx}].accepted=parseInt(this.value||'1',10)">
+        </div>
+        <div class="field">
+          <label>Ghi chú nhận một phần (bắt buộc)</label>
+          <input class="input-el" value="${l.note}" placeholder="Nhập lý do nhận một phần..." oninput="app.sdLuggageDecisions[${idx}].note=this.value">
+        </div>` : ''}
+      ${l.decision === 'REJECTED' ? `
+        <div class="field">
+          <label>Lý do từ chối nhóm hành lý (bắt buộc)</label>
+          <input class="input-el" value="${l.note}" placeholder="Nhập lý do từ chối..." oninput="app.sdLuggageDecisions[${idx}].note=this.value">
+        </div>` : ''}
+    </div>
+  `).join('');
+
+  openModal(`
+    <div class="row-between"><strong>LuggageReviewDialog (N03)</strong><button class="icon-btn" onclick="closeModal()">✕</button></div>
+    <div class="field">
+      <label>Kết quả duyệt tổng yêu cầu</label>
+      <select class="select-el" onchange="app.sdReviewDecision=this.value;openLuggageReviewDialog()">
+        <option value="ACCEPTED" ${app.sdReviewDecision === 'ACCEPTED' ? 'selected' : ''}>ACCEPTED · Có thể đáp ứng (mở lập báo giá)</option>
+        <option value="NEEDS_EDIT" ${app.sdReviewDecision === 'NEEDS_EDIT' ? 'selected' : ''}>NEEDS_EDIT · Yêu cầu khách điều chỉnh</option>
+        <option value="REJECTED" ${app.sdReviewDecision === 'REJECTED' ? 'selected' : ''}>REJECTED · Từ chối yêu cầu</option>
+      </select>
+    </div>
+    ${itemsHtml}
+    <div class="field">
+      <label>Lý do / ghi chú chung ${needsReason ? '(bắt buộc)' : '(tùy chọn)'}</label>
+      <textarea class="textarea-el ${needsReason && !app.sdReviewReason.trim() ? 'error' : ''}" placeholder="Nhập phản hồi gửi tới khách..." oninput="app.sdReviewReason=this.value">${app.sdReviewReason}</textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="closeModal();render()">Lưu kết quả duyệt</button>
+    </div>
+  `);
+}
+
+function setLuggageDecision(idx, dec) {
+  const item = app.sdLuggageDecisions[idx];
+  item.decision = dec;
+  if (dec === 'ACCEPTED') item.accepted = item.total;
+  else if (dec === 'PARTIAL') item.accepted = Math.max(1, item.total - 1);
+  else item.accepted = 0;
+  openLuggageReviewDialog();
+}
+
+// ================= 6. QUOTE BUILDER SCREEN =================
+function renderQuoteBuilder(appBar, body, variants, checklist) {
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="selectScreen('staff-detail')">‹</button>
+    <span class="appbar-title">Lập báo giá (N04)</span>
+  `;
+
+  variants.innerHTML = `
+    <h3>Biến thể màn hình QuoteBuilderScreen</h3>
+    <div><span class="route-tag">staff/requests/{bookingId}/quote</span></div>
+    <div class="variant-bar">
+      <button class="var-btn" onclick="presetQuoteComplete()">Nạp mẫu đầy đủ (cho phép Gửi)</button>
+      <button class="var-btn" onclick="presetQuoteIncomplete()">Nạp mẫu còn dòng trống (khóa Gửi)</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (N04, BR04, BR05)</h3>
+    <ul>
+      <li>Dòng phí động với đúng 3 loại DDL: <code>FARE</code>, <code>SURCHARGE</code>, <code>LUGGAGE</code>.</li>
+      <li>Khi bỏ trống số tiền: tự hiển thị nhãn <strong>"Chưa xác định"</strong> (tuyệt đối không thay bằng số không).</li>
+      <li>Nút <strong>Lưu nháp (DRAFT)</strong> vẫn hoạt động khi còn khoản chưa xác định; nút <strong>Gửi báo giá cho khách (OFFERED)</strong> tự động bị khóa kèm lý do rõ ràng.</li>
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+  if (app.globalState === 'empty') {
+    body.innerHTML = `
+      <div class="card-subtle" style="text-align:center;padding:22px 14px">
+        <strong>Chưa có dòng phí nào</strong>
+        <p class="caption">Thêm ít nhất 1 dòng tiền vé hoặc phụ phí để lưu nháp hoặc gửi báo giá.</p>
+        <button class="btn btn-primary" onclick="presetQuoteComplete();setGlobalState('normal')">+ Thêm dòng tiền vé</button>
+      </div>`;
+    return;
+  }
+
+  const parsedLines = app.qbLines.map(l => ({ ...l, val: parseIntOrNull(l.amount) }));
+  const hasUnknownLine = parsedLines.length === 0 || parsedLines.some(l => l.val === null);
+  const totalVnd = hasUnknownLine ? null : parsedLines.reduce((acc, l) => acc + l.val, 0);
+  const prepayVnd = parseIntOrNull(app.qbPrepay);
+  const prepayInvalid = totalVnd !== null && prepayVnd !== null && prepayVnd > totalVnd;
+  const remainingVnd = (totalVnd !== null && prepayVnd !== null && !prepayInvalid) ? (totalVnd - prepayVnd) : null;
+  const canOffer = !hasUnknownLine && prepayVnd !== null && !prepayInvalid && app.globalState !== 'offline';
+
+  let offerBlockReason = '';
+  if (app.globalState === 'offline') offerBlockReason = 'Đang ngoại tuyến, chưa thể gửi báo giá cho khách.';
+  else if (hasUnknownLine) offerBlockReason = 'Còn ít nhất một dòng phí đang ở trạng thái "Chưa xác định". Hãy điền đủ số tiền hoặc chọn Lưu nháp.';
+  else if (prepayVnd === null) offerBlockReason = 'Cần điền số tiền trả trước trước khi gửi báo giá (OFFERED).';
+  else if (prepayInvalid) offerBlockReason = 'Tiền trả trước không được vượt quá tổng tiền báo giá.';
+
+  const linesHtml = app.qbLines.map((l, idx) => {
+    const val = parseIntOrNull(l.amount);
+    return `
+      <div class="card-subtle">
+        <div class="row-between">
+          <strong>Dòng #${idx + 1}</strong>
+          <div style="display:flex;align-items:center;gap:6px">
+            ${val === null ? `<span class="badge b-warning">Chưa xác định</span>` : `<span class="badge b-info">${formatVnd(val)}</span>`}
+            ${app.qbLines.length > 1 ? `<button class="btn btn-text" style="color:var(--error-fg)" onclick="app.qbLines.splice(${idx},1);render()">Xóa</button>` : ''}
+          </div>
+        </div>
+        <div class="field">
+          <label>Loại dòng (quote_lines.kind)</label>
+          <select class="select-el" onchange="app.qbLines[${idx}].kind=this.value">
+            <option value="FARE" ${l.kind === 'FARE' ? 'selected' : ''}>FARE · Tiền vé</option>
+            <option value="SURCHARGE" ${l.kind === 'SURCHARGE' ? 'selected' : ''}>SURCHARGE · Phụ thu</option>
+            <option value="LUGGAGE" ${l.kind === 'LUGGAGE' ? 'selected' : ''}>LUGGAGE · Phí hành lý</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Mô tả khoản phí</label>
+          <input class="input-el" value="${l.desc}" oninput="app.qbLines[${idx}].desc=this.value">
+        </div>
+        <div class="field">
+          <label>Số tiền (VND nguyên · bỏ trống khi lưu nháp)</label>
+          <input id="qbAmount_${idx}" class="input-el" inputmode="numeric" placeholder="Bỏ trống = Chưa xác định" value="${l.amount}" oninput="app.qbLines[${idx}].amount=this.value;render()">
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  body.innerHTML = `
+    ${app.globalState === 'offline' ? offlineBannerHtml() : ''}
+    ${app.globalState === 'error' ? `<div class="banner bn-error">⚠ <span>Không gửi được báo giá: Kiểm tra lại các khoản tiền và thử lại. Dữ liệu đã nhập vẫn được giữ nguyên.</span></div>` : ''}
+    ${app.qbLastActionNote ? `<div class="banner bn-info">ℹ <span>${app.qbLastActionNote}</span></div>` : ''}
+
+    <div class="card">
+      <strong>Các dòng phí báo giá</strong>
+      ${linesHtml}
+      <button class="btn btn-outline" onclick="app.qbLines.push({kind:'SURCHARGE',desc:'Phụ thu khác (chưa chốt)',amount:''});render()">+ Thêm dòng phí</button>
+    </div>
+
+    <div class="card">
+      <strong>Điều kiện thanh toán &amp; Trả trước</strong>
+      <div class="field">
+        <label>Tiền trả trước — prepayVnd (VND nguyên)</label>
+        <input id="qbPrepayInput" class="input-el ${prepayInvalid ? 'error' : ''}" inputmode="numeric" placeholder="Bỏ trống = Chưa xác định" value="${app.qbPrepay}" oninput="app.qbPrepay=this.value;render()">
+        ${prepayInvalid ? `<span class="helper err">Tiền trả trước không được lớn hơn tổng tiền (${formatVnd(totalVnd)}).</span>` : `<span class="helper">Số nguyên Long VND; bỏ trống được coi là Chưa xác định.</span>`}
+      </div>
+    </div>
+
+    <div class="card" style="border-color:var(--primary)">
+      <strong>Xem trước tổng hợp báo giá</strong>
+      <div class="row-between stack-150"><span class="caption">Tổng cộng</span><span class="price">${formatVnd(totalVnd)}</span></div>
+      <div class="row-between stack-150"><span class="caption">Tiền trả trước</span><strong>${formatVnd(prepayVnd)}</strong></div>
+      <div class="row-between stack-150"><span class="caption">Còn lại</span><strong>${remainingVnd === null ? 'Chưa xác định' : formatVnd(remainingVnd)}</strong></div>
+      ${offerBlockReason ? `<div class="banner bn-warning">⚠ <span><strong>Chưa thể gửi cho khách:</strong> ${offerBlockReason}</span></div>` : ''}
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" ${app.globalState === 'offline' ? 'disabled' : ''} onclick="app.qbLastActionNote='Đã lưu nháp báo giá nội bộ (DRAFT). Khách chưa nhìn thấy bản nháp này.';render()">Lưu nháp (DRAFT)</button>
+      <button class="btn btn-primary" ${!canOffer ? 'disabled' : ''} onclick="app.qbLastActionNote='Đã phát hành báo giá (OFFERED) cho khách. Yêu cầu chuyển sang trạng thái Chờ khách phản hồi.';render()">Gửi báo giá cho khách (OFFERED)</button>
+    </div>
+  `;
+}
+
+function presetQuoteComplete() {
+  app.qbLines = [
+    { kind: 'FARE', desc: 'Tiền vé 2 chỗ', amount: '200000' },
+    { kind: 'SURCHARGE', desc: 'Phụ thu cao điểm Tết (demo)', amount: '50000' },
+    { kind: 'LUGGAGE', desc: 'Phí 2 kiện hành lý (demo)', amount: '30000' }
+  ];
+  app.qbPrepay = '100000';
+  app.qbLastActionNote = '';
+  render();
+}
+
+function presetQuoteIncomplete() {
+  app.qbLines = [
+    { kind: 'FARE', desc: 'Tiền vé 2 chỗ', amount: '200000' },
+    { kind: 'SURCHARGE', desc: 'Phụ thu Tết (chưa chốt)', amount: '' }
+  ];
+  app.qbPrepay = '';
+  app.qbLastActionNote = '';
+  render();
+}
+</script>
+</body>
+</html>
