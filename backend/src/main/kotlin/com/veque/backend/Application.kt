@@ -5,10 +5,16 @@ import com.veque.backend.core.operation.ApiException
 import com.veque.backend.core.auth.AuthorizationPolicy
 import com.veque.backend.core.auth.JwtIssuer
 import com.veque.backend.core.auth.SecurityConfig
+import com.veque.backend.core.operation.OperationLookupService
 import com.veque.backend.core.operation.OperationService
+import com.veque.backend.core.operation.operationRoutes
 import com.veque.backend.feature.auth.AuthService
 import com.veque.backend.feature.auth.ProfileService
 import com.veque.backend.feature.auth.authRoutes
+import com.veque.backend.feature.bookings.CustomerBookingService
+import com.veque.backend.feature.bookings.customerBookingRoutes
+import com.veque.backend.feature.staffreview.StaffReviewService
+import com.veque.backend.feature.staffreview.staffReviewRoutes
 import com.veque.backend.feature.trips.PublicTripService
 import com.veque.backend.feature.trips.StaffTripService
 import com.veque.backend.feature.trips.publicTripRoutes
@@ -64,6 +70,9 @@ fun Application.module(source: DataSource, security: SecurityConfig, clock: Cloc
     val profileService = ProfileService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy)
     val publicTripService = PublicTripService(transactions = transactions, clock = clock)
     val staffTripService = StaffTripService(transactions = transactions, authorizationPolicy = authorizationPolicy, clock = clock)
+    val operationLookupService = OperationLookupService(transactions = transactions, authorizationPolicy = authorizationPolicy)
+    val customerBookingService = CustomerBookingService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
+    val staffReviewService = StaffReviewService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
 
     install(ContentNegotiation) { json(kotlinx.serialization.json.Json { encodeDefaults = true; ignoreUnknownKeys = true }) }
     install(StatusPages) {
@@ -93,6 +102,7 @@ fun Application.module(source: DataSource, security: SecurityConfig, clock: Cloc
             allowHost(uri.rawAuthority, schemes = listOf(uri.scheme))
         }
         allowMethod(HttpMethod.Patch)
+        allowMethod(HttpMethod.Put)
         allowHeader(HttpHeaders.Authorization); allowHeader(HttpHeaders.ContentType); allowHeader("Idempotency-Key")
     }
     install(RateLimit) {
@@ -118,5 +128,8 @@ fun Application.module(source: DataSource, security: SecurityConfig, clock: Cloc
         authRoutes(authService, profileService)
         publicTripRoutes(publicTripService)
         staffTripRoutes(staffTripService)
+        operationRoutes(operationLookupService)
+        customerBookingRoutes(customerBookingService)
+        staffReviewRoutes(staffReviewService)
     }
 }

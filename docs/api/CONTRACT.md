@@ -8,7 +8,7 @@ Cập nhật: 21/12/2026. Áp dụng cho Android (`Kotlin/Compose`) và Backend 
 |---|---|---|
 | Phase 0 | `GET /health` | **Đã triển khai & kiểm chứng** |
 | Phase 1 | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /me`, `PATCH /me`, `GET /locations`, `GET /trips`, `GET /trips/{tripId}`, `GET /staff/trips`, `GET /staff/trips/{tripId}` | **Đã triển khai & kiểm chứng** |
-| Phase 2 | `GET /operations/{type}/{key}`, `POST /bookings`, `PUT /bookings/{bookingId}/revisions`, `GET /bookings`, `GET /bookings/{bookingId}`, `POST /bookings/{bookingId}/quote-response`, `GET /staff/bookings`, `GET /staff/bookings/{bookingId}`, `POST /staff/bookings/{bookingId}/reviews`, `POST /staff/bookings/{bookingId}/quotes` | **Đã chốt hợp đồng (Chặng 2.0)** |
+| Phase 2 | `GET /operations/{type}/{key}`, `POST /bookings`, `PUT /bookings/{bookingId}/revisions`, `GET /bookings`, `GET /bookings/{bookingId}`, `POST /bookings/{bookingId}/quote-response`, `GET /staff/bookings`, `GET /staff/bookings/{bookingId}`, `POST /staff/bookings/{bookingId}/reviews`, `POST /staff/bookings/{bookingId}/quotes` | **Đã triển khai & kiểm chứng Backend (Chặng 2.1 — 20/20 PASS)** |
 
 Base URL phát triển mặc định `http://localhost:8080`; Android Emulator dùng `http://10.0.2.2:8080`. Điện thoại thật dùng IP LAN của máy chạy backend cùng Wi-Fi hoặc `adb reverse tcp:8080 tcp:8080` kèm `http://127.0.0.1:8080`. Android cấu hình qua Gradle property `API_BASE_URL`; không sửa source để đổi IP. HTTP chỉ dành cho debug nội bộ; release bắt buộc `RELEASE_API_BASE_URL` HTTPS (mặc định `.invalid`).
 
@@ -541,7 +541,7 @@ Tách riêng hoàn toàn khỏi `bookings.status`, `luggageStatus` và `moneySum
   - Khóa `bookings FOR UPDATE`; kiểm tra `row_version == expectedRowVersion` (lệch → `409 VERSION_CONFLICT`).
   - Chỉ cho phép khi `status` ∈ `PENDING_REVIEW | NEEDS_EDIT | WAITING_CUSTOMER | WAITING_CONFIRMATION`; nếu `CONFIRMED`/`CANCELLED`/`REJECTED`/`COMPLETED` → `409 BOOKING_NOT_EDITABLE`.
   - Kiểm tra chuyến vẫn `OPEN` (nếu không → `409 TRIP_NOT_OPEN`).
-  - Chèn `booking_revisions` mới (`revision_no = MAX + 1`), `passengers`, `luggage_items`; đánh dấu mọi `quotes` đang `DRAFT`/`OFFERED` thành `SUPERSEDED`; cập nhật `current_revision_id`, `current_quote_id = NULL`, `status = 'PENDING_REVIEW'`, `row_version + 1`; ghi `audit_events`.
+  - Chèn `booking_revisions` mới (`revision_no = MAX + 1`), `passengers`, `luggage_items`; đánh dấu các `quotes` đang `OFFERED` thành `SUPERSEDED` *(giữ nguyên `DRAFT` nội bộ có giá `NULL` để tuân thủ `CHECK` constraint DB và vẫn ẩn khỏi khách)*; cập nhật `current_revision_id`, `current_quote_id = NULL`, `status = 'PENDING_REVIEW'`, `row_version + 1`; ghi `audit_events`.
 - **200 OK:** `BookingDetailDto`.
 
 ### 11.4. `GET /bookings?bucket=&status=` và `GET /bookings/{bookingId}` (`U12` giai đoạn 1)
@@ -687,7 +687,7 @@ Tách riêng hoàn toàn khỏi `bookings.status`, `luggageStatus` và `moneySum
   - Khóa `bookings FOR UPDATE`; kiểm tra `row_version == expectedRowVersion`, `current_revision_id == expectedRevisionId` (lệch → `409 VERSION_CONFLICT`), `status` ∈ `PENDING_REVIEW | NEEDS_EDIT | WAITING_CUSTOMER`.
   - `luggageDecisions` phải bao phủ **đúng 100%** `luggage_items` của `expectedRevisionId` (không thiếu, không thừa, không trùng ID). Đơn không có hành lý gửi `luggageDecisions = []` (`N03-A3`).
   - Mỗi dòng: `acceptedPieces` ∈ `0..pieceCount`; `ACCEPTED` → `acceptedPieces == pieceCount`; `PARTIAL` → `0 < acceptedPieces < pieceCount` (bắt buộc `note`); `REJECTED` → `acceptedPieces == 0` (bắt buộc `note`).
-  - Chèn `booking_reviews` (`review_no = MAX + 1`) + `luggage_decisions`. Nếu `NEEDS_EDIT`/`REJECTED` đánh dấu quote `DRAFT`/`OFFERED` cũ thành `WITHDRAWN`, cập nhật `current_quote_id = NULL`, `status = decision`, `row_version + 1`. Nếu `ACCEPTED` giữ `status = 'PENDING_REVIEW'`, `row_version + 1`. Ghi `audit_events`.
+  - Chèn `booking_reviews` (`review_no = MAX + 1`) + `luggage_decisions`. Nếu `NEEDS_EDIT`/`REJECTED` đánh dấu quote `OFFERED` cũ thành `WITHDRAWN`, cập nhật `current_quote_id = NULL`, `status = decision`, `row_version + 1`. Nếu `ACCEPTED` giữ `status = 'PENDING_REVIEW'`, `row_version + 1`. Ghi `audit_events`.
 - **200 OK:** `StaffBookingDetailDto`.
 
 ### 12.4. `POST /staff/bookings/{bookingId}/quotes` (`N04`)
@@ -719,7 +719,7 @@ Tách riêng hoàn toàn khỏi `bookings.status`, `luggageStatus` và `moneySum
   - Khóa `bookings FOR UPDATE`; kiểm tra `row_version == expectedRowVersion`, `current_revision_id == expectedRevisionId`, `status` ∈ `PENDING_REVIEW | WAITING_CUSTOMER | WAITING_CONFIRMATION`.
   - Phải tồn tại `booking_reviews` mới nhất của `expectedRevisionId` có `decision = 'ACCEPTED'` (chưa có → `409 REVIEW_REQUIRED`).
   - `lines`: tối thiểu 1 dòng; `kind` ∈ `FARE | SURCHARGE | LUGGAGE`; `description` (2–200 ký tự); `amountVnd == null || amountVnd >= 0`.
-  - Nếu `mode == OFFERED`: **bắt buộc** mọi dòng có `amountVnd != null`, `prepayVnd != null`, `totalVnd = SUM(amountVnd)`, `0 <= prepayVnd <= totalVnd`, `termsSnapshot` không rỗng (vi phạm → `422 VALIDATION_ERROR` hoặc `409 QUOTE_INCOMPLETE`). Đánh dấu các quote `DRAFT`/`OFFERED` cũ thành `SUPERSEDED`, chèn `quotes` (`version_no = MAX + 1`, `status = 'OFFERED'`, `offered_at = now`), cập nhật `current_quote_id`, `status = 'WAITING_CUSTOMER'`, `row_version + 1`, ghi `audit_events`.
+  - Nếu `mode == OFFERED`: **bắt buộc** mọi dòng có `amountVnd != null`, `prepayVnd != null`, `totalVnd = SUM(amountVnd)`, `0 <= prepayVnd <= totalVnd`, `termsSnapshot` không rỗng (vi phạm → `422 VALIDATION_ERROR` hoặc `409 QUOTE_INCOMPLETE`). Đánh dấu các quote `OFFERED` cũ thành `SUPERSEDED`, chèn `quotes` (`version_no = MAX + 1`, `status = 'OFFERED'`, `offered_at = now`), cập nhật `current_quote_id`, `status = 'WAITING_CUSTOMER'`, `row_version + 1`, ghi `audit_events`.
   - Nếu `mode == DRAFT`: cho phép dòng `amountVnd = null` (khi đó `total_vnd = null`); lưu `quotes` (`status = 'DRAFT'`), **không** đổi `bookings.status` và không thay thế `current_quote_id`.
 - **200 OK:** `StaffBookingDetailDto`.
 
