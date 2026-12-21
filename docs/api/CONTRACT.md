@@ -1,13 +1,14 @@
-# API Contract — Về Quê · Phase 0 & Phase 1
+# API Contract — Về Quê · Phase 0, Phase 1 & Phase 2
 
-Cập nhật: 19/12/2026. Áp dụng cho Android (`Kotlin/Compose`) và Backend (`Kotlin/Ktor`) theo [IMPLEMENTATION_PLAN_2_MEMBERS.md](../plan/IMPLEMENTATION_PLAN_2_MEMBERS.md) và [PHASE_1_PLAN.md](../plan/PHASE_1_PLAN.md).
+Cập nhật: 21/12/2026. Áp dụng cho Android (`Kotlin/Compose`) và Backend (`Kotlin/Ktor`) theo [IMPLEMENTATION_PLAN_2_MEMBERS.md](../plan/IMPLEMENTATION_PLAN_2_MEMBERS.md), [PHASE_1_PLAN.md](../plan/PHASE_1_PLAN.md) và [PHASE_2_PLAN.md](../plan/PHASE_2_PLAN.md).
 
 ## 1. Trạng thái triển khai
 
 | Phase | Endpoint | Trạng thái |
 |---|---|---|
 | Phase 0 | `GET /health` | **Đã triển khai & kiểm chứng** |
-| Phase 1 | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /me`, `PATCH /me`, `GET /locations`, `GET /trips`, `GET /trips/{tripId}`, `GET /staff/trips`, `GET /staff/trips/{tripId}` | **Đã chốt hợp đồng (sẵn sàng triển khai ở Phase 1)** |
+| Phase 1 | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /me`, `PATCH /me`, `GET /locations`, `GET /trips`, `GET /trips/{tripId}`, `GET /staff/trips`, `GET /staff/trips/{tripId}` | **Đã triển khai & kiểm chứng** |
+| Phase 2 | `GET /operations/{type}/{key}`, `POST /bookings`, `PUT /bookings/{bookingId}/revisions`, `GET /bookings`, `GET /bookings/{bookingId}`, `POST /bookings/{bookingId}/quote-response`, `GET /staff/bookings`, `GET /staff/bookings/{bookingId}`, `POST /staff/bookings/{bookingId}/reviews`, `POST /staff/bookings/{bookingId}/quotes` | **Đã chốt hợp đồng (Chặng 2.0)** |
 
 Base URL phát triển mặc định `http://localhost:8080`; Android Emulator dùng `http://10.0.2.2:8080`. Điện thoại thật dùng IP LAN của máy chạy backend cùng Wi-Fi hoặc `adb reverse tcp:8080 tcp:8080` kèm `http://127.0.0.1:8080`. Android cấu hình qua Gradle property `API_BASE_URL`; không sửa source để đổi IP. HTTP chỉ dành cho debug nội bộ; release bắt buộc `RELEASE_API_BASE_URL` HTTPS (mặc định `.invalid`).
 
@@ -51,7 +52,7 @@ Không trả entity DB trực tiếp, `password_hash`, `locked_until` chi tiết
 | 409 | `VERSION_CONFLICT` | `AppError.VersionConflict` — tải phiên bản mới trước khi cho sửa lại |
 | 409 | `KEY_PAYLOAD_CONFLICT` | `AppError.VersionConflict` — không dùng lại `Idempotency-Key` cũ với payload khác |
 | 409 | `EMAIL_ALREADY_EXISTS` | `AppError.BusinessRule` — báo email đã đăng ký, gợi ý đăng nhập |
-| 409 | `INSUFFICIENT_CAPACITY`, `QUOTE_NOT_ACCEPTED`, `LUGGAGE_NOT_ACCEPTED` | `AppError.BusinessRule` — (Phase 2+) hiển thị bước cần xử lý |
+| 409 | `INSUFFICIENT_CAPACITY`, `QUOTE_NOT_ACCEPTED`, `LUGGAGE_NOT_ACCEPTED`, `BOOKING_NOT_EDITABLE`, `REVIEW_REQUIRED`, `QUOTE_INCOMPLETE`, `QUOTE_NOT_OFFERED`, `TRIP_NOT_OPEN` | `AppError.BusinessRule` — hiển thị rõ lý do và bước cần xử lý (Phase 2+) |
 | 429 | `RATE_LIMITED` | `AppError.BusinessRule` — tôn trọng `Retry-After` / thông báo thử lại sau |
 | 500 / 503 | `SERVER_FAILURE` / `SERVICE_UNAVAILABLE` | `AppError.ServerFailure` — thông điệp chung không có exception |
 | Không có HTTP response | — | `AppError.Connectivity` — với lệnh ghi đã gửi phải coi là `UNKNOWN` |
@@ -414,3 +415,332 @@ Không trả entity DB trực tiếp, `password_hash`, `locked_until` chi tiết
 File request kiểm thử:
 - Phase 0: [phase0.http](postman_or_http/phase0.http)
 - Phase 1: [phase1.http](postman_or_http/phase1.http)
+- Phase 2: [phase2.http](postman_or_http/phase2.http)
+
+---
+
+## 10. Phase 2 — Tra cứu thao tác phục hồi mạng (`SD08`, `FR07`)
+
+> **Bắt buộc đối chiếu DDL:** Mọi bảng/enum bên dưới khớp nguyên bản [schema.postgresql.sql](../database/schema.postgresql.sql):
+> - `bookings.status` ∈ `DRAFT | PENDING_REVIEW | NEEDS_EDIT | WAITING_CUSTOMER | WAITING_CONFIRMATION | CONFIRMED | REJECTED | CANCELLED | COMPLETED` *(không dùng `SUBMITTED`)*
+> - `booking_reviews.decision` ∈ `ACCEPTED | NEEDS_EDIT | REJECTED`
+> - `luggage_decisions.decision` ∈ `ACCEPTED | PARTIAL | REJECTED`
+> - `quotes.status` ∈ `DRAFT | OFFERED | SUPERSEDED | WITHDRAWN`
+> - `quote_lines.kind` ∈ `FARE | SURCHARGE | LUGGAGE` *(không dùng `LUGGAGE_FEE`)*
+> - Cờ quyền nhân viên dùng `can_review` (trong 7 cờ thật của `operator_staff`) cho cả `N03` lẫn `N04`.
+> - Không có endpoint nào trong Phase 2 ghi `seat_allocations` hoặc đặt `bookings.status = 'CONFIRMED'`.
+
+### 10.1. `GET /operations/{type}/{key}`
+- **Auth:** Bắt buộc JWT. Chỉ tra cứu dòng `operation_requests` có `actor_id = currentUser.id` (tuyệt đối không lộ thao tác của actor khác).
+- **Path params:**
+  - `type`: khớp `^[A-Z][A-Z0-9_]{0,79}$` (ví dụ `CREATE_BOOKING`, `UPDATE_BOOKING_REVISION`, `RESPOND_QUOTE`, `REVIEW_BOOKING`, `CREATE_QUOTE`).
+  - `key`: UUID hợp lệ (`client_key`).
+- **200 OK (chưa thấy):**
+  ```json
+  {
+    "found": false,
+    "operationType": "CREATE_BOOKING",
+    "clientKey": "a0f8c1d2-0000-4000-8000-000000000001",
+    "status": "NOT_FOUND",
+    "resultPayload": null,
+    "completedAt": null
+  }
+  ```
+- **200 OK (đã xử lý / đang xử lý):**
+  ```json
+  {
+    "found": true,
+    "operationType": "CREATE_BOOKING",
+    "clientKey": "a0f8c1d2-0000-4000-8000-000000000001",
+    "status": "SUCCEEDED",
+    "resultPayload": { "bookingId": "...", "code": "VQ-20270202-XXXXXX", "status": "PENDING_REVIEW" },
+    "completedAt": "2026-12-21T04:00:00Z"
+  }
+  ```
+- **Giá trị `status`:** `NOT_FOUND | PROCESSING | SUCCEEDED | FAILED`.
+- **Lỗi:** `422 VALIDATION_ERROR` (sai format `type` hoặc `key`), `401 UNAUTHORIZED`, `403 FORBIDDEN`.
+
+### 10.2. Trạng thái gửi/đồng bộ mạng trên Android (`SendState`)
+Tách riêng hoàn toàn khỏi `bookings.status`, `luggageStatus` và `moneySummary`:
+- `NOT_SENT` — nháp cục bộ hoặc chưa gửi HTTP
+- `SENDING` — đang gửi (đã lưu `pending_operations` vào Room trước HTTP)
+- `UNKNOWN` — timeout / mất mạng sau khi gửi (phải giữ nguyên `clientKey` và gọi `GET /operations/{type}/{key}` để đối soát)
+- `SYNCED` — máy chủ đã xác nhận (`2xx` hoặc đối soát `SUCCEEDED`)
+- `FAILED` — máy chủ từ chối nghiệp vụ/validation (`4xx`), cho phép sửa và gửi key mới
+
+---
+
+## 11. Phase 2 — Đặt chỗ & Phản hồi báo giá phía Hành khách (`U08`, `U09`, `U10`, `R03`)
+
+### 11.1. Bảng chuyển trạng thái `bookings.status` trong Phase 2
+
+| Trạng thái hiện tại | Hành động | Điều kiện chính | Trạng thái mới |
+|---|---|---|---|
+| *(mới)* | Khách `POST /bookings` | Chuyến `OPEN`, `current_policy_id != null`, `pickup.seq < dropoff.seq`, ≥ 1 hành khách, `seatCount > 0` | `PENDING_REVIEW` |
+| `PENDING_REVIEW`, `NEEDS_EDIT`, `WAITING_CUSTOMER`, `WAITING_CONFIRMATION` | Khách `PUT /bookings/{id}/revisions` | Chủ đơn + `expectedRowVersion` + chuyến còn `OPEN`; quote cũ → `SUPERSEDED` | `PENDING_REVIEW` |
+| `PENDING_REVIEW`, `NEEDS_EDIT`, `WAITING_CUSTOMER` | Nhà xe `POST /staff/bookings/{id}/reviews` | `can_review` + đúng scope + `expectedRevisionId` + `expectedRowVersion` + đủ quyết định hành lý | `ACCEPTED` → `PENDING_REVIEW`; `NEEDS_EDIT` → `NEEDS_EDIT`; `REJECTED` → `REJECTED` |
+| `PENDING_REVIEW`, `WAITING_CUSTOMER`, `WAITING_CONFIRMATION` | Nhà xe `POST /staff/bookings/{id}/quotes` | `can_review` + có review `ACCEPTED` cho `current_revision_id` + `expectedRevisionId` + `expectedRowVersion` | `DRAFT` → giữ nguyên; `OFFERED` → `WAITING_CUSTOMER` (quote cũ → `SUPERSEDED`) |
+| `WAITING_CUSTOMER` | Khách `POST /bookings/{id}/quote-response` (`ACCEPT`) | Chủ đơn + `quoteId == current_quote_id` + `quote.status == OFFERED` + không còn dòng `null` + `expectedRowVersion` | `WAITING_CONFIRMATION` |
+| `WAITING_CUSTOMER` | Khách `POST /bookings/{id}/quote-response` (`REQUEST_EDIT`) | Chủ đơn + `quoteId == current_quote_id` + `note` không rỗng + `expectedRowVersion` | `PENDING_REVIEW` |
+
+### 11.2. `POST /bookings` (`U08`, `U09`)
+- **Auth:** Bắt buộc JWT.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `CREATE_BOOKING`.
+- **Request:**
+  ```json
+  {
+    "tripId": "50000000-0000-0000-0000-000000000001",
+    "expectedPolicyId": "51000000-0000-0000-0000-000000000001",
+    "pickupStopId": "52000000-0000-0000-0000-000000000001",
+    "dropoffStopId": "53000000-0000-0000-0000-000000000001",
+    "contactName": "Nguyễn Thị Hương",
+    "contactPhone": "0912345678",
+    "seatCount": 2,
+    "passengers": [
+      { "displayName": "Nguyễn Thị Hương", "ageBand": "ADULT", "isBooker": true },
+      { "displayName": "Bé Minh", "ageBand": "CHILD_UNDER_6", "isBooker": false },
+      { "displayName": "Bé An", "ageBand": "CHILD_6_11", "isBooker": false }
+    ],
+    "luggageItems": [
+      { "pieceCount": 2, "description": "Vali quần áo ~20kg" },
+      { "pieceCount": 1, "description": "Thùng quà Tết (bánh kẹo)" }
+    ]
+  }
+  ```
+- **Validation:**
+  - Chuyến tồn tại, `operators.status = 'ACTIVE'`, `trips.status = 'OPEN'`, `current_policy_id != null` (nếu không → `409 TRIP_NOT_OPEN`).
+  - `expectedPolicyId` (tùy chọn): nếu gửi và khác `trips.current_policy_id` → `409 VERSION_CONFLICT`.
+  - `pickupStopId` (`can_pickup = true`) và `dropoffStopId` (`can_dropoff = true`) thuộc cùng `tripId`, `pickupStopId != dropoffStopId`, `pickup.sequence_no < dropoff.sequence_no`.
+  - `contactName` (2–100 ký tự), `contactPhone` (`^0[0-9]{9,10}$`), `seatCount > 0`.
+  - `passengers`: tối thiểu 1 người; `displayName` không rỗng (2–100 ký tự); `ageBand` tùy chọn (`ADULT | CHILD_UNDER_6 | CHILD_6_11 | SENIOR | null`).
+  - `luggageItems`: cho phép `[]` (`U09-A2`); mỗi phần tử có `pieceCount > 0` và `description` (2–200 ký tự).
+- **Xử lý nguyên tử:** Ghi `bookings` (`code = VQ-YYYYMMDD-XXXXXX`, `status = 'PENDING_REVIEW'`, `row_version = 1`), `booking_revisions` (`revision_no = 1`, `policy_id`, `stop_snapshot`), `passengers`, `luggage_items`, cập nhật `current_revision_id`, ghi `audit_events`. **Không giảm sức chứa.**
+- **201 Created:** `BookingDetailDto` (cấu trúc mục 11.4).
+- **Lỗi:** `422 VALIDATION_ERROR`, `404 NOT_FOUND`, `409 TRIP_NOT_OPEN`, `409 VERSION_CONFLICT`, `409 KEY_PAYLOAD_CONFLICT`.
+
+### 11.3. `PUT /bookings/{bookingId}/revisions` (`R03` — sửa yêu cầu trước xác nhận)
+- **Auth:** Bắt buộc JWT + chủ sở hữu (`owner_id == currentUser.id`, sai → `404 NOT_FOUND`).
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `UPDATE_BOOKING_REVISION`.
+- **Request:**
+  ```json
+  {
+    "expectedRowVersion": 1,
+    "expectedPolicyId": "51000000-0000-0000-0000-000000000001",
+    "pickupStopId": "52000000-0000-0000-0000-000000000001",
+    "dropoffStopId": "53000000-0000-0000-0000-000000000001",
+    "contactName": "Nguyễn Thị Hương",
+    "contactPhone": "0912345678",
+    "seatCount": 2,
+    "passengers": [ ... ],
+    "luggageItems": [ ... ]
+  }
+  ```
+- **Xử lý nguyên tử:**
+  - Khóa `bookings FOR UPDATE`; kiểm tra `row_version == expectedRowVersion` (lệch → `409 VERSION_CONFLICT`).
+  - Chỉ cho phép khi `status` ∈ `PENDING_REVIEW | NEEDS_EDIT | WAITING_CUSTOMER | WAITING_CONFIRMATION`; nếu `CONFIRMED`/`CANCELLED`/`REJECTED`/`COMPLETED` → `409 BOOKING_NOT_EDITABLE`.
+  - Kiểm tra chuyến vẫn `OPEN` (nếu không → `409 TRIP_NOT_OPEN`).
+  - Chèn `booking_revisions` mới (`revision_no = MAX + 1`), `passengers`, `luggage_items`; đánh dấu mọi `quotes` đang `DRAFT`/`OFFERED` thành `SUPERSEDED`; cập nhật `current_revision_id`, `current_quote_id = NULL`, `status = 'PENDING_REVIEW'`, `row_version + 1`; ghi `audit_events`.
+- **200 OK:** `BookingDetailDto`.
+
+### 11.4. `GET /bookings?bucket=&status=` và `GET /bookings/{bookingId}` (`U12` giai đoạn 1)
+- **Auth:** Bắt buộc JWT. Chỉ trả đơn của `owner_id == currentUser.id` (chi tiết đơn người khác → `404 NOT_FOUND`).
+- **Query params (`GET /bookings`):**
+  - `bucket` (tùy chọn): `ACTIVE` (`PENDING_REVIEW`, `NEEDS_EDIT`, `WAITING_CUSTOMER`, `WAITING_CONFIRMATION`) | `CONFIRMED` (`CONFIRMED`) | `HISTORY` (`REJECTED`, `CANCELLED`, `COMPLETED`).
+  - `status` (tùy chọn): một trong 9 giá trị `bookings.status`.
+- **4 trạng thái tách biệt trong `BookingSummaryDto` / `BookingDetailDto`:**
+  - `status`: trạng thái yêu cầu/chỗ (`bookings.status`)
+  - `luggageStatus`: tổng hợp từ `booking_reviews`/`luggage_decisions` của `current_revision_id` (`PENDING | ACCEPTED | PARTIAL | NEEDS_EDIT | REJECTED | NO_LUGGAGE`)
+  - `quoteStatus`: `NONE | DRAFT_INTERNAL | OFFERED | ACCEPTED | REQUESTED_EDIT | SUPERSEDED | WITHDRAWN` *(khách không thấy báo giá `DRAFT` nội bộ chưa phát hành)*
+  - `moneySummary`: `{ dueVnd, netFundsVnd, remainingVnd, excessVnd }` đọc từ `v_booking_money` (`Long` VND nguyên).
+- **200 OK (`GET /bookings/{bookingId}`):**
+  ```json
+  {
+    "bookingId": "...",
+    "code": "VQ-20270202-A1B2C3",
+    "status": "WAITING_CUSTOMER",
+    "luggageStatus": "PARTIAL",
+    "quoteStatus": "OFFERED",
+    "confirmationCode": null,
+    "rowVersion": 4,
+    "trip": {
+      "tripId": "50000000-0000-0000-0000-000000000001",
+      "code": "DEMO-TRIP-1",
+      "operatorName": "Nhà xe A",
+      "operatorPhone": "0000000011",
+      "originName": "TP Hồ Chí Minh",
+      "destinationName": "Nghệ An",
+      "departureAt": "2027-02-02T01:00:00Z",
+      "arrivalEstimateAt": null,
+      "tripStatus": "OPEN",
+      "policyId": "51000000-0000-0000-0000-000000000001",
+      "childRules": "DEMO: mỗi hành khách dùng một chỗ",
+      "luggageRules": "DEMO: dữ liệu mẫu không có hành lý",
+      "changeCancelRules": "DEMO: cần nhân viên xem xét"
+    },
+    "currentRevision": {
+      "revisionId": "...",
+      "revisionNo": 1,
+      "policyId": "51000000-0000-0000-0000-000000000001",
+      "pickupStop": { "id": "...", "sequenceNo": 1, "name": "Điểm đón demo", "addressText": "Địa chỉ đón giả lập", "canPickup": true, "canDropoff": false, "plannedAt": null },
+      "dropoffStop": { "id": "...", "sequenceNo": 2, "name": "Điểm trả demo", "addressText": "Địa chỉ trả giả lập", "canPickup": false, "canDropoff": true, "plannedAt": null },
+      "contactName": "Nguyễn Thị Hương",
+      "contactPhone": "0912345678",
+      "seatCount": 2,
+      "passengers": [ ... ],
+      "luggageItems": [ ... ],
+      "submittedAt": "2026-12-21T04:00:00Z"
+    },
+    "latestReview": {
+      "reviewId": "...",
+      "reviewNo": 1,
+      "revisionId": "...",
+      "decision": "ACCEPTED",
+      "reason": "Nhận 2/3 kiện hành lý",
+      "luggageDecisions": [
+        { "luggageItemId": "...", "acceptedPieces": 2, "decision": "ACCEPTED", "note": null },
+        { "luggageItemId": "...", "acceptedPieces": 0, "decision": "REJECTED", "note": "Thùng quá cồng kềnh" }
+      ],
+      "createdAt": "2026-12-21T04:10:00Z"
+    },
+    "currentQuote": {
+      "quoteId": "...",
+      "revisionId": "...",
+      "reviewId": "...",
+      "versionNo": 1,
+      "status": "OFFERED",
+      "totalVnd": 280000,
+      "prepayVnd": 100000,
+      "termsSnapshot": { "paymentMethods": ["BANK_TRANSFER", "CASH"] },
+      "lines": [
+        { "lineNo": 1, "kind": "FARE", "description": "Tiền vé 2 chỗ", "amountVnd": 200000 },
+        { "lineNo": 2, "kind": "SURCHARGE", "description": "Phụ thu cao điểm Tết (demo)", "amountVnd": 50000 },
+        { "lineNo": 3, "kind": "LUGGAGE", "description": "Phí hành lý (demo)", "amountVnd": 30000 }
+      ],
+      "acceptedAt": null,
+      "offeredAt": "2026-12-21T04:12:00Z"
+    },
+    "quoteHistory": [ ... ],
+    "moneySummary": { "dueVnd": 0, "netFundsVnd": 0, "remainingVnd": 0, "excessVnd": 0 },
+    "nextStepText": "Xem kỹ báo giá và bấm Đồng ý hoặc Yêu cầu điều chỉnh.",
+    "fetchedAt": "2026-12-21T04:15:00Z"
+  }
+  ```
+
+### 11.5. `POST /bookings/{bookingId}/quote-response` (`U10`)
+- **Auth:** Bắt buộc JWT + chủ sở hữu (`404` nếu không phải chủ đơn).
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `RESPOND_QUOTE`.
+- **Request:**
+  ```json
+  {
+    "quoteId": "...",
+    "expectedRowVersion": 4,
+    "action": "ACCEPT",
+    "note": null
+  }
+  ```
+- **Validation & xử lý nguyên tử:**
+  - `action` ∈ `ACCEPT | REQUEST_EDIT`; nếu `REQUEST_EDIT` thì `note` bắt buộc (2–500 ký tự).
+  - Khóa `bookings FOR UPDATE`; kiểm tra `row_version == expectedRowVersion`, `status == 'WAITING_CUSTOMER'`, `current_quote_id == req.quoteId` (lệch → `409 VERSION_CONFLICT`).
+  - Kiểm tra `quotes.status == 'OFFERED'`, `total_vnd != null`, `prepay_vnd != null` và không tồn tại `quote_lines.amount_vnd IS NULL` (nếu còn `null` → `409 QUOTE_INCOMPLETE`, không `OFFERED` → `409 QUOTE_NOT_OFFERED`).
+  - Nhánh `ACCEPT`: chèn `quote_acceptances`; nếu đơn chưa có `charge_entries(kind='INITIAL_QUOTE')` thì chèn `INITIAL_QUOTE` (`delta_vnd = total_vnd`), ngược lại tính `diff = total_vnd - currentDueVnd` và chèn `QUOTE_ADJUSTMENT` (khi `diff != 0`). Cập nhật `status = 'WAITING_CONFIRMATION'`, `row_version + 1`, ghi `audit_events`. **Không tạo `seat_allocations`.**
+  - Nhánh `REQUEST_EDIT`: giữ nguyên `current_quote_id` để lưu vết lịch sử (hoặc chờ báo giá v+1 thay thế), cập nhật `status = 'PENDING_REVIEW'`, `row_version + 1`, ghi `audit_events` kèm `note`.
+- **200 OK:** `BookingDetailDto`.
+
+---
+
+## 12. Phase 2 — Duyệt yêu cầu & Báo giá phía Nhà xe (`N02`, `N03`, `N04`)
+
+> **RBAC bắt buộc:** Kiểm tra trực tiếp DB qua `AuthorizationPolicy.requireStaffScope(...)`. Không chấp nhận `operatorId` để mở rộng phạm vi. Khách hoặc nhân viên nhà xe khác hoặc `REVOKED` → `403 FORBIDDEN`.
+
+### 12.1. `GET /staff/bookings?tripId=&status=&q=` (`N02`)
+- **Auth:** JWT + Staff `ACTIVE`.
+- **Query params tùy chọn:** `tripId` (UUID — nếu ngoài quyền trả `403 FORBIDDEN`), `status` (9 giá trị `bookings.status`), `q` (tìm theo mã đơn `code`, `contact_name`, `contact_phone`).
+- **200 OK:** `{ "fetchedAt": "...", "items": [ StaffBookingSummaryDto ] }`.
+
+### 12.2. `GET /staff/bookings/{bookingId}` (`N02`)
+- **Auth:** JWT + Staff `ACTIVE` có quyền trên `tripId` của đơn (ngoài phạm vi → `403 FORBIDDEN`; không tồn tại sau khi đã qua kiểm tra staff active → `404 NOT_FOUND`).
+- **200 OK:** `StaffBookingDetailDto` (đủ dữ liệu đơn + `tripConfirmedSeats`, `tripSellableCapacity`, `myPermissions`, `revisionHistory`, `reviewHistory`, `quoteHistory` — bao gồm cả quote `DRAFT` nội bộ).
+
+### 12.3. `POST /staff/bookings/{bookingId}/reviews` (`N03`)
+- **Auth:** JWT + Staff `ACTIVE` có quyền `can_review` trên `tripId` của đơn.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `REVIEW_BOOKING`.
+- **Request:**
+  ```json
+  {
+    "expectedRevisionId": "...",
+    "expectedRowVersion": 1,
+    "decision": "ACCEPTED",
+    "reason": "Nhận 2/3 kiện hành lý",
+    "luggageDecisions": [
+      { "luggageItemId": "...", "acceptedPieces": 2, "decision": "ACCEPTED", "note": null },
+      { "luggageItemId": "...", "acceptedPieces": 0, "decision": "REJECTED", "note": "Thùng quá cồng kềnh" }
+    ]
+  }
+  ```
+- **Validation:**
+  - `decision` ∈ `ACCEPTED | NEEDS_EDIT | REJECTED`.
+  - Nếu `decision` là `NEEDS_EDIT` hoặc `REJECTED` → `reason` bắt buộc (2–500 ký tự).
+  - Khóa `bookings FOR UPDATE`; kiểm tra `row_version == expectedRowVersion`, `current_revision_id == expectedRevisionId` (lệch → `409 VERSION_CONFLICT`), `status` ∈ `PENDING_REVIEW | NEEDS_EDIT | WAITING_CUSTOMER`.
+  - `luggageDecisions` phải bao phủ **đúng 100%** `luggage_items` của `expectedRevisionId` (không thiếu, không thừa, không trùng ID). Đơn không có hành lý gửi `luggageDecisions = []` (`N03-A3`).
+  - Mỗi dòng: `acceptedPieces` ∈ `0..pieceCount`; `ACCEPTED` → `acceptedPieces == pieceCount`; `PARTIAL` → `0 < acceptedPieces < pieceCount` (bắt buộc `note`); `REJECTED` → `acceptedPieces == 0` (bắt buộc `note`).
+  - Chèn `booking_reviews` (`review_no = MAX + 1`) + `luggage_decisions`. Nếu `NEEDS_EDIT`/`REJECTED` đánh dấu quote `DRAFT`/`OFFERED` cũ thành `WITHDRAWN`, cập nhật `current_quote_id = NULL`, `status = decision`, `row_version + 1`. Nếu `ACCEPTED` giữ `status = 'PENDING_REVIEW'`, `row_version + 1`. Ghi `audit_events`.
+- **200 OK:** `StaffBookingDetailDto`.
+
+### 12.4. `POST /staff/bookings/{bookingId}/quotes` (`N04`)
+- **Auth:** JWT + Staff `ACTIVE` có quyền `can_review` trên `tripId` của đơn.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `CREATE_QUOTE`.
+- **Request:**
+  ```json
+  {
+    "expectedRevisionId": "...",
+    "expectedRowVersion": 2,
+    "mode": "OFFERED",
+    "prepayVnd": 100000,
+    "termsSnapshot": {
+      "paymentMethods": ["BANK_TRANSFER", "CASH"],
+      "payeeName": "Nhà xe A (Demo)",
+      "payeeAccount": "DEMO-ACC-001",
+      "changeCancelSummary": "DEMO: cần nhân viên xem xét"
+    },
+    "lines": [
+      { "kind": "FARE", "description": "Tiền vé 2 chỗ", "amountVnd": 200000 },
+      { "kind": "SURCHARGE", "description": "Phụ thu cao điểm Tết (demo)", "amountVnd": 50000 },
+      { "kind": "LUGGAGE", "description": "Phí hành lý (demo)", "amountVnd": 30000 }
+    ]
+  }
+  ```
+- **Validation:**
+  - `mode` ∈ `DRAFT | OFFERED`.
+  - Khóa `bookings FOR UPDATE`; kiểm tra `row_version == expectedRowVersion`, `current_revision_id == expectedRevisionId`, `status` ∈ `PENDING_REVIEW | WAITING_CUSTOMER | WAITING_CONFIRMATION`.
+  - Phải tồn tại `booking_reviews` mới nhất của `expectedRevisionId` có `decision = 'ACCEPTED'` (chưa có → `409 REVIEW_REQUIRED`).
+  - `lines`: tối thiểu 1 dòng; `kind` ∈ `FARE | SURCHARGE | LUGGAGE`; `description` (2–200 ký tự); `amountVnd == null || amountVnd >= 0`.
+  - Nếu `mode == OFFERED`: **bắt buộc** mọi dòng có `amountVnd != null`, `prepayVnd != null`, `totalVnd = SUM(amountVnd)`, `0 <= prepayVnd <= totalVnd`, `termsSnapshot` không rỗng (vi phạm → `422 VALIDATION_ERROR` hoặc `409 QUOTE_INCOMPLETE`). Đánh dấu các quote `DRAFT`/`OFFERED` cũ thành `SUPERSEDED`, chèn `quotes` (`version_no = MAX + 1`, `status = 'OFFERED'`, `offered_at = now`), cập nhật `current_quote_id`, `status = 'WAITING_CUSTOMER'`, `row_version + 1`, ghi `audit_events`.
+  - Nếu `mode == DRAFT`: cho phép dòng `amountVnd = null` (khi đó `total_vnd = null`); lưu `quotes` (`status = 'DRAFT'`), **không** đổi `bookings.status` và không thay thế `current_quote_id`.
+- **200 OK:** `StaffBookingDetailDto`.
+
+---
+
+## 13. Hợp đồng Route & Gateway Android Phase 2 (Dev A UI/UX ↔ Dev B Backend + Data)
+
+### 13.1. Route điều hướng Phase 2
+- **Khách (`AppNavHost.kt` — Dev A sở hữu):**
+  - `bookings/new/{tripId}` — tạo yêu cầu đặt chỗ mới (`U08`, `U09`)
+  - `bookings/{bookingId}/edit` — sửa yêu cầu chưa xác nhận (`R03`)
+  - `my-bookings` — tab **Chuyến của tôi** (`U12` giai đoạn 1)
+  - `bookings/{bookingId}` — chi tiết yêu cầu & phản hồi báo giá (`U10`)
+- **Nhà xe (`StaffNavGraph.kt` — Dev A sở hữu):**
+  - `staff/requests` — tab **Yêu cầu** (`N02`)
+  - `staff/requests/{bookingId}` — chi tiết + mở `LuggageReviewDialog` (`N02`, `N03`)
+  - `staff/requests/{bookingId}/quote` — lập/gửi báo giá (`N04`)
+
+### 13.2. Skeleton Gateway interfaces (Dev B tạo sẵn ở Chặng 2.0)
+- `android/app/src/main/java/com/veque/android/core/operation/OperationLookupModels.kt`
+- `android/app/src/main/java/com/veque/android/feature/booking/BookingDtos.kt` & `BookingGateway.kt`
+- `android/app/src/main/java/com/veque/android/feature/staff_requests/StaffRequestModels.kt` & `StaffRequestGateway.kt`
+
+Dev A code song song toàn bộ UI + ViewModel bằng `FakeBookingGateway` / `FakeStaffRequestGateway`; Dev B hiện thực Repository thật + `OperationCoordinator` + `Phase2DataModule.kt` mà không chạm vào màn hình hoặc `AppNavHost.kt`.
