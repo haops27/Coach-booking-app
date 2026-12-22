@@ -110,4 +110,26 @@ class MyBookingsViewModelTest {
         advanceUntilIdle()
         assertNull(vm.state.value.error)
     }
+
+    @Test
+    fun clearForSessionChangeImmediatelyClearsItemsAndPendingOperations() = runTest {
+        val gateway = FakeBookingGateway()
+        gateway.seedUnknownPendingOperation(
+            clientKey = "91000000-0000-4000-8000-000000000066",
+            resolvedBookingId = FakeBookingGateway.BOOKING_ID_PENDING,
+        )
+        val vm = MyBookingsViewModel(gateway)
+
+        vm.load()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.items.isNotEmpty())
+        assertEquals(1, vm.state.value.unknownOperations.size)
+
+        vm.clearForSessionChange()
+
+        assertTrue(vm.state.value.items.isEmpty())
+        assertTrue(vm.state.value.unknownOperations.isEmpty())
+        assertNull(vm.state.value.fetchedAt)
+        assertNull(vm.state.value.error)
+    }
 }

@@ -53,13 +53,19 @@ class FakeBookingGateway @Inject constructor() : BookingGateway {
         clientKey: String = "91000000-0000-4000-8000-000000000099",
         operationType: String = "CREATE_BOOKING",
         resolvedBookingId: String? = BOOKING_ID_PENDING,
+        tripId: String? = DEMO_TRIP_ID_1,
+        bookingId: String? = resolvedBookingId,
     ) {
+        val payloadJson = when (operationType) {
+            "CREATE_BOOKING" -> PendingOperationMatcher.tripPayloadJson(tripId ?: DEMO_TRIP_ID_1)
+            else -> PendingOperationMatcher.bookingPayloadJson(bookingId ?: resolvedBookingId ?: BOOKING_ID_QUOTE_READY)
+        }
         pendingOps[clientKey] = PendingOperationEntity(
             ownerAuthSubject = "demo-customer-1",
             clientKey = clientKey,
             operationType = operationType,
             payloadHash = "fake-hash-$clientKey",
-            payloadJson = "{}",
+            payloadJson = payloadJson,
             sendState = SendState.UNKNOWN.name,
             lastAttemptAt = simulatedFetchedAtMillis,
         )
@@ -106,7 +112,7 @@ class FakeBookingGateway @Inject constructor() : BookingGateway {
                 clientKey = clientKey,
                 operationType = "CREATE_BOOKING",
                 payloadHash = "fake-create-${request.tripId}",
-                payloadJson = "{}",
+                payloadJson = PendingOperationMatcher.tripPayloadJson(request.tripId),
                 sendState = SendState.UNKNOWN.name,
                 lastAttemptAt = simulatedFetchedAtMillis,
             )
@@ -197,7 +203,7 @@ class FakeBookingGateway @Inject constructor() : BookingGateway {
                 clientKey = clientKey,
                 operationType = "UPDATE_BOOKING_REVISION",
                 payloadHash = "fake-rev-$bookingId",
-                payloadJson = "{}",
+                payloadJson = PendingOperationMatcher.bookingPayloadJson(bookingId),
                 sendState = SendState.UNKNOWN.name,
                 lastAttemptAt = simulatedFetchedAtMillis,
             )
@@ -355,7 +361,7 @@ class FakeBookingGateway @Inject constructor() : BookingGateway {
                 clientKey = clientKey,
                 operationType = "RESPOND_QUOTE",
                 payloadHash = "fake-quote-resp-$bookingId",
-                payloadJson = "{}",
+                payloadJson = PendingOperationMatcher.bookingPayloadJson(bookingId),
                 sendState = SendState.UNKNOWN.name,
                 lastAttemptAt = simulatedFetchedAtMillis,
             )

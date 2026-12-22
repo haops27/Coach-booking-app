@@ -203,6 +203,7 @@ fun AppNavHost() {
             val vm: MyBookingsViewModel = hiltViewModel()
             val state by vm.state.collectAsStateWithLifecycle()
             LaunchedEffect(principal?.authSubject) {
+                vm.clearForSessionChange()
                 if (principal != null) {
                     vm.load()
                 }

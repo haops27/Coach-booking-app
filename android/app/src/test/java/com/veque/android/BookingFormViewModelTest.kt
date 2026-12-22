@@ -191,7 +191,7 @@ class BookingFormViewModelTest {
         assertTrue(vm2.state.value.draftRestoredNotice)
         assertEquals("Trần Văn Minh", vm2.state.value.contactName)
         assertEquals(2, vm2.state.value.seatCount)
-        assertTrue(vm2.state.value.noLuggage)
+        assertFalse(vm2.state.value.noLuggage)
         assertTrue(vm2.state.value.luggageItems.isEmpty())
 
         assertTrue(vm2.proceedToReview())
@@ -262,5 +262,89 @@ class BookingFormViewModelTest {
         assertEquals(SendState.SYNCED, vm.state.value.sendState)
         assertNull(vm.state.value.pendingOperation)
         assertEquals(FakeBookingGateway.BOOKING_ID_PENDING, vm.state.value.navigationEvent?.bookingId)
+    }
+
+    @Test
+    fun unknownCreateBookingLocksOnlyMatchingTripAndNotOtherTrip() = runTest {
+        val bookingGateway = FakeBookingGateway()
+        val tripBId = "50000000-0000-0000-0000-000000000099"
+        bookingGateway.seedUnknownPendingOperation(
+            clientKey = "91000000-0000-4000-8000-000000000011",
+            operationType = "CREATE_BOOKING",
+            tripId = demoTrip.tripId,
+        )
+
+        val tripB = demoTrip.copy(tripId = tripBId, code = "DEMO-TRIP-B")
+        val vmTripB = BookingFormViewModel(bookingGateway, StubTripGateway(tripB), StubAuthGateway(demoProfile))
+        vmTripB.initCreate(tripBId)
+        advanceUntilIdle()
+        assertEquals(SendState.NOT_SENT, vmTripB.state.value.sendState)
+        assertNull(vmTripB.state.value.pendingOperation)
+
+        val vmTripA = BookingFormViewModel(bookingGateway, StubTripGateway(demoTrip), StubAuthGateway(demoProfile))
+        vmTripA.initCreate(demoTrip.tripId)
+        advanceUntilIdle()
+        assertEquals(SendState.UNKNOWN, vmTripA.state.value.sendState)
+        assertEquals("91000000-0000-4000-8000-000000000011", vmTripA.state.value.pendingOperation?.clientKey)
+    }
+
+    @Test
+    fun unknownUpdateRevisionLocksOnlyMatchingBooking() = runTest {
+        val bookingGateway = FakeBookingGateway()
+        bookingGateway.seedUnknownPendingOperation(
+            clientKey = "91000000-0000-4000-8000-000000000022",
+            operationType = "UPDATE_BOOKING_REVISION",
+            bookingId = FakeBookingGateway.BOOKING_ID_PENDING,
+        )
+
+        // Booking #2 must NOT be locked by booking #1's UNKNOWN operation
+        val vmOther = BookingFormViewModel(bookingGateway, StubTripGateway(demoTrip), StubAuthGateway(demoProfile))
+        vmOther.initEdit(FakeBookingGateway.BOOKING_ID_QUOTE_READY)
+        advanceUntilIdle()
+        assertEquals(SendState.NOT_SENT, vmOther.state.value.sendState)
+        assertNull(vmOther.state.value.pendingOperation)
+
+        // Booking #1 MUST be locked
+        val vmSame = BookingFormViewModel(bookingGateway, StubTripGateway(demoTrip), StubAuthGateway(demoProfile))
+        vmSame.initEdit(FakeBookingGateway.BOOKING_ID_PENDING)
+        advanceUntilIdle()
+        assertEquals(SendState.UNKNOWN, vmSame.state.value.sendState)
+        assertEquals("91000000-0000-4000-8000-000000000022", vmSame.state.value.pendingOperation?.clientKey)
+    }
+
+    @Test
+    fun mapsIndexedServerValidationErrorsToLocalIdsAndReturnsToStep1() = runTest {
+        val bookingGateway = FakeBookingGateway()
+        val vm = BookingFormViewModel(bookingGateway, StubTripGateway(demoTrip), StubAuthGateway(demoProfile))
+
+        vm.initCreate(demoTrip.tripId)
+        advanceUntilIdle()
+        vm.addLuggageItem()
+        val paxId = vm.state.value.passengers.first().localId
+        val lugId = vm.state.value.luggageItems.first().localId
+        vm.updateLuggagePieces(lugId, "2")
+        vm.updateLuggageDescription(lugId, "Vali quần áo")
+        assertTrue(vm.proceedToReview())
+        assertEquals(2, vm.state.value.step)
+
+        bookingGateway.simulatedError = AppError.Validation(
+            message = "Vui lòng kiểm tra dữ liệu đã nhập.",
+            fields = mapOf(
+                "passengers[0].displayName" to "Tên hành khách không hợp lệ.",
+                "luggageItems[0].pieceCount" to "Số kiện vượt giới hạn.",
+                "luggageItems[0].description" to "Mô tả quá ngắn.",
+                "contactPhone" to "SĐT không hợp lệ.",
+            ),
+        )
+
+        vm.submit()
+        advanceUntilIdle()
+
+        assertEquals(1, vm.state.value.step)
+        assertEquals(SendState.FAILED, vm.state.value.sendState)
+        assertEquals("Tên hành khách không hợp lệ.", vm.state.value.fieldErrors[BookingFormViewModel.passengerFieldKey(paxId)])
+        assertEquals("Số kiện vượt giới hạn.", vm.state.value.fieldErrors[BookingFormViewModel.luggagePiecesKey(lugId)])
+        assertEquals("Mô tả quá ngắn.", vm.state.value.fieldErrors[BookingFormViewModel.luggageDescKey(lugId)])
+        assertEquals("SĐT không hợp lệ.", vm.state.value.fieldErrors[BookingFormViewModel.FIELD_CONTACT_PHONE])
     }
 }

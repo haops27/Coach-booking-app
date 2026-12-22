@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.veque.android.core.local.PendingOperationEntity
 import com.veque.android.core.network.ApiResult
+import com.veque.android.core.network.AppError
 import com.veque.android.core.operation.OperationOutcome
 import com.veque.android.core.operation.SendState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -63,7 +64,10 @@ data class BookingDetailUiState(
     val canEditBooking: Boolean
         get() {
             val status = detail?.status ?: return false
-            return status in EDITABLE_BOOKING_STATUSES && !isOffline
+            return status in EDITABLE_BOOKING_STATUSES &&
+                !isOffline &&
+                sendState != SendState.SENDING &&
+                sendState != SendState.UNKNOWN
         }
 
     companion object {
@@ -84,23 +88,39 @@ class BookingDetailViewModel @Inject constructor(
     private val _state = MutableStateFlow(BookingDetailUiState())
     val state: StateFlow<BookingDetailUiState> = _state.asStateFlow()
 
-    fun load(bookingId: String) {
+    fun load(bookingId: String, preserveActionError: Boolean = false) {
         if (bookingId.isBlank()) return
-        _state.update { it.copy(bookingId = bookingId, loading = true, error = null) }
+        _state.update {
+            it.copy(
+                bookingId = bookingId,
+                loading = true,
+                error = null,
+                actionError = if (preserveActionError) it.actionError else null,
+            )
+        }
         viewModelScope.launch {
             val pending = bookingGateway.listPendingOperations()
-                .firstOrNull { it.operationType == "RESPOND_QUOTE" && it.sendState == SendState.UNKNOWN.name }
+                .firstOrNull {
+                    it.operationType == "RESPOND_QUOTE" &&
+                        it.sendState == SendState.UNKNOWN.name &&
+                        PendingOperationMatcher.matchesBookingId(it, bookingId)
+                }
             val (result, fallbackErr) = bookingGateway.getBookingDetail(bookingId)
             when (result) {
-                is ApiResult.Success -> _state.update {
-                    it.copy(
+                is ApiResult.Success -> _state.update { cur ->
+                    val nextSendState = when {
+                        pending != null -> SendState.UNKNOWN
+                        preserveActionError && cur.actionError != null -> SendState.FAILED
+                        else -> SendState.NOT_SENT
+                    }
+                    cur.copy(
                         loading = false,
                         detail = result.data.data,
                         isOffline = result.data.isOffline,
                         fetchedAt = Instant.ofEpochMilli(result.data.fetchedAtMillis),
                         error = fallbackErr?.message,
                         pendingOperation = pending,
-                        sendState = if (pending != null) SendState.UNKNOWN else SendState.NOT_SENT,
+                        sendState = nextSendState,
                     )
                 }
                 is ApiResult.Failure -> _state.update {
@@ -260,7 +280,7 @@ class BookingDetailViewModel @Inject constructor(
                             clientKey = outcome.clientKey,
                             operationType = outcome.operationType,
                             payloadHash = "",
-                            payloadJson = "{}",
+                            payloadJson = PendingOperationMatcher.bookingPayloadJson(bookingId),
                             sendState = SendState.UNKNOWN.name,
                             lastAttemptAt = System.currentTimeMillis(),
                         )
@@ -272,11 +292,18 @@ class BookingDetailViewModel @Inject constructor(
                         )
                     }
                 }
-                is OperationOutcome.Failed -> _state.update {
-                    it.copy(
-                        sendState = SendState.FAILED,
-                        actionError = outcome.error.message,
-                    )
+                is OperationOutcome.Failed -> {
+                    val isVersionConflict = outcome.error is AppError.VersionConflict &&
+                        outcome.error.code == "VERSION_CONFLICT"
+                    _state.update {
+                        it.copy(
+                            sendState = SendState.FAILED,
+                            actionError = outcome.error.message,
+                        )
+                    }
+                    if (isVersionConflict) {
+                        load(bookingId, preserveActionError = true)
+                    }
                 }
                 OperationOutcome.StaleSession -> _state.update { it.copy(sendState = SendState.NOT_SENT) }
             }

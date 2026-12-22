@@ -131,7 +131,11 @@ class BookingFormViewModel @Inject constructor(
             val profile = resolveProfile()
             val draft = bookingGateway.loadDraft(tripId)
             val pending = bookingGateway.listPendingOperations()
-                .firstOrNull { it.operationType == "CREATE_BOOKING" && it.sendState == SendState.UNKNOWN.name }
+                .firstOrNull {
+                    it.operationType == "CREATE_BOOKING" &&
+                        it.sendState == SendState.UNKNOWN.name &&
+                        PendingOperationMatcher.matchesTripId(it, tripId)
+                }
 
             when (tripResult) {
                 is ApiResult.Success -> {
@@ -207,7 +211,7 @@ class BookingFormViewModel @Inject constructor(
                             contactPhone = initialContactPhone,
                             seatCount = (draft?.seatCount ?: 1).coerceAtLeast(1),
                             passengers = restoredPassengers,
-                            noLuggage = draft != null && draft.luggageItems.isEmpty(),
+                            noLuggage = false,
                             luggageItems = restoredLuggage,
                             draftRestoredNotice = draft != null,
                             pendingOperation = pending,
@@ -239,7 +243,11 @@ class BookingFormViewModel @Inject constructor(
         viewModelScope.launch {
             val (bookingResult, bookingFallbackErr) = bookingGateway.getBookingDetail(bookingId)
             val pending = bookingGateway.listPendingOperations()
-                .firstOrNull { it.operationType == "UPDATE_BOOKING_REVISION" && it.sendState == SendState.UNKNOWN.name }
+                .firstOrNull {
+                    it.operationType == "UPDATE_BOOKING_REVISION" &&
+                        it.sendState == SendState.UNKNOWN.name &&
+                        PendingOperationMatcher.matchesBookingId(it, bookingId)
+                }
 
             when (bookingResult) {
                 is ApiResult.Success -> {
@@ -602,6 +610,11 @@ class BookingFormViewModel @Inject constructor(
                     }
                 }
                 is OperationOutcome.UnknownOutcome -> {
+                    val fallbackPayload = if (cur.mode == BookingFormMode.EDIT && !cur.bookingId.isNullOrBlank()) {
+                        PendingOperationMatcher.bookingPayloadJson(cur.bookingId)
+                    } else {
+                        PendingOperationMatcher.tripPayloadJson(cur.tripId)
+                    }
                     val savedPending = bookingGateway.listPendingOperations()
                         .firstOrNull { it.clientKey == outcome.clientKey }
                         ?: PendingOperationEntity(
@@ -609,7 +622,7 @@ class BookingFormViewModel @Inject constructor(
                             clientKey = outcome.clientKey,
                             operationType = outcome.operationType,
                             payloadHash = "",
-                            payloadJson = "{}",
+                            payloadJson = fallbackPayload,
                             sendState = SendState.UNKNOWN.name,
                             lastAttemptAt = System.currentTimeMillis(),
                         )
@@ -623,12 +636,17 @@ class BookingFormViewModel @Inject constructor(
                 }
                 is OperationOutcome.Failed -> {
                     val serverFieldErrors = (outcome.error as? AppError.Validation)?.fields.orEmpty()
+                    val mappedErrors = if (serverFieldErrors.isNotEmpty()) {
+                        mapServerFieldErrors(serverFieldErrors, _state.value)
+                    } else {
+                        emptyMap()
+                    }
                     _state.update {
                         it.copy(
                             sendState = SendState.FAILED,
                             submitError = outcome.error.message,
-                            fieldErrors = if (serverFieldErrors.isNotEmpty()) serverFieldErrors else it.fieldErrors,
-                            step = if (serverFieldErrors.isNotEmpty()) 1 else it.step,
+                            fieldErrors = if (mappedErrors.isNotEmpty()) mappedErrors else it.fieldErrors,
+                            step = if (mappedErrors.isNotEmpty()) 1 else it.step,
                         )
                     }
                 }
@@ -801,6 +819,44 @@ class BookingFormViewModel @Inject constructor(
         fun luggageDescKey(localId: Int) = "luggage_desc_$localId"
 
         private val PHONE_REGEX = Regex("^0[0-9]{9,10}$")
+        private val PASSENGER_FIELD_REGEX = Regex("^passengers\\[(\\d+)](?:\\..+)?$")
+        private val LUGGAGE_PIECES_REGEX = Regex("^luggageItems\\[(\\d+)]\\.pieceCount$")
+        private val LUGGAGE_DESC_REGEX = Regex("^luggageItems\\[(\\d+)]\\.description$")
+
+        internal fun mapServerFieldErrors(
+            serverFields: Map<String, String>,
+            cur: BookingFormUiState,
+        ): Map<String, String> = buildMap {
+            serverFields.forEach { (rawKey, message) ->
+                val passengerMatch = PASSENGER_FIELD_REGEX.matchEntire(rawKey)
+                val luggagePiecesMatch = LUGGAGE_PIECES_REGEX.matchEntire(rawKey)
+                val luggageDescMatch = LUGGAGE_DESC_REGEX.matchEntire(rawKey)
+
+                when {
+                    passengerMatch != null -> {
+                        val idx = passengerMatch.groupValues[1].toIntOrNull()
+                        if (idx != null && idx in cur.passengers.indices) {
+                            put(passengerFieldKey(cur.passengers[idx].localId), message)
+                        } else {
+                            put(FIELD_PASSENGERS, message)
+                        }
+                    }
+                    luggagePiecesMatch != null -> {
+                        val idx = luggagePiecesMatch.groupValues[1].toIntOrNull()
+                        if (idx != null && idx in cur.luggageItems.indices) {
+                            put(luggagePiecesKey(cur.luggageItems[idx].localId), message)
+                        }
+                    }
+                    luggageDescMatch != null -> {
+                        val idx = luggageDescMatch.groupValues[1].toIntOrNull()
+                        if (idx != null && idx in cur.luggageItems.indices) {
+                            put(luggageDescKey(cur.luggageItems[idx].localId), message)
+                        }
+                    }
+                    else -> put(rawKey, message)
+                }
+            }
+        }
 
         private fun normalizePhone(raw: String): String =
             raw.trim().replace(" ", "").replace("-", "")

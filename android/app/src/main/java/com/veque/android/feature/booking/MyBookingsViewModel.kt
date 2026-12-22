@@ -89,6 +89,11 @@ class MyBookingsViewModel @Inject constructor(
 
     fun refresh() = load(_state.value.selectedBucket)
 
+    /** Clears all in-memory user data immediately on logout or account switch (AT13). */
+    fun clearForSessionChange() {
+        _state.value = MyBookingsUiState()
+    }
+
     fun reconcileOperation(pending: PendingOperationEntity) {
         if (_state.value.reconcilingKey != null) return
         _state.update { it.copy(reconcilingKey = pending.clientKey, reconcileMessage = null) }

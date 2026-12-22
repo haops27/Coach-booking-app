@@ -1,8 +1,16 @@
 package com.veque.android
 
+import com.veque.android.core.network.ApiResult
+import com.veque.android.core.network.AppError
+import com.veque.android.core.operation.OperationOutcome
 import com.veque.android.core.operation.SendState
+import com.veque.android.feature.booking.BookingDetailDto
+import com.veque.android.feature.booking.BookingDetailUiState
 import com.veque.android.feature.booking.BookingDetailViewModel
+import com.veque.android.feature.booking.BookingGateway
+import com.veque.android.feature.booking.CachedBookingData
 import com.veque.android.feature.booking.FakeBookingGateway
+import com.veque.android.feature.booking.QuoteResponseRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -138,5 +146,88 @@ class BookingDetailViewModelTest {
         vm.load(FakeBookingGateway.BOOKING_ID_CANCELLED)
         advanceUntilIdle()
         assertFalse(vm.state.value.canEditBooking)
+    }
+
+    @Test
+    fun unknownRespondQuoteLocksOnlyMatchingBooking() = runTest {
+        val gateway = FakeBookingGateway()
+        gateway.seedUnknownPendingOperation(
+            clientKey = "91000000-0000-4000-8000-000000000033",
+            operationType = "RESPOND_QUOTE",
+            bookingId = FakeBookingGateway.BOOKING_ID_QUOTE_READY,
+        )
+
+        // Other booking must NOT be locked
+        val vmOther = BookingDetailViewModel(gateway)
+        vmOther.load(FakeBookingGateway.BOOKING_ID_PENDING)
+        advanceUntilIdle()
+        assertEquals(SendState.NOT_SENT, vmOther.state.value.sendState)
+        assertNull(vmOther.state.value.pendingOperation)
+
+        // Matching booking MUST be locked
+        val vmSame = BookingDetailViewModel(gateway)
+        vmSame.load(FakeBookingGateway.BOOKING_ID_QUOTE_READY)
+        advanceUntilIdle()
+        assertEquals(SendState.UNKNOWN, vmSame.state.value.sendState)
+        assertEquals("91000000-0000-4000-8000-000000000033", vmSame.state.value.pendingOperation?.clientKey)
+        assertFalse(vmSame.state.value.canEditBooking)
+    }
+
+    @Test
+    fun versionConflictOnQuoteResponseReloadsLatestDetailAndPreservesActionError() = runTest {
+        val base = FakeBookingGateway()
+        var detailCallCount = 0
+        val conflictMessage = "Báo giá v2 đã bị thay thế bởi v3. Vui lòng xem lại bản mới."
+        val gateway = object : BookingGateway by base {
+            override suspend fun getBookingDetail(bookingId: String): Pair<ApiResult<CachedBookingData<BookingDetailDto>>, AppError?> {
+                detailCallCount++
+                val (res, err) = base.getBookingDetail(bookingId)
+                if (detailCallCount >= 2 && res is ApiResult.Success) {
+                    val original = res.data.data
+                    val newerQuote = original.currentQuote?.copy(
+                        quoteId = "quote-v3-newer",
+                        versionNo = 3,
+                        totalVnd = 300_000L,
+                    )
+                    val refreshed = original.copy(rowVersion = original.rowVersion + 1, currentQuote = newerQuote)
+                    return ApiResult.Success(res.data.copy(data = refreshed)) to err
+                }
+                return res to err
+            }
+
+            override suspend fun respondToQuote(
+                bookingId: String,
+                request: QuoteResponseRequest,
+            ): OperationOutcome<BookingDetailDto> = OperationOutcome.Failed(
+                error = AppError.VersionConflict(conflictMessage, "VERSION_CONFLICT"),
+                clientKey = "conflict-key-1",
+            )
+        }
+
+        val vm = BookingDetailViewModel(gateway)
+        vm.load(FakeBookingGateway.BOOKING_ID_QUOTE_READY)
+        advanceUntilIdle()
+        assertEquals(2, vm.state.value.detail?.currentQuote?.versionNo)
+
+        vm.openAcceptDialog()
+        vm.confirmAcceptQuote()
+        advanceUntilIdle()
+
+        assertEquals(2, detailCallCount)
+        assertEquals(3, vm.state.value.detail?.currentQuote?.versionNo)
+        assertEquals(300_000L, vm.state.value.detail?.currentQuote?.totalVnd)
+        assertEquals(conflictMessage, vm.state.value.actionError)
+        assertEquals(SendState.FAILED, vm.state.value.sendState)
+    }
+
+    @Test
+    fun canEditBookingIsFalseWhenSendingOrUnknown() = runTest {
+        val gateway = FakeBookingGateway()
+        val detail = (gateway.getBookingDetail(FakeBookingGateway.BOOKING_ID_QUOTE_READY).first as ApiResult.Success).data.data
+
+        val baseState = BookingDetailUiState(detail = detail, isOffline = false, sendState = SendState.NOT_SENT)
+        assertTrue(baseState.canEditBooking)
+        assertFalse(baseState.copy(sendState = SendState.SENDING).canEditBooking)
+        assertFalse(baseState.copy(sendState = SendState.UNKNOWN).canEditBooking)
     }
 }
