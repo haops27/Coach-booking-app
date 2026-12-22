@@ -8,8 +8,6 @@ import com.veque.android.core.network.ApiClient
 import com.veque.android.core.session.SessionStore
 import com.veque.android.feature.auth.AuthGateway
 import com.veque.android.feature.auth.AuthRepository
-import com.veque.android.feature.booking.BookingGateway
-import com.veque.android.feature.booking.FakeBookingGateway
 import com.veque.android.feature.staff_trips.StaffTripGateway
 import com.veque.android.feature.staff_trips.StaffTripRepository
 import com.veque.android.feature.trips.TripGateway
@@ -69,9 +67,4 @@ abstract class AuthBindingsModule {
     @Binds
     @Singleton
     abstract fun bindStaffTripGateway(impl: StaffTripRepository): StaffTripGateway
-
-    // TODO(Phase 2.2 - Dev B): replace with real BookingRepository via Phase2DataModule
-    @Binds
-    @Singleton
-    abstract fun bindBookingGateway(impl: FakeBookingGateway): BookingGateway
 }

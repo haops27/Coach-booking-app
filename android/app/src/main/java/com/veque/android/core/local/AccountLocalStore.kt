@@ -30,13 +30,30 @@ class AccountLocalStore @Inject constructor(
     suspend fun saveDraft(id: String, type: String, payloadJson: String, updatedAt: Long) = owned { owner ->
         dao.saveDraft(LocalDraftEntity(owner, id, type, payloadJson, updatedAt))
     }
+    suspend fun deleteDraft(id: String) = owned { owner -> dao.deleteDraft(owner, id) }
     suspend fun privateCache(type: String, id: String) = owned { owner -> dao.cache(owner, type, id) }
     suspend fun savePrivateCache(type: String, id: String, payloadJson: String, version: Long?, fetchedAt: Long) = owned { owner ->
         dao.saveCache(LocalCacheEntity(owner, type, id, payloadJson, version, fetchedAt))
     }
     suspend fun operation(type: String, key: String) = owned { owner -> dao.operation(owner, type, key) }
+    suspend fun listPendingOperations(): List<PendingOperationEntity> {
+        val stamp = sessions.capture().stamp
+        val owner = stamp.ownerAuthSubject ?: return emptyList()
+        val list = dao.listOperations(owner)
+        if (!sessions.isCurrent(stamp)) return emptyList()
+        return list
+    }
     suspend fun prepare(type: String, key: String, payloadHash: String, payloadJson: String) = owned { owner ->
         dao.prepare(PendingOperationEntity(owner, key, type, payloadHash, payloadJson, "NOT_SENT", null))
+    }
+    suspend fun prepareSending(type: String, key: String, payloadHash: String, payloadJson: String, attemptAt: Long) = owned { owner ->
+        dao.prepare(PendingOperationEntity(owner, key, type, payloadHash, payloadJson, "SENDING", attemptAt))
+    }
+    suspend fun updateOperationState(type: String, key: String, state: String, attemptAt: Long) = owned { owner ->
+        dao.updateOperation(owner, type, key, state, attemptAt)
+    }
+    suspend fun deleteOperation(type: String, key: String) = owned { owner ->
+        dao.deleteOperation(owner, type, key)
     }
 
     suspend fun publicCache(type: String, id: String): LocalCacheEntity? =
