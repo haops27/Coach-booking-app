@@ -1,14 +1,15 @@
-# API Contract — Về Quê · Phase 0, Phase 1 & Phase 2
+# API Contract — Về Quê · Phase 0, Phase 1, Phase 2 & Phase 3
 
-Cập nhật: 21/12/2026. Áp dụng cho Android (`Kotlin/Compose`) và Backend (`Kotlin/Ktor`) theo [IMPLEMENTATION_PLAN_2_MEMBERS.md](../plan/IMPLEMENTATION_PLAN_2_MEMBERS.md), [PHASE_1_PLAN.md](../plan/PHASE_1_PLAN.md) và [PHASE_2_PLAN.md](../plan/PHASE_2_PLAN.md).
+Cập nhật: 22/12/2026. Áp dụng cho Android (`Kotlin/Compose`) và Backend (`Kotlin/Ktor`) theo [IMPLEMENTATION_PLAN_2_MEMBERS.md](../plan/IMPLEMENTATION_PLAN_2_MEMBERS.md), [PHASE_1_PLAN.md](../plan/PHASE_1_PLAN.md), [PHASE_2_PLAN.md](../plan/PHASE_2_PLAN.md) và [PHASE_3_PLAN.md](../plan/PHASE_3_PLAN.md).
 
 ## 1. Trạng thái triển khai
 
 | Phase | Endpoint | Trạng thái |
 |---|---|---|
 | Phase 0 | `GET /health` | **Đã triển khai & kiểm chứng** |
-| Phase 1 | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /me`, `PATCH /me`, `GET /locations`, `GET /trips`, `GET /trips/{tripId}`, `GET /staff/trips`, `GET /staff/trips/{tripId}` | **Đã triển khai & kiểm chứng** |
-| Phase 2 | `GET /operations/{type}/{key}`, `POST /bookings`, `PUT /bookings/{bookingId}/revisions`, `GET /bookings`, `GET /bookings/{bookingId}`, `POST /bookings/{bookingId}/quote-response`, `GET /staff/bookings`, `GET /staff/bookings/{bookingId}`, `POST /staff/bookings/{bookingId}/reviews`, `POST /staff/bookings/{bookingId}/quotes` | **Đã triển khai & kiểm chứng Backend (Chặng 2.1 — 20/20 PASS)** |
+| Phase 1 | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /me`, `PATCH /me`, `GET /locations`, `GET /trips`, `GET /trips/{tripId}`, `GET /staff/trips`, `GET /staff/trips/{tripId}` | **Đã triển khai & kiểm chứng (Gate G1)** |
+| Phase 2 | `GET /operations/{type}/{key}`, `POST /bookings`, `PUT /bookings/{bookingId}/revisions`, `GET /bookings`, `GET /bookings/{bookingId}`, `POST /bookings/{bookingId}/quote-response`, `GET /staff/bookings`, `GET /staff/bookings/{bookingId}`, `POST /staff/bookings/{bookingId}/reviews`, `POST /staff/bookings/{bookingId}/quotes` | **Đã triển khai & kiểm chứng (Gate G2)** |
+| Phase 3 | `GET /staff/routes`, `POST /staff/trips`, `PATCH /staff/trips/{tripId}`, `POST /staff/trips/{tripId}/policies`, `POST /staff/trips/{tripId}/status`, `POST /bookings/{bookingId}/payment-claims`, `GET /bookings/{bookingId}/payments`, `GET /staff/payment-claims`, `POST /staff/bookings/{bookingId}/receipts`, `PATCH /staff/payment-claims/{claimId}`, `POST /staff/bookings/{bookingId}/confirm` | **Đã chốt Contract (Chặng 3.0)** |
 
 Base URL phát triển mặc định `http://localhost:8080`; Android Emulator dùng `http://10.0.2.2:8080`. Điện thoại thật dùng IP LAN của máy chạy backend cùng Wi-Fi hoặc `adb reverse tcp:8080 tcp:8080` kèm `http://127.0.0.1:8080`. Android cấu hình qua Gradle property `API_BASE_URL`; không sửa source để đổi IP. HTTP chỉ dành cho debug nội bộ; release bắt buộc `RELEASE_API_BASE_URL` HTTPS (mặc định `.invalid`).
 
@@ -52,7 +53,7 @@ Không trả entity DB trực tiếp, `password_hash`, `locked_until` chi tiết
 | 409 | `VERSION_CONFLICT` | `AppError.VersionConflict` — tải phiên bản mới trước khi cho sửa lại |
 | 409 | `KEY_PAYLOAD_CONFLICT` | `AppError.VersionConflict` — không dùng lại `Idempotency-Key` cũ với payload khác |
 | 409 | `EMAIL_ALREADY_EXISTS` | `AppError.BusinessRule` — báo email đã đăng ký, gợi ý đăng nhập |
-| 409 | `INSUFFICIENT_CAPACITY`, `QUOTE_NOT_ACCEPTED`, `LUGGAGE_NOT_ACCEPTED`, `BOOKING_NOT_EDITABLE`, `REVIEW_REQUIRED`, `QUOTE_INCOMPLETE`, `QUOTE_NOT_OFFERED`, `TRIP_NOT_OPEN` | `AppError.BusinessRule` — hiển thị rõ lý do và bước cần xử lý (Phase 2+) |
+| 409 | `INSUFFICIENT_CAPACITY`, `QUOTE_NOT_ACCEPTED`, `LUGGAGE_NOT_ACCEPTED`, `BOOKING_NOT_EDITABLE`, `REVIEW_REQUIRED`, `QUOTE_INCOMPLETE`, `QUOTE_NOT_OFFERED`, `TRIP_NOT_OPEN`, `PREPAY_NOT_MET`, `DUPLICATE_PAYMENT_REFERENCE`, `CLAIM_ALREADY_MATCHED`, `CLAIM_NOT_REVIEWABLE`, `BOOKING_NOT_CONFIRMABLE`, `CAPACITY_BELOW_CONFIRMED`, `INVALID_TRIP_TRANSITION`, `BANK_TRANSFER_NOT_ALLOWED` | `AppError.BusinessRule` — hiển thị rõ lý do và bước cần xử lý (Phase 2–3) |
 | 429 | `RATE_LIMITED` | `AppError.BusinessRule` — tôn trọng `Retry-After` / thông báo thử lại sau |
 | 500 / 503 | `SERVER_FAILURE` / `SERVICE_UNAVAILABLE` | `AppError.ServerFailure` — thông điệp chung không có exception |
 | Không có HTTP response | — | `AppError.Connectivity` — với lệnh ghi đã gửi phải coi là `UNKNOWN` |
@@ -759,3 +760,342 @@ Tài liệu wireframe tương tác & State Matrix tham chiếu: [phase2-booking-
 - `android/app/src/main/java/com/veque/android/feature/staff_requests/StaffRequestModels.kt` & `StaffRequestGateway.kt`
 
 Dev A code song song toàn bộ UI + ViewModel bằng `FakeBookingGateway` / `FakeStaffRequestGateway`; Dev B hiện thực Repository thật + `OperationCoordinator` + `Phase2DataModule.kt` mà không chạm vào màn hình hoặc `AppNavHost.kt`.
+
+---
+
+## 14. Phase 3 — Quản Lý Chuyến Đầy Đủ Phía Nhà Xe (`N01`, `AND03`, `SD16`)
+
+> **Bất biến bắt buộc (`N01`):**
+> - Quyền kiểm tra từ PostgreSQL trên mỗi request: `operator_staff.status = 'ACTIVE'` và **`can_manage_trips = true`**.
+>   - Tạo chuyến mới (`POST /staff/trips`): chỉ cho phép nhân viên có `can_manage_trips = true` và `scope = 'ALL_TRIPS'` trên đúng `operatorId` mà họ thuộc về.
+>   - Sửa chuyến / xuất bản chính sách / công bố / đóng bán: yêu cầu `can_manage_trips = true` và có quyền trên đúng `tripId` (`ALL_TRIPS` hoặc `trip_staff`).
+> - **Không giảm sức chứa dưới số chỗ đã xác nhận (`trg_trip_capacity`):** mọi `PATCH /staff/trips/{tripId}` cố giảm `sellableCapacity < confirmedSeats` phải trả `409 CAPACITY_BELOW_CONFIRMED`.
+> - **Chính sách bất biến & giá cơ sở không ghi đè báo giá cũ:** mọi thay đổi chính sách tạo bản ghi `trip_policies(version_no + 1)` mới; sửa `baseFareVnd` chỉ ảnh hưởng gợi ý cho các đơn mới, tuyệt đối không làm thay đổi `quotes` / `charge_entries` đã phát hành hoặc đã đồng ý.
+> - **Hủy chuyến (`CANCELLED`):** chưa mở trong Phase 3 (để sang Phase 6 cùng `OPERATOR_CANCEL` và `change_requests`).
+
+### 14.1. `GET /staff/routes` (`N01` metadata dựng form)
+- **Auth:** JWT + Staff `ACTIVE`.
+- **Mục đích:** Cung cấp danh sách nhà xe mà nhân viên hiện tại có `can_manage_trips = true` (kèm `scope`), danh sách tuyến `routes` đang có và danh sách `locations` `ACTIVE` để màn `StaffTripFormScreen` chọn tuyến/nhà xe.
+- **200 OK:**
+  ```json
+  {
+    "fetchedAt": "2026-12-22T16:30:00Z",
+    "operators": [
+      { "operatorId": "20000000-0000-0000-0000-000000000001", "name": "Nhà xe A", "contactPhone": "0000000011", "scope": "ALL_TRIPS", "canManageTrips": true }
+    ],
+    "routes": [
+      {
+        "routeId": "40000000-0000-0000-0000-000000000001",
+        "name": "TP Hồ Chí Minh – Nghệ An (demo)",
+        "originId": "30000000-0000-0000-0000-000000000001",
+        "originName": "TP Hồ Chí Minh",
+        "destinationId": "30000000-0000-0000-0000-000000000002",
+        "destinationName": "Nghệ An"
+      }
+    ],
+    "locations": [
+      { "id": "30000000-0000-0000-0000-000000000001", "code": "DEMO-ORIGIN", "name": "TP Hồ Chí Minh", "parentId": null }
+    ]
+  }
+  ```
+
+### 14.2. `POST /staff/trips` (`N01` tạo chuyến)
+- **Auth:** JWT + Staff `ACTIVE` có `can_manage_trips = true` và `scope = 'ALL_TRIPS'` cho `operatorId`.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `CREATE_TRIP`.
+- **Request:**
+  ```json
+  {
+    "operatorId": "20000000-0000-0000-0000-000000000001",
+    "routeId": "40000000-0000-0000-0000-000000000001",
+    "code": "DEMO-TRIP-5",
+    "departureAt": "2027-02-06T01:00:00Z",
+    "arrivalEstimateAt": "2027-02-07T02:00:00Z",
+    "sellableCapacity": 36,
+    "baseFareVnd": 650000,
+    "publishImmediately": true,
+    "stops": [
+      { "sequenceNo": 1, "name": "Bến xe Miền Đông mới", "addressText": "TP Thủ Đức, TP HCM", "canPickup": true, "canDropoff": false, "plannedAt": "2027-02-06T01:00:00Z" },
+      { "sequenceNo": 2, "name": "Bến xe Bắc Vinh", "addressText": "TP Vinh, Nghệ An", "canPickup": false, "canDropoff": true, "plannedAt": "2027-02-07T02:00:00Z" }
+    ],
+    "policy": {
+      "childRules": "DEMO: trẻ dưới 6 tuổi ngồi chung theo thỏa thuận; trẻ từ 6 tuổi tính 1 chỗ.",
+      "luggageRules": "DEMO: tối đa 2 kiện tiêu chuẩn/khách, hàng cồng kềnh cần duyệt trước.",
+      "changeCancelRules": "DEMO: liên hệ trước 24h để nhà xe xem xét đổi/hủy.",
+      "allowCashOnBoard": true,
+      "allowBankTransfer": true,
+      "prepayRequired": false,
+      "payeeSnapshot": {
+        "payeeName": "Nhà xe A (Demo)",
+        "payeeAccount": "DEMO-ACC-001",
+        "bankName": "Ngân hàng Demo"
+      }
+    }
+  }
+  ```
+- **Validation:**
+  - `code`: trim, uppercase, `3..40` ký tự (`[A-Z0-9_-]+`), duy nhất (`409` nếu trùng `trips.code`).
+  - `departureAt`: ISO-8601 UTC ở tương lai (`> now`); `arrivalEstimateAt == null || arrivalEstimateAt >= departureAt`.
+  - `sellableCapacity`: `1..100`; `baseFareVnd >= 0L`.
+  - `stops`: tối thiểu `2` điểm, `sequenceNo` duy nhất tăng dần từ `1`, mỗi điểm có `canPickup || canDropoff`, và tồn tại ít nhất 1 cặp `(pickup, dropoff)` có `pickup.sequenceNo < dropoff.sequenceNo`.
+  - `policy`: `allowCashOnBoard || allowBankTransfer`; nếu `prepayRequired == true` bắt buộc `allowBankTransfer == true`; các chuỗi quy tắc `2..1000` ký tự.
+- **Xử lý nguyên tử:** Trong 1 transaction, chèn `trips` (`DRAFT` trước để thỏa FK kép `fkc_001`), chèn `trip_stops`, chèn `trip_policies(version_no = 1, published_at = if (publishImmediately) now else null)`, cập nhật `trips.current_policy_id` và `status = if (publishImmediately) 'OPEN' else 'DRAFT'`, ghi `audit_events`.
+- **201 Created:** `StaffTripDetailDto`.
+
+### 14.3. `PATCH /staff/trips/{tripId}` (`N01` sửa chuyến)
+- **Auth:** JWT + Staff `ACTIVE` có `can_manage_trips = true` đúng phạm vi `tripId`.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `UPDATE_TRIP`.
+- **Request:**
+  ```json
+  {
+    "expectedRowVersion": 1,
+    "departureAt": "2027-02-06T02:00:00Z",
+    "arrivalEstimateAt": "2027-02-07T03:00:00Z",
+    "sellableCapacity": 38,
+    "baseFareVnd": 700000,
+    "stops": [
+      { "id": "<existing-uuid-or-null>", "sequenceNo": 1, "name": "Bến xe Miền Đông mới", "addressText": "Cổng số 2, TP Thủ Đức", "canPickup": true, "canDropoff": false, "plannedAt": "2027-02-06T02:00:00Z" },
+      { "id": "<existing-uuid-or-null>", "sequenceNo": 2, "name": "Bến xe Bắc Vinh", "addressText": "TP Vinh, Nghệ An", "canPickup": false, "canDropoff": true, "plannedAt": "2027-02-07T03:00:00Z" }
+    ]
+  }
+  ```
+- **Validation & xử lý nguyên tử:**
+  - Khóa `trips FOR UPDATE`; kiểm tra `row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), `status` ∈ `DRAFT | OPEN | CLOSED` (nếu `DEPARTED`/`COMPLETED`/`CANCELLED` → `409 INVALID_TRIP_TRANSITION`).
+  - Kiểm tra `sellableCapacity >= used_seats` (`ACTIVE`/`CONSUMED`), nếu nhỏ hơn → `409 CAPACITY_BELOW_CONFIRMED` (kết hợp `trg_trip_capacity`).
+  - Nếu gửi `stops`: bảo đảm mọi điểm dừng đã bị `booking_revisions` tham chiếu không bị xóa (chỉ cập nhật tên/địa chỉ/giờ dự kiến hoặc thêm điểm mới; xóa điểm chưa có đơn tham chiếu được phép); kiểm tra ràng buộc `pickup.sequenceNo < dropoff.sequenceNo`.
+  - Tăng `row_version + 1`, ghi `audit_events` (`before_data`, `after_data`).
+- **200 OK:** `StaffTripDetailDto`.
+
+### 14.4. `POST /staff/trips/{tripId}/policies` (`N01` ban hành chính sách mới)
+- **Auth:** JWT + Staff `ACTIVE` có `can_manage_trips = true` đúng phạm vi `tripId`.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `PUBLISH_TRIP_POLICY`.
+- **Request:**
+  ```json
+  {
+    "expectedRowVersion": 2,
+    "policy": {
+      "childRules": "DEMO: cập nhật quy tắc trẻ em v2.",
+      "luggageRules": "DEMO: cập nhật quy tắc hành lý v2.",
+      "changeCancelRules": "DEMO: cập nhật quy tắc đổi/hủy v2.",
+      "allowCashOnBoard": false,
+      "allowBankTransfer": true,
+      "prepayRequired": true,
+      "payeeSnapshot": { "payeeName": "Nhà xe A (Demo)", "payeeAccount": "DEMO-ACC-002" }
+    }
+  }
+  ```
+- **Xử lý nguyên tử:** Khóa `trips FOR UPDATE`, kiểm tra `expectedRowVersion`, `status` ∈ `DRAFT | OPEN | CLOSED`; chèn `trip_policies(version_no = MAX + 1, published_at = now)` mới, cập nhật `trips.current_policy_id`, `row_version + 1`, ghi `audit_events`. Không sửa bản policy cũ.
+- **200 OK:** `StaffTripDetailDto`.
+
+### 14.5. `POST /staff/trips/{tripId}/status` (`N01` công bố / đóng bán)
+- **Auth:** JWT + Staff `ACTIVE` có `can_manage_trips = true` đúng phạm vi `tripId`.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `CHANGE_TRIP_STATUS`.
+- **Request:**
+  ```json
+  {
+    "expectedRowVersion": 3,
+    "targetStatus": "CLOSED",
+    "reason": "Tạm đóng bán để kiểm soát danh sách khách"
+  }
+  ```
+- **Chuyển trạng thái hợp lệ trong Phase 3:**
+  - `DRAFT → OPEN` (Công bố chuyến: yêu cầu có `current_policy_id != null`, ≥ 2 điểm đón/trả hợp lệ, `departure_at > now`).
+  - `OPEN → CLOSED` (Đóng bán: chặn tạo đơn mới nhưng giữ nguyên mọi chỗ `CONFIRMED` và không hủy đơn).
+  - `CLOSED → OPEN` (Mở bán lại nếu `departure_at > now`).
+  - Mọi giá trị khác (gồm `CANCELLED`, `DEPARTED`, `COMPLETED`) trả `409 INVALID_TRIP_TRANSITION` (dành cho Phase 5/6).
+- **200 OK:** `StaffTripDetailDto`.
+
+---
+
+## 15. Phase 3 — Sổ Tiền: Khai Báo Chuyển Tiền & Xác Nhận Thực Nhận (`U11`, `N05`, `SD10`, `AT04`)
+
+> **Bất biến bắt buộc (`BR02`, `BR05`, `AT04`):**
+> - Tiền tệ dùng số nguyên `Long` / `BIGINT` VND (`> 0`).
+> - `payment_claims` (khách tự khai) chỉ có trạng thái DDL **`PENDING | NEEDS_REVIEW | MATCHED | REJECTED`** — **không bao giờ** cộng vào `netFundsVnd` (tính từ `fund_postings`).
+> - `payment_receipts` là **append-only**; `dedupe_reference` được chuẩn hóa ở backend bằng `trim().uppercase().replace(Regex("\\s+"), " ")` và bảo vệ chống trùng bằng `UNIQUE(operator_id, method, dedupe_reference)` + `UNIQUE(claim_id)`.
+> - Mỗi `payment_receipts` tạo ra đúng 1 dòng `fund_postings(kind = 'ALLOCATE', delta_vnd = +amountVnd)` trong **cùng transaction** (bảo vệ bởi `uq_receipt_allocation`).
+
+### 15.1. `POST /bookings/{bookingId}/payment-claims` (`U11`)
+- **Auth:** JWT + chủ đơn (`404 NOT_FOUND` nếu không phải chủ đơn).
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `CREATE_PAYMENT_CLAIM`.
+- **Request:**
+  ```json
+  {
+    "claimedVnd": 100000,
+    "claimedPaidAt": "2026-12-22T15:30:00Z",
+    "referenceText": "VCB 221226 100K VQ-A1B2C3"
+  }
+  ```
+- **Validation & xử lý:**
+  - Khóa `bookings FOR UPDATE`; kiểm tra chủ đơn (`owner_id`), trạng thái ∈ `WAITING_CONFIRMATION | CONFIRMED` (phải đã có `quote_acceptances` cho `current_quote_id`), chính sách chuyến bản đơn đã gửi có `allow_bank_transfer = true` (nếu `false` → `409 BANK_TRANSFER_NOT_ALLOWED`).
+  - `claimedVnd > 0L`; `claimedPaidAt` ISO-8601 UTC hợp lệ (không vượt quá `now + 10 phút`); `referenceText` trim dài `2..120` ký tự.
+  - Chèn `payment_claims(status = 'PENDING')` + `audit_events`. **Tuyệt đối không chèn `payment_receipts` hay `fund_postings`.**
+- **201 Created:** `BookingPaymentsDto`.
+
+### 15.2. `GET /bookings/{bookingId}/payments` (`U11`, `U12`)
+- **Auth:** JWT + chủ đơn (`404` nếu ngoài quyền).
+- **200 OK (`BookingPaymentsDto`):**
+  ```json
+  {
+    "bookingId": "...",
+    "bookingCode": "VQ-20270203-A1B2C3",
+    "bookingStatus": "WAITING_CONFIRMATION",
+    "allowCashOnBoard": false,
+    "allowBankTransfer": true,
+    "prepayRequired": true,
+    "prepayVnd": 100000,
+    "payeeSnapshot": { "payeeName": "Nhà xe B (Demo)", "payeeAccount": "DEMO-ACC-002" },
+    "moneySummary": {
+      "dueVnd": 200000,
+      "netFundsVnd": 0,
+      "pendingClaimVnd": 100000,
+      "remainingVnd": 200000,
+      "excessVnd": 0
+    },
+    "claims": [
+      {
+        "claimId": "...",
+        "bookingId": "...",
+        "claimedVnd": 100000,
+        "claimedPaidAt": "2026-12-22T15:30:00Z",
+        "referenceText": "VCB 221226 100K VQ-A1B2C3",
+        "status": "PENDING",
+        "reviewNote": null,
+        "createdAt": "2026-12-22T15:31:00Z"
+      }
+    ],
+    "receipts": [],
+    "fetchedAt": "2026-12-22T15:32:00Z"
+  }
+  ```
+
+### 15.3. `GET /staff/payment-claims?tripId=&status=&bookingId=` (`N05`)
+- **Auth:** JWT + Staff `ACTIVE` (lọc theo `ALL_TRIPS` hoặc `trip_staff`; nếu truyền `tripId`/`bookingId` ngoài phạm vi → `403 FORBIDDEN`).
+- **Query params tùy chọn:** `tripId` (UUID), `bookingId` (UUID), `status` (`PENDING | NEEDS_REVIEW | MATCHED | REJECTED`).
+- **200 OK (`StaffPaymentClaimsResponse`):** trả danh sách `StaffPaymentClaimItemDto` (kèm `bookingCode`, `bookingStatus`, `tripId`, `tripCode`, `contactName`, `contactPhone`, `moneySummary`, `prepayVnd`, `myPermissions`) sắp theo `created_at DESC` + `fetchedAt`.
+
+### 15.4. `POST /staff/bookings/{bookingId}/receipts` (`N05` xác nhận thực nhận)
+- **Auth:** JWT + Staff `ACTIVE` có **`can_receive_money = true`** đúng phạm vi chuyến của đơn (`403 FORBIDDEN` nếu thiếu cờ hoặc `REVOKED` hoặc khác nhà xe).
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `RECORD_PAYMENT_RECEIPT`.
+- **Request:**
+  ```json
+  {
+    "claimId": "<optional-uuid-if-matching-customer-claim>",
+    "amountVnd": 100000,
+    "method": "BANK_TRANSFER",
+    "referenceText": "VCB 221226 100K VQ-A1B2C3",
+    "receivedAt": "2026-12-22T15:30:00Z"
+  }
+  ```
+- **Validation & xử lý nguyên tử:**
+  - `amountVnd > 0L`; `method` ∈ `BANK_TRANSFER | CASH`; `referenceText` trim `2..120` ký tự → chuẩn hóa `dedupeReference = referenceText.trim().uppercase().replace(Regex("\\s+"), " ")`; `receivedAt` ISO-8601 UTC hợp lệ.
+  - Khóa `bookings FOR UPDATE` (và `payment_claims FOR UPDATE` nếu `claimId != null`).
+  - Nếu `claimId != null`: kiểm tra claim thuộc đúng `bookingId`, chưa `MATCHED` (`409 CLAIM_ALREADY_MATCHED`) và chưa `REJECTED` (`409 CLAIM_NOT_REVIEWABLE`); nếu `method` từ claim chuyển khoản thì khuyến nghị `BANK_TRANSFER`.
+  - **Không chặn thu tiền khi đơn `CANCELLED` hoặc chuyến hết chỗ (`SD10`):** nếu giao dịch ngân hàng/tiền mặt thực sự đã xảy ra, vẫn cho phép ghi nhận vào sổ (`netFundsVnd` / `excessVnd`) để theo dõi hoàn/đổi, **không tự đổi `bookings.status` sang `CONFIRMED`**.
+  - Chèn `payment_receipts` (bắt SQLSTATE `23505`: trùng `(operator_id, method, dedupe_reference)` → `409 DUPLICATE_PAYMENT_REFERENCE`; trùng `claim_id` → `409 CLAIM_ALREADY_MATCHED`).
+  - Chèn đúng 1 dòng `fund_postings(receipt_id, booking_id, delta_vnd = +amountVnd, kind = 'ALLOCATE', created_by = actorId)`.
+  - Nếu `claimId != null`: cập nhật `payment_claims SET status = 'MATCHED'`.
+  - Ghi `audit_events` trong cùng transaction.
+- **201 Created:** `StaffBookingDetailDto` (đã cập nhật `moneySummary`, `paymentClaims`, `paymentReceipts`, `confirmationChecklist`).
+
+### 15.5. `PATCH /staff/payment-claims/{claimId}` (`N05` đánh dấu chưa khớp / từ chối)
+- **Auth:** JWT + Staff `ACTIVE` có **`can_receive_money = true`** đúng phạm vi chuyến của claim.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `REVIEW_PAYMENT_CLAIM`.
+- **Request:**
+  ```json
+  {
+    "decision": "NEEDS_REVIEW",
+    "reviewNote": "Chưa thấy tiền vào sao kê, đề nghị khách kiểm tra lại mã giao dịch."
+  }
+  ```
+- **Validation & xử lý:**
+  - `decision` ∈ `NEEDS_REVIEW | REJECTED`; `reviewNote` bắt buộc (`2..300` ký tự).
+  - Khóa `payment_claims FOR UPDATE`; chỉ cho phép khi trạng thái hiện tại ∈ `PENDING | NEEDS_REVIEW` (nếu đã `MATCHED` hoặc `REJECTED` → `409 CLAIM_NOT_REVIEWABLE`).
+  - Cập nhật `status = decision`, `review_note = reviewNote`, ghi `audit_events`. **Không thay đổi `payment_receipts` hay `fund_postings`.**
+- **200 OK:** `StaffPaymentClaimItemDto`.
+
+---
+
+## 16. Phase 3 — Xác Nhận Chỗ Nguyên Tử & Chống Vượt Sức Chứa (`N06`, `N07`, `SD11`, `AT03`, `AT05`)
+
+### 16.1. `POST /staff/bookings/{bookingId}/confirm` (`N06`, `N07`)
+- **Auth:** JWT + Staff `ACTIVE` có **`can_confirm_seats = true`** đúng phạm vi chuyến của đơn (`403 FORBIDDEN` nếu thiếu cờ hoặc `REVOKED` hoặc khác nhà xe).
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `CONFIRM_BOOKING_SEATS`.
+- **Request:**
+  ```json
+  {
+    "expectedRevisionId": "<uuid>",
+    "expectedQuoteId": "<uuid>",
+    "expectedRowVersion": 5
+  }
+  ```
+- **Thứ tự khóa nguyên tử chống deadlock (`BR03`):**
+  1. `OperationService` khóa/ghi `operation_requests(actor_id, 'CONFIRM_BOOKING_SEATS', client_key)`. Nếu replay cùng key + cùng payload → trả lại kết quả cũ ngay (không trừ chỗ lần 2); khác payload → `409 KEY_PAYLOAD_CONFLICT`.
+  2. Lấy `trip_id` của đơn rồi khóa **`SELECT ... FROM trips WHERE id = ? FOR UPDATE`**.
+  3. Khóa **`SELECT ... FROM bookings WHERE id = ? FOR UPDATE`**.
+  4. Toàn bộ transaction bọc bởi `TransactionRunner` có retry khi gặp PostgreSQL SQLSTATE `40001` (serialization failure) hoặc `40P01` (deadlock detected).
+- **7 điều kiện kiểm tra `N07` bên trong transaction:**
+  1. Quyền `can_confirm_seats` + phạm vi chuyến (`403 FORBIDDEN`).
+  2. `row_version == expectedRowVersion`, `current_revision_id == expectedRevisionId`, `current_quote_id == expectedQuoteId` (`409 VERSION_CONFLICT`).
+  3. `trips.status == 'OPEN'` (`409 TRIP_NOT_OPEN`) và `bookings.status == 'WAITING_CONFIRMATION'` và chưa tồn tại `seat_allocations` (`409 BOOKING_NOT_CONFIRMABLE`).
+  4. `booking_reviews` mới nhất của `expectedRevisionId` có `decision = 'ACCEPTED'` **và** 100% `luggage_items` của revision đó có `luggage_decisions.decision = 'ACCEPTED'` (đơn 0 hành lý đạt) (`409 LUGGAGE_NOT_ACCEPTED`).
+  5. `quotes(expectedQuoteId)` có `status = 'OFFERED'`, cùng `revision_id`, và tồn tại `quote_acceptances(quote_id, accepted_by = booking.owner_id)` (`409 QUOTE_NOT_ACCEPTED`).
+  6. **Điều kiện tiền:** tính trực tiếp `net_funds = COALESCE(SUM(delta_vnd), 0)` từ `fund_postings WHERE booking_id = ?`. Nếu `quote.prepay_vnd > 0` (hoặc `policy.prepay_required = true`) bắt buộc `net_funds >= quote.prepay_vnd` (`409 PREPAY_NOT_MET`). Nếu `policy.allow_cash_on_board = true` và `quote.prepay_vnd == 0` thì đạt dù `net_funds == 0` (`AT03`).
+  7. **Sức chứa:** `used_seats = COALESCE(SUM(seat_count), 0)` từ `seat_allocations WHERE trip_id = ? AND status IN ('ACTIVE', 'CONSUMED')`. Bắt buộc `used_seats + revision.seat_count <= trip.sellable_capacity` (`409 INSUFFICIENT_CAPACITY`; trigger `trg_allocation_capacity` đóng vai trò lớp bảo vệ kép).
+- **Khi đạt toàn bộ:**
+  - Sinh `confirmation_code` duy nhất dạng `CF-YYYYMMDD-XXXXXX`.
+  - Chèn `seat_allocations(id, booking_id, trip_id, revision_id, quote_id, seat_count, confirmation_code, status = 'ACTIVE', confirmed_by = actorId, confirmed_at = now)`.
+  - Cập nhật `bookings SET status = 'CONFIRMED', row_version = row_version + 1, updated_at = now`.
+  - Ghi `audit_events` và lưu `result_payload` vào `operation_requests(status = 'SUCCEEDED')`.
+- **200 OK:** `StaffBookingDetailDto` (`status = "CONFIRMED"`, `confirmationCode != null`, `confirmedAt != null`, `tripConfirmedSeats` đã tăng đúng `seatCount`).
+
+### 16.2. Mở rộng tương thích ngược trên `MoneySummaryDto`, `BookingDetailDto`, `StaffBookingDetailDto`
+- `MoneySummaryDto` thêm `pendingClaimVnd: Long = 0L` (tổng `claimed_vnd` của các `payment_claims` đang `PENDING`/`NEEDS_REVIEW`, tuyệt đối tách riêng khỏi `netFundsVnd`).
+- `BookingDetailDto` thêm `confirmedAt: String? = null`, `paymentClaims: List<PaymentClaimDto> = emptyList()`, `paymentReceipts: List<PaymentReceiptDto> = emptyList()`.
+- `StaffBookingDetailDto` thêm `confirmedAt: String? = null`, `paymentClaims: List<PaymentClaimDto> = emptyList()`, `paymentReceipts: List<PaymentReceiptDto> = emptyList()`, `confirmationChecklist: ConfirmationChecklistDto? = null`:
+  ```json
+  "confirmationChecklist": {
+    "tripOpen": true,
+    "bookingWaitingConfirmation": true,
+    "luggageFullyAccepted": true,
+    "quoteAccepted": true,
+    "paymentConditionMet": true,
+    "capacityAvailable": true,
+    "requiredPrepayVnd": 0,
+    "netFundsVnd": 0,
+    "availableSeats": 40,
+    "requestedSeats": 2,
+    "blockingReasons": []
+  }
+  ```
+
+---
+
+## 17. Hợp Đồng Route & Gateway Android Phase 3 (Dev A UI/UX ↔ Dev B Backend + Data)
+
+### 17.1. Route Android mới trong Phase 3
+- **Khách (`AppNavHost.kt`):**
+  - Không bắt buộc tạo route top-level mới cho khai báo chuyển tiền (có thể dùng `PaymentClaimDialog` ngay trên `BookingDetailScreen` tại `bookings/{bookingId}`, hoặc route phụ `bookings/{bookingId}/payment-claim` nếu Dev A tách màn hình).
+  - Sau khi khai báo chuyển tiền thành công, tự gọi lại `getBookingDetail(bookingId)` để cập nhật `pendingClaimVnd` và danh sách `paymentClaims`.
+- **Nhà xe (`StaffNavGraph.kt`):**
+  - `staff/trips/new` → `StaffTripFormScreen` (tạo chuyến mới, chỉ mở khi có `canManageTrips = true` + `ALL_TRIPS`).
+  - `staff/trips/{tripId}/edit` → `StaffTripFormScreen` (sửa chuyến / chính sách, chỉ mở khi `canManageTrips = true`; quay về `staff/trips/{tripId}` với `savedStateHandle["refresh_staff_trip"] = true`).
+  - `staff/finance` → `StaffFinanceScreen` (thay thế placeholder tab **Tài chính**, hiển thị hàng đợi `payment_claims` + dialog `RecordReceiptDialog` + dialog từ chối/yêu cầu bổ sung).
+  - `staff/requests/{bookingId}` → bổ sung thẻ **Checklist `N07`** + nút **Xác nhận chỗ** (`canConfirmSeats`) + nút **Ghi thu tiền** (`canReceiveMoney`).
+
+### 17.2. Skeleton DTO & Gateway Interfaces (Dev B tạo sẵn ở Chặng 3.0)
+Để không làm gãy bất kỳ test/fake nào của Phase 1–2, Phase 3 mở rộng DTO tương thích ngược (có giá trị mặc định) và tách 4 Gateway interface độc lập:
+- `android/app/src/main/java/com/veque/android/feature/payments/PaymentDtos.kt` & `PaymentGateway.kt` (`U11`)
+- `android/app/src/main/java/com/veque/android/feature/staff_finance/StaffFinanceModels.kt` & `StaffFinanceGateway.kt` (`N05`)
+- `android/app/src/main/java/com/veque/android/feature/staff_trips/StaffTripManagementModels.kt` & `StaffTripManagementGateway.kt` (`N01`)
+- `android/app/src/main/java/com/veque/android/feature/staff_requests/StaffSeatConfirmGateway.kt` + `ConfirmSeatsRequest` trong `StaffRequestModels.kt` (`N06`, `N07`)
+- Mở rộng tương thích ngược `MoneySummaryDto` / `BookingDetailDto` (`BookingDtos.kt`) và `StaffBookingDetailDto` (`StaffRequestModels.kt`).
+
+Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/test/`; Dev B hiện thực Backend (Chặng 3.1) và Repository thật + `Phase3DataModule.kt` (Chặng 3.2) mà không chạm vào màn hình hoặc `AppNavHost.kt`/`StaffNavGraph.kt`.

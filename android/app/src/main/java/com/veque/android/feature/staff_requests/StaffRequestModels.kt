@@ -6,6 +6,9 @@ import com.veque.android.feature.booking.BookingRevisionDto
 import com.veque.android.feature.booking.BookingTripSnapshotDto
 import com.veque.android.feature.booking.MoneySummaryDto
 import com.veque.android.feature.booking.QuoteDto
+import com.veque.android.feature.payments.ConfirmationChecklistDto
+import com.veque.android.feature.payments.PaymentClaimDto
+import com.veque.android.feature.payments.PaymentReceiptDto
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
@@ -58,6 +61,10 @@ data class StaffBookingDetailDto(
     val quoteHistory: List<QuoteDto> = emptyList(),
     val moneySummary: MoneySummaryDto = MoneySummaryDto(),
     val fetchedAt: String,
+    val confirmedAt: String? = null,
+    val paymentClaims: List<PaymentClaimDto> = emptyList(),
+    val paymentReceipts: List<PaymentReceiptDto> = emptyList(),
+    val confirmationChecklist: ConfirmationChecklistDto? = null,
 )
 
 @Serializable
@@ -92,4 +99,11 @@ data class CreateQuoteRequest(
     val prepayVnd: Long? = null,
     val termsSnapshot: JsonObject = JsonObject(emptyMap()),
     val lines: List<QuoteLineInputDto>,
+)
+
+@Serializable
+data class ConfirmSeatsRequest(
+    val expectedRevisionId: String,
+    val expectedQuoteId: String,
+    val expectedRowVersion: Int,
 )
