@@ -10,6 +10,7 @@ import com.veque.android.core.operation.OperationOutcome
 import com.veque.android.core.operation.SendState
 import com.veque.android.feature.booking.PendingOperationMatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,6 +54,7 @@ data class ReviewDialogState(
     val reasonError: String? = null,
     val luggageDecisions: List<EditableLuggageDecision> = emptyList(),
     val luggageErrors: Map<String, String> = emptyMap(),
+    val submitError: String? = null,
 )
 
 data class StaffRequestDetailUiState(
@@ -80,6 +82,7 @@ data class StaffRequestDetailUiState(
             val d = detail ?: return false
             return d.myPermissions.canReview &&
                 d.status in QUOTABLE_STATUSES &&
+                hasAcceptedReviewForCurrentRevision &&
                 sendState != SendState.SENDING &&
                 sendState != SendState.UNKNOWN
         }
@@ -117,8 +120,11 @@ class StaffRequestDetailViewModel internal constructor(
     private val _state = MutableStateFlow(StaffRequestDetailUiState())
     val state: StateFlow<StaffRequestDetailUiState> = _state.asStateFlow()
 
+    private var loadJob: Job? = null
+
     fun load(bookingId: String, preserveActionError: Boolean = false) {
         if (bookingId.isBlank()) return
+        loadJob?.cancel()
         _state.update {
             it.copy(
                 bookingId = bookingId,
@@ -128,7 +134,7 @@ class StaffRequestDetailViewModel internal constructor(
                 actionError = if (preserveActionError) it.actionError else null,
             )
         }
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             val pending = listPendingOps().firstOrNull {
                 it.operationType == OP_REVIEW_BOOKING &&
                     it.sendState == SendState.UNKNOWN.name &&
@@ -173,6 +179,7 @@ class StaffRequestDetailViewModel internal constructor(
     }
 
     fun clearForSessionChange() {
+        loadJob?.cancel()
         _state.value = StaffRequestDetailUiState()
     }
 
@@ -209,6 +216,7 @@ class StaffRequestDetailViewModel internal constructor(
                     reasonError = null,
                     luggageDecisions = initialLuggage,
                     luggageErrors = emptyMap(),
+                    submitError = null,
                 ),
             )
         }
@@ -225,6 +233,7 @@ class StaffRequestDetailViewModel internal constructor(
                 reviewDialog = cur.reviewDialog.copy(
                     decision = decision,
                     reasonError = null,
+                    submitError = null,
                 ),
             )
         }
@@ -236,6 +245,7 @@ class StaffRequestDetailViewModel internal constructor(
                 reviewDialog = cur.reviewDialog.copy(
                     reason = value,
                     reasonError = null,
+                    submitError = null,
                 ),
             )
         }
@@ -263,6 +273,7 @@ class StaffRequestDetailViewModel internal constructor(
                 reviewDialog = cur.reviewDialog.copy(
                     luggageDecisions = updated,
                     luggageErrors = cur.reviewDialog.luggageErrors - piecesErrorKey(luggageItemId) - noteErrorKey(luggageItemId),
+                    submitError = null,
                 ),
             )
         }
@@ -277,6 +288,7 @@ class StaffRequestDetailViewModel internal constructor(
                         if (it.luggageItemId == luggageItemId) it.copy(acceptedPiecesText = digitsOnly) else it
                     },
                     luggageErrors = cur.reviewDialog.luggageErrors - piecesErrorKey(luggageItemId),
+                    submitError = null,
                 ),
             )
         }
@@ -290,6 +302,7 @@ class StaffRequestDetailViewModel internal constructor(
                         if (it.luggageItemId == luggageItemId) it.copy(note = text) else it
                     },
                     luggageErrors = cur.reviewDialog.luggageErrors - noteErrorKey(luggageItemId),
+                    submitError = null,
                 ),
             )
         }
@@ -392,7 +405,13 @@ class StaffRequestDetailViewModel internal constructor(
             luggageDecisions = decisionInputs,
         )
 
-        _state.update { it.copy(sendState = SendState.SENDING, actionError = null) }
+        _state.update {
+            it.copy(
+                sendState = SendState.SENDING,
+                actionError = null,
+                reviewDialog = it.reviewDialog.copy(submitError = null),
+            )
+        }
         viewModelScope.launch {
             when (val outcome = requestGateway.submitReview(detail.bookingId, request)) {
                 is OperationOutcome.Succeeded -> _state.update {
@@ -426,31 +445,84 @@ class StaffRequestDetailViewModel internal constructor(
                     }
                 }
                 is OperationOutcome.Failed -> {
-                    when {
-                        outcome.error is AppError.Forbidden -> _state.update {
+                    when (val err = outcome.error) {
+                        is AppError.Forbidden -> _state.update {
                             it.copy(
                                 detail = null,
                                 permissionRevoked = true,
-                                error = outcome.error.message,
+                                error = err.message,
                                 sendState = SendState.FAILED,
                                 reviewDialog = ReviewDialogState(visible = false),
                             )
                         }
-                        outcome.error is AppError.VersionConflict && outcome.error.code == "VERSION_CONFLICT" -> {
+                        is AppError.VersionConflict -> {
                             _state.update {
                                 it.copy(
                                     sendState = SendState.FAILED,
-                                    actionError = outcome.error.message,
+                                    actionError = err.message,
                                     reviewDialog = it.reviewDialog.copy(visible = false),
                                 )
                             }
-                            load(detail.bookingId, preserveActionError = true)
+                            if (err.code == "VERSION_CONFLICT") {
+                                load(detail.bookingId, preserveActionError = true)
+                            }
                         }
-                        else -> _state.update {
-                            it.copy(
+                        is AppError.Validation -> {
+                            var mappedReasonError: String? = null
+                            val mappedLuggageErrors = linkedMapOf<String, String>()
+                            val unmappedMessages = mutableListOf<String>()
+
+                            err.fields.forEach { (key, message) ->
+                                if (key == "reason") {
+                                    mappedReasonError = message
+                                } else {
+                                    val match = LUGGAGE_FIELD_REGEX.matchEntire(key)
+                                    val idx = match?.groupValues?.get(1)?.toIntOrNull()
+                                    val fieldName = match?.groupValues?.get(2)
+                                    val itemId = idx?.let { index ->
+                                        request.luggageDecisions.getOrNull(index)?.luggageItemId
+                                            ?: detail.currentRevision.luggageItems.getOrNull(index)?.id
+                                            ?: _state.value.reviewDialog.luggageDecisions.getOrNull(index)?.luggageItemId
+                                    }
+                                    if (itemId != null && fieldName != null) {
+                                        if (fieldName == "acceptedPieces") {
+                                            mappedLuggageErrors[piecesErrorKey(itemId)] = message
+                                        } else {
+                                            mappedLuggageErrors[noteErrorKey(itemId)] = message
+                                        }
+                                    } else {
+                                        unmappedMessages += message
+                                    }
+                                }
+                            }
+
+                            val dialogSubmitError = when {
+                                unmappedMessages.isNotEmpty() -> unmappedMessages.joinToString("\n")
+                                mappedReasonError == null && mappedLuggageErrors.isEmpty() -> err.message
+                                else -> null
+                            }
+
+                            _state.update { curState ->
+                                curState.copy(
+                                    sendState = SendState.FAILED,
+                                    actionError = err.message,
+                                    reviewDialog = curState.reviewDialog.copy(
+                                        visible = true,
+                                        reasonError = mappedReasonError,
+                                        luggageErrors = mappedLuggageErrors,
+                                        submitError = dialogSubmitError,
+                                    ),
+                                )
+                            }
+                        }
+                        else -> _state.update { curState ->
+                            curState.copy(
                                 sendState = SendState.FAILED,
-                                actionError = outcome.error.message,
-                                reviewDialog = it.reviewDialog.copy(visible = false),
+                                actionError = err.message,
+                                reviewDialog = curState.reviewDialog.copy(
+                                    visible = true,
+                                    submitError = err.message,
+                                ),
                             )
                         }
                     }
@@ -499,6 +571,7 @@ class StaffRequestDetailViewModel internal constructor(
         const val OP_REVIEW_BOOKING = "REVIEW_BOOKING"
         private val VALID_OVERALL_DECISIONS = setOf("ACCEPTED", "NEEDS_EDIT", "REJECTED")
         private val VALID_LUGGAGE_DECISIONS = setOf("ACCEPTED", "PARTIAL", "REJECTED")
+        private val LUGGAGE_FIELD_REGEX = Regex("""^luggageDecisions\[(\d+)]\.(.+)$""")
 
         fun piecesErrorKey(luggageItemId: String) = "pieces_$luggageItemId"
         fun noteErrorKey(luggageItemId: String) = "note_$luggageItemId"

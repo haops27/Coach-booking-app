@@ -52,6 +52,7 @@ class StaffRequestListViewModel @Inject constructor(
     val state: StateFlow<StaffRequestListUiState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
+    private var tripsJob: Job? = null
     private var searchDebounceJob: Job? = null
 
     fun loadInitial() {
@@ -118,13 +119,15 @@ class StaffRequestListViewModel @Inject constructor(
     /** Clears all in-memory staff request data immediately on logout or account switch (AT13). */
     fun clearForSessionChange() {
         loadJob?.cancel()
+        tripsJob?.cancel()
         searchDebounceJob?.cancel()
         _state.value = StaffRequestListUiState()
     }
 
     private fun loadTripsForFilter() {
+        tripsJob?.cancel()
         _state.update { it.copy(loadingTrips = true) }
-        viewModelScope.launch {
+        tripsJob = viewModelScope.launch {
             when (val result = tripGateway.listTrips(status = null)) {
                 is ApiResult.Success -> _state.update {
                     it.copy(

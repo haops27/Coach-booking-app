@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.veque.android.core.ui.ErrorBanner
 import com.veque.android.core.ui.InfoBanner
 import com.veque.android.core.ui.LoadingButton
 import com.veque.android.core.ui.VeQueTextField
@@ -206,10 +207,24 @@ internal fun LuggageReviewDialogContent(
                                         errorText = state.luggageErrors[StaffRequestDetailViewModel.noteErrorKey(item.luggageItemId)],
                                         helperText = "${item.note.trim().length} / 300 ký tự",
                                     )
+                                } else {
+                                    val acceptedErr = state.luggageErrors[StaffRequestDetailViewModel.piecesErrorKey(item.luggageItemId)]
+                                        ?: state.luggageErrors[StaffRequestDetailViewModel.noteErrorKey(item.luggageItemId)]
+                                    acceptedErr?.let { errText ->
+                                        Text(
+                                            text = errText,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.error,
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+                }
+
+                state.submitError?.let { submitErr ->
+                    ErrorBanner(submitErr)
                 }
 
                 if (stackButtons) {

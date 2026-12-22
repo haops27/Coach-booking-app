@@ -324,11 +324,15 @@ fun StaffRequestDetailScreen(
                 Text("Lập / Sửa báo giá")
             }
 
-            if (state.canOpenQuote && !state.hasAcceptedReviewForCurrentRevision) {
+            if (
+                detail.myPermissions.canReview &&
+                detail.status in StaffRequestDetailUiState.QUOTABLE_STATUSES &&
+                !state.hasAcceptedReviewForCurrentRevision
+            ) {
                 Text(
-                    text = "Lưu ý: Cần có kết quả duyệt ACCEPTED cho phiên bản hiện hành trước khi phát hành báo giá.",
+                    text = "Cần duyệt ACCEPTED cho phiên bản yêu cầu hiện tại trước khi lập hoặc sửa báo giá.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = VeQueThemeTokens.semantic.warningFg,
                 )
             }
 

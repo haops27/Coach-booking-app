@@ -10,6 +10,7 @@ import com.veque.android.core.operation.SendState
 import com.veque.android.feature.booking.PendingOperationMatcher
 import com.veque.android.feature.staff_trips.StaffTripGateway
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -95,6 +96,7 @@ data class QuoteBuilderUiState(
             val d = detail ?: return false
             return d.myPermissions.canReview &&
                 d.status in QUOTABLE_STATUSES &&
+                hasAcceptedReviewForCurrentRevision &&
                 lines.isNotEmpty() &&
                 sendState != SendState.SENDING &&
                 sendState != SendState.UNKNOWN
@@ -165,10 +167,12 @@ class QuoteBuilderViewModel internal constructor(
     private val _state = MutableStateFlow(QuoteBuilderUiState())
     val state: StateFlow<QuoteBuilderUiState> = _state.asStateFlow()
 
+    private var loadJob: Job? = null
     private var nextLineId = 1
 
     fun load(bookingId: String, preserveActionError: Boolean = false) {
         if (bookingId.isBlank()) return
+        loadJob?.cancel()
         _state.update {
             it.copy(
                 bookingId = bookingId,
@@ -178,7 +182,7 @@ class QuoteBuilderViewModel internal constructor(
                 actionError = if (preserveActionError) it.actionError else null,
             )
         }
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             val pending = listPendingOps().firstOrNull {
                 it.operationType == OP_CREATE_QUOTE &&
                     it.sendState == SendState.UNKNOWN.name &&
@@ -190,11 +194,14 @@ class QuoteBuilderViewModel internal constructor(
                     val tripDetail = (tripGateway.getTripDetail(detail.trip.tripId) as? ApiResult.Success)?.data
                     val revId = detail.currentRevision.revisionId
                     val existingDraft = (listOfNotNull(detail.currentQuote) + detail.quoteHistory)
-                        .filter { it.revisionId == revId && it.status == "DRAFT" }
+                        .filter { it.revisionId == revId && it.status == MODE_DRAFT }
                         .maxByOrNull { it.versionNo }
+                    val existingOffered = detail.currentQuote
+                        ?.takeIf { it.revisionId == revId && it.status == MODE_OFFERED }
+                    val sourceQuote = existingDraft ?: existingOffered
 
-                    val initialLines = if (existingDraft != null && existingDraft.lines.isNotEmpty()) {
-                        existingDraft.lines.sortedBy { it.lineNo }.map { line ->
+                    val initialLines = if (sourceQuote != null && sourceQuote.lines.isNotEmpty()) {
+                        sourceQuote.lines.sortedBy { it.lineNo }.map { line ->
                             EditableQuoteLine(
                                 localId = nextLineId++,
                                 kind = line.kind,
@@ -215,11 +222,11 @@ class QuoteBuilderViewModel internal constructor(
                         )
                     }
 
-                    val draftTerms = existingDraft?.termsSnapshot
+                    val sourceTerms = sourceQuote?.termsSnapshot
                     val policy = tripDetail?.policy
                     val payeeSnap = policy?.payeeSnapshot
 
-                    val paymentMethods = readPaymentMethods(draftTerms)
+                    val paymentMethods = readPaymentMethods(sourceTerms)
                     val allowCash = if (paymentMethods != null) {
                         "CASH" in paymentMethods
                     } else {
@@ -230,19 +237,19 @@ class QuoteBuilderViewModel internal constructor(
                     } else {
                         policy?.allowBankTransfer ?: true
                     }
-                    val payeeName = readString(draftTerms, "payeeName")
+                    val payeeName = readString(sourceTerms, "payeeName")
                         ?: readString(payeeSnap, "payeeName")
                         ?: readString(payeeSnap, "name")
                         ?: detail.trip.operatorName
-                    val payeeAccount = readString(draftTerms, "payeeAccount")
+                    val payeeAccount = readString(sourceTerms, "payeeAccount")
                         ?: readString(payeeSnap, "payeeAccount")
                         ?: readString(payeeSnap, "account")
                         ?: ""
-                    val changeCancelSummary = readString(draftTerms, "changeCancelSummary")
+                    val changeCancelSummary = readString(sourceTerms, "changeCancelSummary")
                         ?: policy?.changeCancelRules
                         ?: detail.trip.changeCancelRules
 
-                    val prepayInit = existingDraft?.prepayVnd?.toString().orEmpty()
+                    val prepayInit = sourceQuote?.prepayVnd?.toString().orEmpty()
 
                     _state.update { cur ->
                         val nextSendState = when {
@@ -289,6 +296,7 @@ class QuoteBuilderViewModel internal constructor(
     }
 
     fun clearForSessionChange() {
+        loadJob?.cancel()
         _state.value = QuoteBuilderUiState()
     }
 
@@ -316,7 +324,7 @@ class QuoteBuilderViewModel internal constructor(
             if (cur.lines.size <= 1) return@update cur
             cur.copy(
                 lines = cur.lines.filterNot { it.localId == localId },
-                lineErrors = cur.lineErrors - descErrorKey(localId) - amountErrorKey(localId),
+                lineErrors = cur.lineErrors - descErrorKey(localId) - amountErrorKey(localId) - kindErrorKey(localId),
             )
         }
     }
@@ -326,6 +334,7 @@ class QuoteBuilderViewModel internal constructor(
         _state.update { cur ->
             cur.copy(
                 lines = cur.lines.map { if (it.localId == localId) it.copy(kind = kind) else it },
+                lineErrors = cur.lineErrors - kindErrorKey(localId),
             )
         }
     }
@@ -431,13 +440,14 @@ class QuoteBuilderViewModel internal constructor(
             termsMap["changeCancelSummary"] = JsonPrimitive(it)
         }
 
+        val submittedLines = cur.lines
         val request = CreateQuoteRequest(
             expectedRevisionId = detail.currentRevision.revisionId,
             expectedRowVersion = detail.rowVersion,
             mode = mode,
             prepayVnd = cur.prepayVnd,
             termsSnapshot = JsonObject(termsMap),
-            lines = cur.lines.map { line ->
+            lines = submittedLines.map { line ->
                 QuoteLineInputDto(
                     kind = line.kind,
                     description = line.description.trim(),
@@ -479,29 +489,72 @@ class QuoteBuilderViewModel internal constructor(
                     }
                 }
                 is OperationOutcome.Failed -> {
-                    when {
-                        outcome.error is AppError.Forbidden -> _state.update {
+                    when (val err = outcome.error) {
+                        is AppError.Forbidden -> _state.update {
                             it.copy(
                                 detail = null,
                                 lines = emptyList(),
                                 permissionRevoked = true,
-                                error = outcome.error.message,
+                                error = err.message,
                                 sendState = SendState.FAILED,
                             )
                         }
-                        outcome.error is AppError.VersionConflict && outcome.error.code == "VERSION_CONFLICT" -> {
+                        is AppError.VersionConflict -> {
                             _state.update {
                                 it.copy(
                                     sendState = SendState.FAILED,
-                                    actionError = outcome.error.message,
+                                    actionError = err.message,
                                 )
                             }
-                            load(detail.bookingId, preserveActionError = true)
+                            if (err.code == "VERSION_CONFLICT") {
+                                load(detail.bookingId, preserveActionError = true)
+                            }
+                        }
+                        is AppError.Validation -> {
+                            var mappedPrepayError: String? = null
+                            val mappedLineErrors = linkedMapOf<String, String>()
+                            val unmappedMessages = mutableListOf<String>()
+
+                            err.fields.forEach { (key, message) ->
+                                if (key == "prepayVnd") {
+                                    mappedPrepayError = message
+                                } else {
+                                    val match = QUOTE_LINE_FIELD_REGEX.matchEntire(key)
+                                    val idx = match?.groupValues?.get(1)?.toIntOrNull()
+                                    val fieldName = match?.groupValues?.get(2)
+                                    val line = idx?.let { submittedLines.getOrNull(it) }
+                                    if (line != null && fieldName != null) {
+                                        when (fieldName) {
+                                            "amountVnd" -> mappedLineErrors[amountErrorKey(line.localId)] = message
+                                            "description" -> mappedLineErrors[descErrorKey(line.localId)] = message
+                                            "kind" -> mappedLineErrors[kindErrorKey(line.localId)] = message
+                                            else -> unmappedMessages += message
+                                        }
+                                    } else {
+                                        unmappedMessages += message
+                                    }
+                                }
+                            }
+
+                            val nextActionError = if (unmappedMessages.isNotEmpty()) {
+                                unmappedMessages.joinToString("\n")
+                            } else {
+                                err.message
+                            }
+
+                            _state.update { curState ->
+                                curState.copy(
+                                    sendState = SendState.FAILED,
+                                    lineErrors = mappedLineErrors,
+                                    prepayError = mappedPrepayError,
+                                    actionError = nextActionError,
+                                )
+                            }
                         }
                         else -> _state.update {
                             it.copy(
                                 sendState = SendState.FAILED,
-                                actionError = outcome.error.message,
+                                actionError = err.message,
                             )
                         }
                     }
@@ -572,8 +625,10 @@ class QuoteBuilderViewModel internal constructor(
         const val KIND_LUGGAGE = "LUGGAGE"
 
         private val VALID_LINE_KINDS = setOf(KIND_FARE, KIND_SURCHARGE, KIND_LUGGAGE)
+        private val QUOTE_LINE_FIELD_REGEX = Regex("""^lines\[(\d+)]\.(.+)$""")
 
         fun descErrorKey(localId: Int) = "desc_$localId"
         fun amountErrorKey(localId: Int) = "amount_$localId"
+        fun kindErrorKey(localId: Int) = "kind_$localId"
     }
 }

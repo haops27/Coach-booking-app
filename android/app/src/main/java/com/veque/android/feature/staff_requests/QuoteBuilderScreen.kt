@@ -201,6 +201,12 @@ fun QuoteBuilderScreen(
                 }
             }
 
+            if (!state.hasAcceptedReviewForCurrentRevision) {
+                WarningBanner(
+                    "Cần duyệt ACCEPTED cho phiên bản yêu cầu hiện tại (#${detail.currentRevision.revisionNo}) trước khi lưu nháp hoặc gửi báo giá. Cả hai nút Lưu nháp (DRAFT) và Gửi cho khách (OFFERED) đều tạm khóa.",
+                )
+            }
+
             if (state.sendState != SendState.NOT_SENT || state.pendingOperation != null) {
                 SendStateBanner(
                     sendState = state.sendState,
@@ -251,6 +257,14 @@ fun QuoteBuilderScreen(
                                         modifier = Modifier.heightIn(min = 48.dp),
                                     )
                                 }
+                            }
+
+                            state.lineErrors[QuoteBuilderViewModel.kindErrorKey(line.localId)]?.let { kindErr ->
+                                Text(
+                                    text = kindErr,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
                             }
 
                             VeQueTextField(
@@ -379,8 +393,12 @@ fun QuoteBuilderScreen(
                 )
             }
 
-            state.offerDisabledReason?.let { reason ->
-                WarningBanner("Chưa thể gửi cho khách (OFFERED): $reason")
+            if (!state.hasAcceptedReviewForCurrentRevision) {
+                WarningBanner("Chưa thể lưu nháp (DRAFT) hoặc gửi cho khách (OFFERED): Cần duyệt yêu cầu (ACCEPTED) cho phiên bản hiện tại trước.")
+            } else {
+                state.offerDisabledReason?.let { reason ->
+                    WarningBanner("Chưa thể gửi cho khách (OFFERED): $reason")
+                }
             }
 
             val isBusy = state.sendState == SendState.SENDING
