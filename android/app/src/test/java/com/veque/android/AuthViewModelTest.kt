@@ -112,6 +112,10 @@ private class FakeLocalDao : LocalDao {
     override suspend fun draftCount(owner: String): Int =
         drafts.count { it.ownerAuthSubject == owner }
 
+    override suspend fun deleteDraft(owner: String, id: String) {
+        drafts.removeAll { it.ownerAuthSubject == owner && it.draftId == id }
+    }
+
     override suspend fun saveCache(cache: LocalCacheEntity) {
         caches.removeAll { it.ownerAuthSubject == cache.ownerAuthSubject && it.entityType == cache.entityType && it.entityId == cache.entityId }
         caches += cache
@@ -127,10 +131,22 @@ private class FakeLocalDao : LocalDao {
     override suspend fun operation(owner: String, type: String, key: String): PendingOperationEntity? =
         operations.firstOrNull { it.ownerAuthSubject == owner && it.operationType == type && it.clientKey == key }
 
+    override suspend fun listOperations(owner: String): List<PendingOperationEntity> =
+        operations.filter { it.ownerAuthSubject == owner }
+
     override suspend fun pendingOperationCount(owner: String): Int =
         operations.count { it.ownerAuthSubject == owner && it.sendState in setOf("NOT_SENT", "SENDING", "UNKNOWN") }
 
-    override suspend fun updateOperation(owner: String, type: String, key: String, state: String, at: Long) = Unit
+    override suspend fun updateOperation(owner: String, type: String, key: String, state: String, at: Long) {
+        val idx = operations.indexOfFirst { it.ownerAuthSubject == owner && it.operationType == type && it.clientKey == key }
+        if (idx >= 0) {
+            operations[idx] = operations[idx].copy(sendState = state, lastAttemptAt = at)
+        }
+    }
+
+    override suspend fun deleteOperation(owner: String, type: String, key: String) {
+        operations.removeAll { it.ownerAuthSubject == owner && it.operationType == type && it.clientKey == key }
+    }
 
     override suspend fun clearPrivateCache(owner: String) {
         clearedOwners += owner

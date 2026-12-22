@@ -68,6 +68,15 @@ class ApiClient(
         request(HttpMethod.Patch, path, authenticated = authenticated, payload = payload, operationKey = operationKey)
     )
 
+    suspend inline fun <reified T> put(
+        path: String,
+        payload: JsonElement,
+        authenticated: Boolean = true,
+        operationKey: String? = null,
+    ): ApiResult<T> = decodeResult(
+        request(HttpMethod.Put, path, authenticated = authenticated, payload = payload, operationKey = operationKey)
+    )
+
     @PublishedApi
     internal inline fun <reified T> decodeResult(result: ApiResult<String>): ApiResult<T> = when (result) {
         is ApiResult.Success -> try {
