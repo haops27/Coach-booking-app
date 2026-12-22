@@ -1,0 +1,452 @@
+### Phase 3 API smoke & RBAC checks (use with IntelliJ HTTP Client / VS Code REST Client)
+### Covers N01 (Trip CRUD/Policy/Publish/Close), U11/N05 (Payment claims & receipts - AT04),
+### N06/N07 (Atomic seat confirmation - AT03, AT05), and AT08 RBAC checks.
+### Replace baseUrl / demoPassword with your local values before running.
+@baseUrl = http://localhost:8080
+@demoPassword = REPLACE_WITH_LOCAL_DEMO_PASSWORD
+
+### Seeded demo IDs from backend/src/main/resources/seed_demo.sql
+@operatorAId = 20000000-0000-0000-0000-000000000001
+@routeDemoId = 40000000-0000-0000-0000-000000000001
+@trip1Id = 50000000-0000-0000-0000-000000000001
+@trip1PolicyId = 51000000-0000-0000-0000-000000000001
+@trip1PickupId = 52000000-0000-0000-0000-000000000001
+@trip1DropoffId = 53000000-0000-0000-0000-000000000001
+
+@trip2Id = 50000000-0000-0000-0000-000000000002
+@trip2PolicyId = 51000000-0000-0000-0000-000000000002
+@trip2PickupId = 52000000-0000-0000-0000-000000000002
+@trip2DropoffId = 53000000-0000-0000-0000-000000000002
+
+@trip3Id = 50000000-0000-0000-0000-000000000003
+@trip3PolicyId = 51000000-0000-0000-0000-000000000003
+@trip3PickupId = 52000000-0000-0000-0000-000000000003
+@trip3DropoffId = 53000000-0000-0000-0000-000000000003
+
+### Idempotency keys (regenerate UUIDs for a fresh run)
+@createTripKey = 93000000-0000-4000-8000-000000000001
+@updateTripKey = 93000000-0000-4000-8000-000000000002
+@publishPolicyKey = 93000000-0000-4000-8000-000000000003
+@closeTripKey = 93000000-0000-4000-8000-000000000004
+@at03BookingKey = 93000000-0000-4000-8000-000000000010
+@at03ReviewKey = 93000000-0000-4000-8000-000000000011
+@at03QuoteKey = 93000000-0000-4000-8000-000000000012
+@at03AcceptKey = 93000000-0000-4000-8000-000000000013
+@at03ConfirmKey = 93000000-0000-4000-8000-000000000014
+@at04BookingKey = 93000000-0000-4000-8000-000000000020
+@at04ReviewKey = 93000000-0000-4000-8000-000000000021
+@at04QuoteKey = 93000000-0000-4000-8000-000000000022
+@at04AcceptKey = 93000000-0000-4000-8000-000000000023
+@at04ClaimKey = 93000000-0000-4000-8000-000000000024
+@at04ConfirmFailKey = 93000000-0000-4000-8000-000000000025
+@at04ReceiptKey = 93000000-0000-4000-8000-000000000026
+@at04ReceiptDupRefKey = 93000000-0000-4000-8000-000000000027
+@at04ConfirmOkKey = 93000000-0000-4000-8000-000000000028
+
+### ---------------------------------------------------------
+### 0. Login customer1, staff1 (Op A, ALL_TRIPS + all flags), staff2 (Op B, ASSIGNED_TRIPS)
+### ---------------------------------------------------------
+
+### @name loginCustomer1
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer1@example.test",
+  "password": "{{demoPassword}}"
+}
+
+### @name loginStaff1
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "staff1@example.test",
+  "password": "{{demoPassword}}"
+}
+
+### @name loginStaff2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "staff2@example.test",
+  "password": "{{demoPassword}}"
+}
+
+@customer1Token = {{loginCustomer1.response.body.accessToken}}
+@staff1Token = {{loginStaff1.response.body.accessToken}}
+@staff2Token = {{loginStaff2.response.body.accessToken}}
+
+### ---------------------------------------------------------
+### 1. N01 — Staff Trip Management (Create, Update, Policy v2, Close)
+### ---------------------------------------------------------
+
+### 1.1 Fetch routes & operators metadata for trip creation
+GET {{baseUrl}}/staff/routes
+Authorization: Bearer {{staff1Token}}
+
+### 1.2 Create a new published trip (expected: 201, status=OPEN)
+### @name createTrip
+POST {{baseUrl}}/staff/trips
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{createTripKey}}
+Content-Type: application/json
+
+{
+  "operatorId": "{{operatorAId}}",
+  "routeId": "{{routeDemoId}}",
+  "code": "DEMO-TRIP-5",
+  "departureAt": "2027-02-06T01:00:00Z",
+  "arrivalEstimateAt": "2027-02-07T02:00:00Z",
+  "sellableCapacity": 36,
+  "baseFareVnd": 650000,
+  "publishImmediately": true,
+  "stops": [
+    {
+      "sequenceNo": 1,
+      "name": "Bến xe Miền Đông mới",
+      "addressText": "TP Thủ Đức, TP Hồ Chí Minh",
+      "canPickup": true,
+      "canDropoff": false,
+      "plannedAt": "2027-02-06T01:00:00Z"
+    },
+    {
+      "sequenceNo": 2,
+      "name": "Bến xe Bắc Vinh",
+      "addressText": "TP Vinh, Nghệ An",
+      "canPickup": false,
+      "canDropoff": true,
+      "plannedAt": "2027-02-07T02:00:00Z"
+    }
+  ],
+  "policy": {
+    "childRules": "DEMO: trẻ dưới 6 tuổi theo thỏa thuận, từ 6 tuổi tính 1 chỗ.",
+    "luggageRules": "DEMO: duyệt theo số kiện thực tế.",
+    "changeCancelRules": "DEMO: nhân viên xem xét đổi/hủy trước giờ chạy.",
+    "allowCashOnBoard": true,
+    "allowBankTransfer": true,
+    "prepayRequired": false,
+    "payeeSnapshot": {
+      "payeeName": "Nhà xe A (Demo)",
+      "payeeAccount": "DEMO-ACC-001",
+      "bankName": "Ngân hàng Demo"
+    }
+  }
+}
+
+@newTripId = {{createTrip.response.body.tripId}}
+
+### 1.3 AT08: staff2 (can_manage_trips=false) attempts to create trip (expected: 403 FORBIDDEN)
+POST {{baseUrl}}/staff/trips
+Authorization: Bearer {{staff2Token}}
+Idempotency-Key: 93000000-0000-4000-8000-000000000099
+Content-Type: application/json
+
+{
+  "operatorId": "{{operatorAId}}",
+  "routeId": "{{routeDemoId}}",
+  "code": "DEMO-TRIP-UNAUTH",
+  "departureAt": "2027-02-06T01:00:00Z",
+  "sellableCapacity": 20,
+  "baseFareVnd": 100000,
+  "publishImmediately": false,
+  "stops": [
+    { "sequenceNo": 1, "name": "Đón", "addressText": "A", "canPickup": true, "canDropoff": false },
+    { "sequenceNo": 2, "name": "Trả", "addressText": "B", "canPickup": false, "canDropoff": true }
+  ],
+  "policy": {
+    "childRules": "DEMO",
+    "luggageRules": "DEMO",
+    "changeCancelRules": "DEMO",
+    "allowCashOnBoard": true,
+    "allowBankTransfer": false,
+    "prepayRequired": false
+  }
+}
+
+### 1.4 Update trip fare/capacity (expected: 200, rowVersion=2)
+PATCH {{baseUrl}}/staff/trips/{{newTripId}}
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{updateTripKey}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 1,
+  "sellableCapacity": 38,
+  "baseFareVnd": 700000
+}
+
+### 1.5 Publish new immutable policy v2 (expected: 200, policy.versionNo=2, rowVersion=3)
+POST {{baseUrl}}/staff/trips/{{newTripId}}/policies
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{publishPolicyKey}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 2,
+  "policy": {
+    "childRules": "DEMO v2: mỗi khách 1 chỗ riêng.",
+    "luggageRules": "DEMO v2: tối đa 2 kiện/người.",
+    "changeCancelRules": "DEMO v2: báo trước 24h.",
+    "allowCashOnBoard": true,
+    "allowBankTransfer": true,
+    "prepayRequired": false,
+    "payeeSnapshot": {
+      "payeeName": "Nhà xe A (Demo)",
+      "payeeAccount": "DEMO-ACC-001"
+    }
+  }
+}
+
+### 1.6 Close trip for new bookings (expected: 200, status=CLOSED, rowVersion=4)
+POST {{baseUrl}}/staff/trips/{{newTripId}}/status
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{closeTripKey}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 3,
+  "targetStatus": "CLOSED",
+  "reason": "Đóng bán sau khi đủ danh sách kiểm thử"
+}
+
+### ---------------------------------------------------------
+### 2. AT03 — Cash-on-board booking confirmed with netFundsVnd = 0
+### ---------------------------------------------------------
+
+### 2.1 Customer creates booking on DEMO-TRIP-1 (cash allowed, no prepay required)
+### @name at03Create
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{at03BookingKey}}
+Content-Type: application/json
+
+{
+  "tripId": "{{trip1Id}}",
+  "expectedPolicyId": "{{trip1PolicyId}}",
+  "pickupStopId": "{{trip1PickupId}}",
+  "dropoffStopId": "{{trip1DropoffId}}",
+  "contactName": "Khách A",
+  "contactPhone": "0912345678",
+  "seatCount": 1,
+  "passengers": [
+    { "displayName": "Khách A", "ageBand": "ADULT", "isBooker": true }
+  ],
+  "luggageItems": []
+}
+
+@at03BookingId = {{at03Create.response.body.bookingId}}
+@at03RevId = {{at03Create.response.body.currentRevision.revisionId}}
+
+### 2.2 Staff accepts review
+POST {{baseUrl}}/staff/bookings/{{at03BookingId}}/reviews
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{at03ReviewKey}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{at03RevId}}",
+  "expectedRowVersion": 1,
+  "decision": "ACCEPTED",
+  "luggageDecisions": []
+}
+
+### 2.3 Staff offers quote with prepayVnd = 0 (cash on board)
+### @name at03Quote
+POST {{baseUrl}}/staff/bookings/{{at03BookingId}}/quotes
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{at03QuoteKey}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{at03RevId}}",
+  "expectedRowVersion": 2,
+  "mode": "OFFERED",
+  "prepayVnd": 0,
+  "termsSnapshot": {
+    "paymentMethods": ["CASH"],
+    "payeeName": "Nhà xe A (Demo)"
+  },
+  "lines": [
+    { "kind": "FARE", "description": "Tiền vé 1 chỗ", "amountVnd": 100000 }
+  ]
+}
+
+@at03QuoteId = {{at03Quote.response.body.currentQuote.quoteId}}
+
+### 2.4 Customer accepts quote -> WAITING_CONFIRMATION
+POST {{baseUrl}}/bookings/{{at03BookingId}}/quote-response
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{at03AcceptKey}}
+Content-Type: application/json
+
+{
+  "quoteId": "{{at03QuoteId}}",
+  "expectedRowVersion": 3,
+  "action": "ACCEPT"
+}
+
+### 2.5 Staff confirms seats atomically with netFundsVnd = 0 (expected: 200, status=CONFIRMED, confirmationCode!=null, remainingVnd=100000)
+POST {{baseUrl}}/staff/bookings/{{at03BookingId}}/confirm
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{at03ConfirmKey}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{at03RevId}}",
+  "expectedQuoteId": "{{at03QuoteId}}",
+  "expectedRowVersion": 4
+}
+
+### ---------------------------------------------------------
+### 3. AT04 — Prepay booking: Claim does NOT increase netFunds; Duplicate receipt blocked
+### ---------------------------------------------------------
+
+### 3.1 Customer creates booking on DEMO-TRIP-1 with prepay quote
+### @name at04Create
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{at04BookingKey}}
+Content-Type: application/json
+
+{
+  "tripId": "{{trip1Id}}",
+  "expectedPolicyId": "{{trip1PolicyId}}",
+  "pickupStopId": "{{trip1PickupId}}",
+  "dropoffStopId": "{{trip1DropoffId}}",
+  "contactName": "Khách A",
+  "contactPhone": "0912345678",
+  "seatCount": 2,
+  "passengers": [
+    { "displayName": "Khách A", "ageBand": "ADULT", "isBooker": true },
+    { "displayName": "Người thân", "ageBand": "ADULT", "isBooker": false }
+  ],
+  "luggageItems": []
+}
+
+@at04BookingId = {{at04Create.response.body.bookingId}}
+@at04RevId = {{at04Create.response.body.currentRevision.revisionId}}
+
+### 3.2 Staff reviews ACCEPTED
+POST {{baseUrl}}/staff/bookings/{{at04BookingId}}/reviews
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{at04ReviewKey}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{at04RevId}}",
+  "expectedRowVersion": 1,
+  "decision": "ACCEPTED",
+  "luggageDecisions": []
+}
+
+### 3.3 Staff offers quote requiring prepayVnd = 100000
+### @name at04Quote
+POST {{baseUrl}}/staff/bookings/{{at04BookingId}}/quotes
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{at04QuoteKey}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{at04RevId}}",
+  "expectedRowVersion": 2,
+  "mode": "OFFERED",
+  "prepayVnd": 100000,
+  "termsSnapshot": {
+    "paymentMethods": ["BANK_TRANSFER"],
+    "payeeName": "Nhà xe A (Demo)",
+    "payeeAccount": "DEMO-ACC-001"
+  },
+  "lines": [
+    { "kind": "FARE", "description": "Tiền vé 2 chỗ", "amountVnd": 200000 }
+  ]
+}
+
+@at04QuoteId = {{at04Quote.response.body.currentQuote.quoteId}}
+
+### 3.4 Customer accepts quote
+POST {{baseUrl}}/bookings/{{at04BookingId}}/quote-response
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{at04AcceptKey}}
+Content-Type: application/json
+
+{
+  "quoteId": "{{at04QuoteId}}",
+  "expectedRowVersion": 3,
+  "action": "ACCEPT"
+}
+
+### 3.5 Customer submits payment claim (expected: 201, status=PENDING, netFundsVnd STILL 0, pendingClaimVnd=100000)
+### @name at04Claim
+POST {{baseUrl}}/bookings/{{at04BookingId}}/payment-claims
+Authorization: Bearer {{customer1Token}}
+Idempotency-Key: {{at04ClaimKey}}
+Content-Type: application/json
+
+{
+  "claimedVnd": 100000,
+  "claimedPaidAt": "2026-12-22T15:30:00Z",
+  "referenceText": "VCB 221226 DEMO 001"
+}
+
+@at04ClaimId = {{at04Claim.response.body.claims[0].claimId}}
+
+### 3.6 Staff attempts to confirm BEFORE verifying payment (expected: 409 PREPAY_NOT_MET)
+POST {{baseUrl}}/staff/bookings/{{at04BookingId}}/confirm
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{at04ConfirmFailKey}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{at04RevId}}",
+  "expectedQuoteId": "{{at04QuoteId}}",
+  "expectedRowVersion": 4
+}
+
+### 3.7 Staff lists pending payment claims
+GET {{baseUrl}}/staff/payment-claims?status=PENDING
+Authorization: Bearer {{staff1Token}}
+
+### 3.8 Staff confirms receipt matching claim (expected: 201, netFundsVnd=100000, claim.status=MATCHED)
+POST {{baseUrl}}/staff/bookings/{{at04BookingId}}/receipts
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{at04ReceiptKey}}
+Content-Type: application/json
+
+{
+  "claimId": "{{at04ClaimId}}",
+  "amountVnd": 100000,
+  "method": "BANK_TRANSFER",
+  "referenceText": "  vcb   221226 demo 001 ",
+  "receivedAt": "2026-12-22T15:30:00Z"
+}
+
+### 3.9 Staff sends DIFFERENT Idempotency-Key with SAME normalized reference (expected: 409 DUPLICATE_PAYMENT_REFERENCE)
+POST {{baseUrl}}/staff/bookings/{{at04BookingId}}/receipts
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{at04ReceiptDupRefKey}}
+Content-Type: application/json
+
+{
+  "amountVnd": 100000,
+  "method": "BANK_TRANSFER",
+  "referenceText": "VCB 221226 DEMO 001",
+  "receivedAt": "2026-12-22T15:30:00Z"
+}
+
+### 3.10 Staff confirms seats now that prepay is met (expected: 200, status=CONFIRMED, confirmationCode!=null)
+POST {{baseUrl}}/staff/bookings/{{at04BookingId}}/confirm
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: {{at04ConfirmOkKey}}
+Content-Type: application/json
+
+{
+  "expectedRevisionId": "{{at04RevId}}",
+  "expectedQuoteId": "{{at04QuoteId}}",
+  "expectedRowVersion": 4
+}
+
+### 3.11 Customer fetches payment summary & receipts (expected: 200, dueVnd=200000, netFundsVnd=100000, remainingVnd=100000)
+GET {{baseUrl}}/bookings/{{at04BookingId}}/payments
+Authorization: Bearer {{customer1Token}}

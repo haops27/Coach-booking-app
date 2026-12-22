@@ -1,5 +1,7 @@
 package com.veque.android.feature.booking
 
+import com.veque.android.feature.payments.PaymentClaimDto
+import com.veque.android.feature.payments.PaymentReceiptDto
 import com.veque.android.feature.trips.TripStopDto
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -11,6 +13,7 @@ data class MoneySummaryDto(
     val netFundsVnd: Long = 0L,
     val remainingVnd: Long = 0L,
     val excessVnd: Long = 0L,
+    val pendingClaimVnd: Long = 0L,
 )
 
 @Serializable
@@ -195,6 +198,9 @@ data class BookingDetailDto(
     val moneySummary: MoneySummaryDto = MoneySummaryDto(),
     val nextStepText: String,
     val fetchedAt: String,
+    val confirmedAt: String? = null,
+    val paymentClaims: List<PaymentClaimDto> = emptyList(),
+    val paymentReceipts: List<PaymentReceiptDto> = emptyList(),
 )
 
 /** Local draft payload saved in Room local_drafts per ownerAuthSubject (FR07). */
