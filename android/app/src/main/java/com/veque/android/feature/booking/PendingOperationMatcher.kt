@@ -20,7 +20,11 @@ object PendingOperationMatcher {
 
     fun matchesBookingId(pending: PendingOperationEntity, bookingId: String): Boolean {
         if (bookingId.isBlank()) return false
-        return readStringField(pending.payloadJson, "bookingId") == bookingId
+        val fromPayload = readStringField(pending.payloadJson, "bookingId")
+            ?.takeIf { it.isNotBlank() }
+            ?: readStringField(pending.payloadJson, "targetBookingId")
+                ?.takeIf { it.isNotBlank() }
+        return fromPayload == bookingId
     }
 
     fun tripPayloadJson(tripId: String): String =
