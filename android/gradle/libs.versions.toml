@@ -39,6 +39,7 @@ coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", ve
 junit = { module = "junit:junit", version = "4.13.2" }
 androidx-junit = { module = "androidx.test.ext:junit", version = "1.2.1" }
 androidx-runner = { module = "androidx.test:runner", version = "1.6.2" }
+espresso-core = { module = "androidx.test.espresso:espresso-core", version = "3.7.0" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

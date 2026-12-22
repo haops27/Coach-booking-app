@@ -100,10 +100,20 @@ fun AppNavHost() {
     var lastRegisteredEmail by remember { mutableStateOf<String?>(null) }
 
     val navigateTab: (CustomerTab) -> Unit = { tab ->
-        navController.navigate(tab.route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
+        if (tab == CustomerTab.TRIPS) {
+            val popped = navController.popBackStack(ROUTE_TRIPS_SEARCH, inclusive = false)
+            if (!popped) {
+                navController.navigate(ROUTE_TRIPS_SEARCH) {
+                    popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
+                    launchSingleTop = true
+                }
+            }
+        } else {
+            navController.navigate(tab.route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
         }
     }
 
