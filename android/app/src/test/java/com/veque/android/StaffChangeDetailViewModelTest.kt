@@ -315,4 +315,61 @@ class StaffChangeDetailViewModelTest {
         assertNull(vm.state.value.detail)
         assertEquals(SendState.NOT_SENT, vm.state.value.sendState)
     }
+
+    @Test
+    fun versionConflictReloadAutoClosesOpenDialogsWhenRequestNoLongerActionableWhileKeepingActionError() = runTest {
+        val gw = FakeStaffChangeGateway()
+        val pendingDetail = FakeStaffChangeGateway.sampleDetail(
+            changeRequestId = "cr-vc",
+            kind = "CANCEL",
+            status = "PENDING",
+            rowVersion = 1,
+        )
+        gw.detailsById["cr-vc"] = pendingDetail
+
+        val vm = StaffChangeDetailViewModel(gw)
+        vm.load("cr-vc")
+        advanceUntilIdle()
+
+        // 1. Open CreateProposalDialog, server concurrently transitions request to ACCEPTED -> 409 VERSION_CONFLICT
+        vm.openCreateProposalDialog()
+        vm.onProposalFeeChange("50000")
+        vm.onProposalTermsChange("Giữ phí hủy 50.000 đ theo chính sách.")
+        assertTrue(vm.state.value.proposalDialog.visible)
+
+        gw.nextCreateProposalOutcome = OperationOutcome.Failed(
+            AppError.VersionConflict("Phiên bản đã cũ.", "VERSION_CONFLICT"),
+            "k-vc-prop",
+        )
+        gw.detailsById["cr-vc"] = pendingDetail.copy(status = "ACCEPTED", rowVersion = 2)
+
+        assertTrue(vm.submitCreateProposal())
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.proposalDialog.visible)
+        assertEquals("ACCEPTED", vm.state.value.detail?.status)
+        assertNotNull(vm.state.value.actionError)
+
+        // 2. Open RejectDialog, server concurrently transitions request to REJECTED -> 409 VERSION_CONFLICT
+        gw.detailsById["cr-vc"] = pendingDetail.copy(status = "PENDING", rowVersion = 3)
+        vm.load("cr-vc")
+        advanceUntilIdle()
+
+        vm.openRejectDialog()
+        vm.onRejectReasonChange("Đã quá thời hạn hỗ trợ đổi/hủy.")
+        assertTrue(vm.state.value.rejectDialog.visible)
+
+        gw.nextRejectOutcome = OperationOutcome.Failed(
+            AppError.VersionConflict("Phiên bản đã cũ.", "VERSION_CONFLICT"),
+            "k-vc-rej",
+        )
+        gw.detailsById["cr-vc"] = pendingDetail.copy(status = "REJECTED", rowVersion = 4)
+
+        assertTrue(vm.submitReject())
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.rejectDialog.visible)
+        assertEquals("REJECTED", vm.state.value.detail?.status)
+        assertNotNull(vm.state.value.actionError)
+    }
 }

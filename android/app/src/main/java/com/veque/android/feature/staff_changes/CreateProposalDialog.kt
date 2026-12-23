@@ -43,6 +43,7 @@ import com.veque.android.core.ui.VeQueThemeTokens
 fun CreateProposalDialog(
     state: CreateProposalDialogState,
     isSubmitting: Boolean,
+    canSubmit: Boolean = true,
     onDismiss: () -> Unit,
     onFeeChange: (String) -> Unit,
     onTermsChange: (String) -> Unit,
@@ -208,6 +209,13 @@ fun CreateProposalDialog(
                             value = VeQueFormatters.formatVnd(state.estimatedRefundVnd),
                             highlight = true,
                         )
+                        if (state.isOperatorCancel) {
+                            Text(
+                                text = "Lưu ý: Nghĩa vụ hoàn tiền đã được mở sẵn khi nhà xe hủy chuyến (dự kiến hoàn bổ sung từ phương án này là 0 đ, hệ thống tái sử dụng nghĩa vụ hiện có).",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
 
@@ -227,6 +235,7 @@ fun CreateProposalDialog(
                 label = "Gửi phương án cho khách",
                 loading = isSubmitting,
                 loadingLabel = "Đang gửi…",
+                enabled = canSubmit && !isSubmitting,
                 onClick = onSubmit,
             )
         },

@@ -154,12 +154,21 @@ fun CancelTripDialog(
                 )
             },
             dismissButton = {
-                TextButton(
-                    onClick = onBackStep1,
-                    enabled = !isSending,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text("‹ Bước 1")
+                if (sendState == SendState.UNKNOWN) {
+                    TextButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text("Đóng")
+                    }
+                } else {
+                    TextButton(
+                        onClick = onBackStep1,
+                        enabled = !isLocked,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text("‹ Bước 1")
+                    }
                 }
             },
         )

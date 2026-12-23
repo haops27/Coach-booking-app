@@ -200,4 +200,25 @@ class StaffRefundViewModelTest {
         assertFalse(vm.state.value.refundDialog.visible)
         assertEquals(SendState.NOT_SENT, vm.state.value.sendState)
     }
+
+    @Test
+    fun emptyPaidAtReturnsRefundSpecificVietnameseValidationMessage() = runTest {
+        val gw = FakeStaffRefundGateway()
+        val ob = FakeStaffRefundGateway.sampleObligation("ob-1", authorizedVnd = 300_000L, refundedVnd = 0L, status = "OPEN")
+        gw.obligations.add(ob)
+
+        val vm = StaffRefundViewModel(gw, nowProvider = { fixedNow })
+        vm.loadInitial()
+        advanceUntilIdle()
+
+        vm.openRecordRefundDialog(ob)
+        vm.onReferenceTextChange("VCB REFUND 001")
+        vm.onPaidAtChange("   ")
+        assertFalse(vm.submitRecordRefund())
+
+        val paidAtErr = vm.state.value.refundDialog.paidAtError
+        assertNotNull(paidAtErr)
+        assertTrue(paidAtErr!!.contains("thời điểm chi hoàn"))
+        assertFalse(paidAtErr.contains("thời điểm thực nhận"))
+    }
 }

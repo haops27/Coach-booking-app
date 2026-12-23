@@ -246,7 +246,11 @@ class StaffRefundViewModel internal constructor(
             else -> null
         }
 
-        val (paidAtIsoUtc, paidAtErr) = StaffFinanceValidator.parseVnInputToUtcIso(dialog.paidAtVnInput)
+        val (paidAtIsoUtc, paidAtErr) = if (dialog.paidAtVnInput.trim().isEmpty()) {
+            null to "Vui lòng nhập thời điểm chi hoàn theo giờ Việt Nam (dd/MM/yyyy HH:mm)."
+        } else {
+            StaffFinanceValidator.parseVnInputToUtcIso(dialog.paidAtVnInput)
+        }
 
         if (amountErr != null || recipientErr != null || refErr != null || paidAtErr != null || amount == null || paidAtIsoUtc == null) {
             _state.update {

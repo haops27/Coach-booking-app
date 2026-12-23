@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -88,6 +89,8 @@ fun StaffFinanceScreen(
     onSwitchToCustomerMode: () -> Unit,
     bottomBar: @Composable () -> Unit,
     initialSection: StaffFinanceSection = StaffFinanceSection.RECEIPTS,
+    requestedSection: StaffFinanceSection? = null,
+    onConsumeRequestedSection: () -> Unit = {},
     onOpenChangeRequests: () -> Unit = {},
     refundState: StaffRefundUiState = StaffRefundUiState(),
     onRefreshRefunds: () -> Unit = {},
@@ -106,6 +109,12 @@ fun StaffFinanceScreen(
     onCheckPendingRefundResult: () -> Unit = {},
 ) {
     var activeSection by rememberSaveable { mutableStateOf(initialSection) }
+    LaunchedEffect(requestedSection) {
+        if (requestedSection != null) {
+            activeSection = requestedSection
+            onConsumeRequestedSection()
+        }
+    }
     RecordReceiptDialog(
         state = state.receiptDialog,
         onDismiss = onDismissReceiptDialog,
@@ -133,7 +142,7 @@ fun StaffFinanceScreen(
             TopAppBar(
                 title = { Text("Tài chính & Đối soát") },
                 actions = {
-                    if (!state.permissionRevoked) {
+                    if (!state.permissionRevoked && activeSection != StaffFinanceSection.CHANGES) {
                         TextButton(
                             onClick = {
                                 if (activeSection == StaffFinanceSection.REFUNDS) onRefreshRefunds() else onRefresh()

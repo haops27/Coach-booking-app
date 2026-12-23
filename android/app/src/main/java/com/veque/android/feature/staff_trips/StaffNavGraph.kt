@@ -17,6 +17,7 @@ import com.veque.android.feature.staff_changes.StaffChangeDetailViewModel
 import com.veque.android.feature.staff_changes.StaffChangeRequestsScreen
 import com.veque.android.feature.staff_changes.StaffChangeRequestsViewModel
 import com.veque.android.feature.staff_finance.StaffFinanceScreen
+import com.veque.android.feature.staff_finance.StaffFinanceSection
 import com.veque.android.feature.staff_finance.StaffFinanceViewModel
 import com.veque.android.feature.staff_finance.StaffRefundViewModel
 import com.veque.android.feature.staff_requests.QuoteBuilderScreen
@@ -44,6 +45,7 @@ internal const val KEY_REFRESH_STAFF_TRIP_DETAIL = "refresh_staff_trip_detail"
 internal const val KEY_REFRESH_STAFF_FINANCE = "refresh_staff_finance"
 internal const val KEY_REFRESH_STAFF_CHANGES = "refresh_staff_changes"
 internal const val KEY_REFRESH_STAFF_REFUNDS = "refresh_staff_refunds"
+private const val KEY_FINANCE_SECTION = "finance_section"
 
 fun NavGraphBuilder.staffNavGraph(
     navController: NavHostController,
@@ -183,7 +185,6 @@ fun NavGraphBuilder.staffNavGraph(
             }
             LaunchedEffect(state.notifyRefreshAfterCancelEvent) {
                 if (state.notifyRefreshAfterCancelEvent) {
-                    entry.savedStateHandle[KEY_REFRESH_STAFF_TRIP_DETAIL] = true
                     runCatching { navController.getBackStackEntry(STAFF_TRIPS_ROUTE) }
                         .getOrNull()
                         ?.savedStateHandle
@@ -223,7 +224,17 @@ fun NavGraphBuilder.staffNavGraph(
                     navController.navigate(STAFF_CHANGES_ROUTE) { launchSingleTop = true }
                 },
                 onOpenStaffRefunds = {
-                    navController.navigate(STAFF_FINANCE_ROUTE) { launchSingleTop = true }
+                    val existingFinance = runCatching { navController.getBackStackEntry(STAFF_FINANCE_ROUTE) }.getOrNull()
+                    if (existingFinance != null) {
+                        existingFinance.savedStateHandle[KEY_FINANCE_SECTION] = StaffFinanceSection.REFUNDS.name
+                        navController.popBackStack(STAFF_FINANCE_ROUTE, false)
+                    } else {
+                        navController.navigate(STAFF_FINANCE_ROUTE) { launchSingleTop = true }
+                        runCatching { navController.getBackStackEntry(STAFF_FINANCE_ROUTE) }
+                            .getOrNull()
+                            ?.savedStateHandle
+                            ?.set(KEY_FINANCE_SECTION, StaffFinanceSection.REFUNDS.name)
+                    }
                 },
             )
         }
@@ -480,6 +491,12 @@ fun NavGraphBuilder.staffNavGraph(
             val shouldRefreshRefunds by entry.savedStateHandle
                 .getStateFlow(KEY_REFRESH_STAFF_REFUNDS, false)
                 .collectAsStateWithLifecycle()
+            val requestedFinanceSectionName by entry.savedStateHandle
+                .getStateFlow<String?>(KEY_FINANCE_SECTION, null)
+                .collectAsStateWithLifecycle()
+            val requestedFinanceSection = requestedFinanceSectionName?.let { name ->
+                runCatching { StaffFinanceSection.valueOf(name) }.getOrNull()
+            }
 
             LaunchedEffect(principal?.authSubject) {
                 vm.clearForSessionChange()
@@ -503,6 +520,12 @@ fun NavGraphBuilder.staffNavGraph(
                     if (principal != null) {
                         refundVm.refresh()
                     }
+                }
+            }
+            LaunchedEffect(refundState.notifyRefreshStaffRefundsEvent) {
+                if (refundState.notifyRefreshStaffRefundsEvent) {
+                    entry.savedStateHandle[KEY_REFRESH_STAFF_REFUNDS] = true
+                    refundVm.consumeRefreshEvents()
                 }
             }
 
@@ -541,6 +564,10 @@ fun NavGraphBuilder.staffNavGraph(
                 },
                 onOpenChangeRequests = {
                     navController.navigate(STAFF_CHANGES_ROUTE) { launchSingleTop = true }
+                },
+                requestedSection = requestedFinanceSection,
+                onConsumeRequestedSection = {
+                    entry.savedStateHandle[KEY_FINANCE_SECTION] = null
                 },
                 refundState = refundState,
                 onRefreshRefunds = refundVm::refresh,
@@ -601,7 +628,11 @@ fun NavGraphBuilder.staffNavGraph(
                         selectedTab = StaffTab.FINANCE,
                         onSelectTrips = { navController.popBackStack(STAFF_TRIPS_ROUTE, false) },
                         onSelectRequests = { navController.navigate(STAFF_REQUESTS_ROUTE) { launchSingleTop = true } },
-                        onSelectFinance = { navController.navigate(STAFF_FINANCE_ROUTE) { launchSingleTop = true } },
+                        onSelectFinance = {
+                            if (!navController.popBackStack(STAFF_FINANCE_ROUTE, false)) {
+                                navController.navigate(STAFF_FINANCE_ROUTE) { launchSingleTop = true }
+                            }
+                        },
                         onSelectAccount = onOpenAccount,
                     )
                 },
@@ -634,6 +665,14 @@ fun NavGraphBuilder.staffNavGraph(
                         .getOrNull()
                         ?.savedStateHandle
                         ?.set(KEY_REFRESH_STAFF_REFUNDS, true)
+                    runCatching { navController.getBackStackEntry(STAFF_TRIPS_ROUTE) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_STAFF_TRIPS, true)
+                    runCatching { navController.getBackStackEntry(STAFF_REQUESTS_ROUTE) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_STAFF_REQUESTS, true)
                     vm.consumeRefreshEvents()
                 }
             }

@@ -475,7 +475,7 @@ class StaffTripDetailViewModel private constructor(
 
     fun backToCancelTripStep1() {
         val cur = _state.value
-        if (cur.cancelSendState == SendState.SENDING) return
+        if (cur.cancelSendState == SendState.SENDING || cur.cancelSendState == SendState.UNKNOWN) return
         _state.update { it.copy(cancelDialog = cur.cancelDialog.copy(step = 1, reasonError = null, submitError = null)) }
     }
 

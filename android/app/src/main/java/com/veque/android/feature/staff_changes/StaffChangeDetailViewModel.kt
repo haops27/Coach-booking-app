@@ -255,6 +255,8 @@ class StaffChangeDetailViewModel internal constructor(
                             preserveActionError -> current.actionError
                             else -> null
                         }
+                        val canStillAct = normalized.status in StaffChangeDetailUiState.ACTIONABLE_STATUSES &&
+                            normalized.myPermissions.canProcessChanges
                         current.copy(
                             changeRequestId = changeRequestId,
                             loading = false,
@@ -266,6 +268,9 @@ class StaffChangeDetailViewModel internal constructor(
                             pendingOperation = pending,
                             sendState = nextSendState,
                             actionError = nextActionError,
+                            proposalDialog = if (canStillAct) current.proposalDialog else CreateProposalDialogState(),
+                            rejectDialog = if (canStillAct) current.rejectDialog else RejectChangeDialogState(),
+                            resolveDialog = if (canStillAct) current.resolveDialog else ResolveConfirmDialogState(),
                         )
                     }
                 }

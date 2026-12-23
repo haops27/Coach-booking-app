@@ -87,6 +87,7 @@ fun StaffChangeDetailScreen(
         CreateProposalDialog(
             state = state.proposalDialog,
             isSubmitting = state.isSubmitting,
+            canSubmit = state.canCreateProposal,
             onDismiss = onDismissCreateProposal,
             onFeeChange = onProposalFeeChange,
             onTermsChange = onProposalTermsChange,
@@ -129,6 +130,7 @@ fun StaffChangeDetailScreen(
                     label = "Xác nhận từ chối",
                     loading = state.isSubmitting,
                     loadingLabel = "Đang gửi…",
+                    enabled = state.canReject,
                     onClick = onSubmitReject,
                 )
             },
