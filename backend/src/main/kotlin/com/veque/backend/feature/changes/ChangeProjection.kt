@@ -67,6 +67,50 @@ internal object ChangeProjection {
             stmt.executeQuery().use { row -> row.next(); row.getLong(1) }
         }
 
+    data class RefundObligationRow(
+        val id: UUID,
+        val changeRequestId: UUID?,
+        val status: String,
+        val authorizedVnd: Long,
+        val refundedVnd: Long,
+    )
+
+    /** Locks all refund_obligations for a booking in deterministic id ASC order and loads their refunded totals. */
+    fun lockAndLoadRefundObligations(conn: Connection, bookingId: UUID): List<RefundObligationRow> {
+        val locked = mutableListOf<RefundObligationRow>()
+        conn.prepareStatement(
+            """
+            SELECT id, change_request_id, status, authorized_vnd
+            FROM refund_obligations
+            WHERE booking_id = ?
+            ORDER BY id ASC
+            FOR UPDATE
+            """.trimIndent()
+        ).use { stmt ->
+            stmt.setObject(1, bookingId)
+            stmt.executeQuery().use { row ->
+                while (row.next()) {
+                    locked += RefundObligationRow(
+                        id = row.getObject("id", UUID::class.java),
+                        changeRequestId = row.getObject("change_request_id", UUID::class.java),
+                        status = row.getString("status"),
+                        authorizedVnd = row.getLong("authorized_vnd"),
+                        refundedVnd = 0L,
+                    )
+                }
+            }
+        }
+        return locked.map { ob ->
+            val refunded = conn.prepareStatement(
+                "SELECT COALESCE(SUM(amount_vnd), 0)::bigint FROM refund_payments WHERE obligation_id = ?"
+            ).use { stmt ->
+                stmt.setObject(1, ob.id)
+                stmt.executeQuery().use { row -> row.next(); row.getLong(1) }
+            }
+            ob.copy(refundedVnd = refunded)
+        }
+    }
+
     /** Returns ordered positive receipt balances for a booking: list of (receiptId, availableVnd). */
     fun loadPositiveReceiptBalances(conn: Connection, bookingId: UUID): List<Pair<UUID, Long>> {
         val result = mutableListOf<Pair<UUID, Long>>()

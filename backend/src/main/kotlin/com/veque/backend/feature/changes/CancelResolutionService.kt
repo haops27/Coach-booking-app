@@ -217,32 +217,141 @@ class CancelResolutionService(
                     }
                 }
 
-                // Reuse existing refund_obligations for this change_request_id (e.g., created by cancelTrip) per PR #25 fix!
-                val existingObligationId = conn.prepareStatement(
-                    "SELECT id FROM refund_obligations WHERE change_request_id = ?"
-                ).use { stmt ->
-                    stmt.setObject(1, changeRequestId)
-                    stmt.executeQuery().use { row -> if (row.next()) row.getObject("id", UUID::class.java) else null }
-                }
+                // Reconcile refund_obligations against current netFunds, retainedFeeVnd, already refunded amounts,
+                // and any other OPEN obligations on the same booking (never double-count or strand late receipts).
+                val allObligations = ChangeProjection.lockAndLoadRefundObligations(conn, fresh.bookingId)
+                val existing = allObligations.firstOrNull { it.changeRequestId == changeRequestId }
+                val otherOpenRemaining = allObligations
+                    .filter { it.id != existing?.id && it.status == "OPEN" }
+                    .sumOf { maxOf(it.authorizedVnd - it.refundedVnd, 0L) }
+                val neededForThis = maxOf(netFunds - retainedFeeVnd - otherOpenRemaining, 0L)
 
                 var createdObligationId: UUID? = null
-                if (existingObligationId == null && netFunds > retainedFeeVnd) {
-                    val refundAmount = netFunds - retainedFeeVnd
-                    createdObligationId = UUID.randomUUID()
-                    conn.prepareStatement(
-                        """
-                        INSERT INTO refund_obligations(id, booking_id, change_request_id, authorized_vnd, reason, authorized_by, status, row_version)
-                        VALUES (?, ?, ?, ?, ?, ?, 'OPEN', 1)
-                        """.trimIndent()
-                    ).use { stmt ->
-                        stmt.setObject(1, createdObligationId)
-                        stmt.setObject(2, fresh.bookingId)
-                        stmt.setObject(3, changeRequestId)
-                        stmt.setLong(4, refundAmount)
-                        stmt.setString(5, reason ?: "Khoản phải hoàn sau khi chốt hủy đơn.")
-                        stmt.setObject(6, actorId)
-                        stmt.executeUpdate()
+                var reconciledObligationId: UUID? = null
+                var reconciledAction: String? = null
+                var reconciledFromAuthorizedVnd: Long? = null
+                var reconciledToAuthorizedVnd: Long? = null
+                var reconciledToStatus: String? = null
+
+                when {
+                    existing == null -> {
+                        if (neededForThis > 0L) {
+                            createdObligationId = UUID.randomUUID()
+                            conn.prepareStatement(
+                                """
+                                INSERT INTO refund_obligations(id, booking_id, change_request_id, authorized_vnd, reason, authorized_by, status, row_version)
+                                VALUES (?, ?, ?, ?, ?, ?, 'OPEN', 1)
+                                """.trimIndent()
+                            ).use { stmt ->
+                                stmt.setObject(1, createdObligationId)
+                                stmt.setObject(2, fresh.bookingId)
+                                stmt.setObject(3, changeRequestId)
+                                stmt.setLong(4, neededForThis)
+                                stmt.setString(5, reason ?: "Khoản phải hoàn sau khi chốt hủy đơn.")
+                                stmt.setObject(6, actorId)
+                                stmt.executeUpdate()
+                            }
+                        }
                     }
+                    existing.status == "OPEN" -> {
+                        val targetAuthorized = existing.refundedVnd + neededForThis
+                        when {
+                            targetAuthorized == 0L -> {
+                                conn.prepareStatement(
+                                    "UPDATE refund_obligations SET status = 'VOID', row_version = row_version + 1 WHERE id = ?"
+                                ).use { stmt ->
+                                    stmt.setObject(1, existing.id)
+                                    stmt.executeUpdate()
+                                }
+                                reconciledObligationId = existing.id
+                                reconciledAction = "VOIDED"
+                                reconciledFromAuthorizedVnd = existing.authorizedVnd
+                                reconciledToAuthorizedVnd = existing.authorizedVnd
+                                reconciledToStatus = "VOID"
+                            }
+                            neededForThis == 0L -> {
+                                conn.prepareStatement(
+                                    "UPDATE refund_obligations SET authorized_vnd = ?, status = 'CLOSED', row_version = row_version + 1 WHERE id = ?"
+                                ).use { stmt ->
+                                    stmt.setLong(1, existing.refundedVnd)
+                                    stmt.setObject(2, existing.id)
+                                    stmt.executeUpdate()
+                                }
+                                reconciledObligationId = existing.id
+                                reconciledAction = "CLOSED_RECONCILED"
+                                reconciledFromAuthorizedVnd = existing.authorizedVnd
+                                reconciledToAuthorizedVnd = existing.refundedVnd
+                                reconciledToStatus = "CLOSED"
+                            }
+                            targetAuthorized != existing.authorizedVnd -> {
+                                conn.prepareStatement(
+                                    "UPDATE refund_obligations SET authorized_vnd = ?, row_version = row_version + 1 WHERE id = ?"
+                                ).use { stmt ->
+                                    stmt.setLong(1, targetAuthorized)
+                                    stmt.setObject(2, existing.id)
+                                    stmt.executeUpdate()
+                                }
+                                reconciledObligationId = existing.id
+                                reconciledAction = "RECONCILED_AMOUNT"
+                                reconciledFromAuthorizedVnd = existing.authorizedVnd
+                                reconciledToAuthorizedVnd = targetAuthorized
+                                reconciledToStatus = "OPEN"
+                            }
+                        }
+                    }
+                    existing.status == "CLOSED" && neededForThis > 0L -> {
+                        val targetAuthorized = existing.refundedVnd + neededForThis
+                        conn.prepareStatement(
+                            "UPDATE refund_obligations SET authorized_vnd = ?, status = 'OPEN', row_version = row_version + 1 WHERE id = ?"
+                        ).use { stmt ->
+                            stmt.setLong(1, targetAuthorized)
+                            stmt.setObject(2, existing.id)
+                            stmt.executeUpdate()
+                        }
+                        reconciledObligationId = existing.id
+                        reconciledAction = "REOPENED_RECONCILED"
+                        reconciledFromAuthorizedVnd = existing.authorizedVnd
+                        reconciledToAuthorizedVnd = targetAuthorized
+                        reconciledToStatus = "OPEN"
+                    }
+                    existing.status == "VOID" && neededForThis > 0L -> {
+                        createdObligationId = UUID.randomUUID()
+                        conn.prepareStatement(
+                            """
+                            INSERT INTO refund_obligations(id, booking_id, change_request_id, authorized_vnd, reason, authorized_by, status, row_version)
+                            VALUES (?, ?, NULL, ?, ?, ?, 'OPEN', 1)
+                            """.trimIndent()
+                        ).use { stmt ->
+                            stmt.setObject(1, createdObligationId)
+                            stmt.setObject(2, fresh.bookingId)
+                            stmt.setLong(3, neededForThis)
+                            stmt.setString(4, reason ?: "Khoản phải hoàn bổ sung khi đối soát chốt hủy đơn.")
+                            stmt.setObject(5, actorId)
+                            stmt.executeUpdate()
+                        }
+                    }
+                }
+
+                if (reconciledObligationId != null) {
+                    AuditWriter.write(
+                        connection = conn,
+                        actor = actorId,
+                        operation = ctx.id,
+                        action = "RECONCILE_REFUND_OBLIGATION",
+                        entityType = "refund_obligations",
+                        entity = reconciledObligationId,
+                        before = buildJsonObject {
+                            put("authorizedVnd", reconciledFromAuthorizedVnd ?: 0L)
+                            put("status", existing?.status.orEmpty())
+                        },
+                        after = buildJsonObject {
+                            put("reconcileAction", reconciledAction.orEmpty())
+                            put("authorizedVnd", reconciledToAuthorizedVnd ?: 0L)
+                            put("status", reconciledToStatus.orEmpty())
+                            put("alreadyRefundedVnd", existing?.refundedVnd ?: 0L)
+                            put("neededForThisVnd", neededForThis)
+                        },
+                    )
                 }
 
                 AuditWriter.write(
@@ -257,7 +366,9 @@ class CancelResolutionService(
                         put("releasedSeatsRows", releasedRows)
                         put("retainedFeeVnd", retainedFeeVnd)
                         put("chargeDeltaVnd", delta)
-                        put("reusedRefundObligation", existingObligationId != null)
+                        put("reusedRefundObligation", existing != null)
+                        if (reconciledObligationId != null) put("reconciledRefundObligationId", reconciledObligationId.toString())
+                        if (reconciledAction != null) put("reconciledAction", reconciledAction)
                         if (createdObligationId != null) put("createdRefundObligationId", createdObligationId.toString())
                     },
                 )

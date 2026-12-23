@@ -20,6 +20,7 @@ import com.veque.backend.feature.changes.RespondChangeProposalRequest
 import com.veque.backend.feature.changes.StaffChangeRequestDetailDto
 import com.veque.backend.feature.changes.StaffChangeRequestsResponse
 import com.veque.backend.feature.changes.StaffRefundObligationItemDto
+import com.veque.backend.feature.changes.StaffRefundObligationsResponse
 import com.veque.backend.feature.payments.RecordPaymentReceiptRequest
 import com.veque.backend.feature.staffreview.ConfirmSeatsRequest
 import com.veque.backend.feature.staffreview.CreateQuoteRequest
@@ -45,8 +46,10 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import java.time.Clock
 import java.util.UUID
@@ -54,7 +57,9 @@ import javax.sql.DataSource
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @EnabledIfEnvironmentVariable(named = "TEST_DB_URL", matches = ".+")
 class Phase4ReviewRegressionTest {
     private val security = SecurityConfig("phase4-review-regression-secret-32b!", "veque", "veque-android")
@@ -76,11 +81,20 @@ class Phase4ReviewRegressionTest {
     private val customer1Id = UUID.fromString("10000000-0000-0000-0000-000000000001")
     private val staff1Id = UUID.fromString("10000000-0000-0000-0000-000000000003")
 
-    private fun testSource(): DataSource = database(
-        System.getenv("TEST_DB_URL"),
-        System.getenv("TEST_DB_USER") ?: "veque",
-        System.getenv("TEST_DB_PASSWORD") ?: "",
-    )
+    private val sharedSource by lazy {
+        database(
+            System.getenv("TEST_DB_URL"),
+            System.getenv("TEST_DB_USER") ?: "veque",
+            System.getenv("TEST_DB_PASSWORD") ?: "",
+        )
+    }
+
+    private fun testSource(): DataSource = sharedSource
+
+    @AfterAll
+    fun closeSharedSource() {
+        sharedSource.close()
+    }
 
     private fun resetAndSeed(source: DataSource) {
         migrate(source)
@@ -516,5 +530,294 @@ class Phase4ReviewRegressionTest {
         assertEquals(0L, finalBooking.moneySummary.netFundsVnd)
         assertEquals(0L, finalBooking.moneySummary.remainingVnd)
         assertEquals(200_000L, finalBooking.refundSummary?.refundedVnd)
+    }
+
+    @Test
+    fun lateReceiptAfterTripCancelReconcilesAuthorizedRefundOnResolveCancel() = testApplication {
+        val source = testSource()
+        resetAndSeed(source)
+        application { module(source, security, fixedClock) }
+
+        val issuer = JwtIssuer(security, fixedClock)
+        val c1Token = issuer.issue(customer1Id, "demo-customer-1").accessToken
+        val s1Token = issuer.issue(staff1Id, "demo-staff-1").accessToken
+
+        // 1. Booking on trip 1, receive 100,000 VND, confirm seat
+        val waiting = createWaitingConfirmationBooking(client, c1Token, s1Token, trip1Id, trip1PolicyId, trip1PickupId, trip1DropoffId, totalVnd = 200_000L, prepayVnd = 0L)
+        client.post("/staff/bookings/${waiting.bookingId}/receipts") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(
+                json.encodeToString(
+                    RecordPaymentReceiptRequest(
+                        amountVnd = 100_000L,
+                        method = "BANK_TRANSFER",
+                        referenceText = "VCB LATE REPRO 001",
+                        receivedAt = "2026-12-23T10:00:00Z",
+                    )
+                )
+            )
+        }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }
+        confirmBooking(client, s1Token, waiting)
+
+        // 2. Operator cancels trip 1 -> creates OPERATOR_CANCEL + refund obligation for 100,000 VND
+        client.post("/staff/trips/$trip1Id/cancel") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CancelTripRequest(1, "Nhà xe hủy chuyến do bảo trì xe.")))
+        }.also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }
+
+        // 3. Staff records late 100,000 VND receipt after cancellation
+        client.post("/staff/bookings/${waiting.bookingId}/receipts") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(
+                json.encodeToString(
+                    RecordPaymentReceiptRequest(
+                        amountVnd = 100_000L,
+                        method = "BANK_TRANSFER",
+                        referenceText = "VCB LATE REPRO 002",
+                        receivedAt = "2026-12-23T10:05:00Z",
+                    )
+                )
+            )
+        }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }
+
+        // 4. Resolve OPERATOR_CANCEL -> authorizedVnd MUST be 200,000 VND
+        val opChanges = json.decodeFromString<StaffChangeRequestsResponse>(
+            client.get("/staff/change-requests?tripId=$trip1Id&kind=OPERATOR_CANCEL") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+            }.bodyAsText()
+        )
+        val opCr = opChanges.items.first { it.bookingId == waiting.bookingId }
+        val resolved = json.decodeFromString<StaffChangeRequestDetailDto>(
+            client.post("/staff/change-requests/${opCr.changeRequestId}/resolve-cancel") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(ResolveCancelRequest(1, null, "Đối soát và đóng đề nghị hủy chuyến.")))
+            }.also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }.bodyAsText()
+        )
+        val obligation = assertNotNull(resolved.refundObligation)
+        assertEquals(200_000L, obligation.authorizedVnd)
+        assertEquals(200_000L, obligation.refundRemainingVnd)
+        assertEquals("OPEN", obligation.status)
+
+        // 5. Refund full 200,000 VND succeeds and closes obligation cleanly
+        val refundAfter = json.decodeFromString<StaffRefundObligationItemDto>(
+            client.post("/staff/refund-obligations/${obligation.obligationId}/payments") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(
+                    json.encodeToString(
+                        RecordRefundPaymentRequest(
+                            amountVnd = 200_000L,
+                            method = "BANK_TRANSFER",
+                            referenceText = "VCB REFUND LATE REPRO 200K",
+                            recipientName = "Khách A",
+                            recipientAccount = "1234567890",
+                            paidAt = "2026-12-23T12:00:00Z",
+                        )
+                    )
+                )
+            }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }.bodyAsText()
+        )
+        assertEquals("CLOSED", refundAfter.status)
+        assertEquals(0L, refundAfter.refundRemainingVnd)
+
+        val finalBooking = json.decodeFromString<BookingDetailDto>(
+            client.get("/bookings/${waiting.bookingId}") { header(HttpHeaders.Authorization, "Bearer $c1Token") }.bodyAsText()
+        )
+        assertEquals(0L, finalBooking.moneySummary.netFundsVnd)
+        assertEquals(0L, finalBooking.moneySummary.excessVnd)
+    }
+
+    @Test
+    fun resolveCancelReconcilesWithPartialRefundAndDirectLateReceipt() = testApplication {
+        val source = testSource()
+        resetAndSeed(source)
+        application { module(source, security, fixedClock) }
+
+        val issuer = JwtIssuer(security, fixedClock)
+        val c1Token = issuer.issue(customer1Id, "demo-customer-1").accessToken
+        val s1Token = issuer.issue(staff1Id, "demo-staff-1").accessToken
+
+        val waiting = createWaitingConfirmationBooking(client, c1Token, s1Token, trip1Id, trip1PolicyId, trip1PickupId, trip1DropoffId, totalVnd = 200_000L, prepayVnd = 0L)
+        client.post("/staff/bookings/${waiting.bookingId}/receipts") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(RecordPaymentReceiptRequest(amountVnd = 100_000L, method = "BANK_TRANSFER", referenceText = "VCB PARTIAL 001", receivedAt = "2026-12-23T10:00:00Z")))
+        }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }
+        confirmBooking(client, s1Token, waiting)
+
+        client.post("/staff/trips/$trip1Id/cancel") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CancelTripRequest(1, "Hủy chuyến để kiểm tra đối soát hoàn một phần.")))
+        }.also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }
+
+        val opCr = json.decodeFromString<StaffChangeRequestsResponse>(
+            client.get("/staff/change-requests?tripId=$trip1Id&kind=OPERATOR_CANCEL") { header(HttpHeaders.Authorization, "Bearer $s1Token") }.bodyAsText()
+        ).items.first { it.bookingId == waiting.bookingId }
+        val obId = opCr.refundObligation!!.obligationId
+
+        // Partial refund 40,000 VND (netFunds becomes 60,000 VND, refunded becomes 40,000 VND)
+        client.post("/staff/refund-obligations/$obId/payments") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(RecordRefundPaymentRequest(40_000L, "BANK_TRANSFER", "VCB PARTIAL REFUND 40K", "Khách A", "1234567890", "2026-12-23T11:00:00Z")))
+        }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }
+
+        // Simulate late 100,000 VND posting arriving directly in DB before resolveCancel (bypasses PaymentService)
+        TransactionRunner(source).run { conn ->
+            val receiptId = UUID.randomUUID()
+            conn.prepareStatement(
+                """
+                INSERT INTO payment_receipts(id, operator_id, original_booking_id, claim_id, amount_vnd, method, dedupe_reference, received_at, confirmed_by)
+                VALUES (?, ?, ?, NULL, 100000, 'BANK_TRANSFER', 'DIRECT-DB-LATE-100K', CURRENT_TIMESTAMP, ?)
+                """.trimIndent()
+            ).use { stmt ->
+                stmt.setObject(1, receiptId)
+                stmt.setObject(2, UUID.fromString("20000000-0000-0000-0000-000000000001"))
+                stmt.setObject(3, UUID.fromString(waiting.bookingId))
+                stmt.setObject(4, staff1Id)
+                stmt.executeUpdate()
+            }
+            conn.prepareStatement(
+                "INSERT INTO fund_postings(id, receipt_id, booking_id, delta_vnd, kind, created_by) VALUES (?, ?, ?, 100000, 'ALLOCATE', ?)"
+            ).use { stmt ->
+                stmt.setObject(1, UUID.randomUUID())
+                stmt.setObject(2, receiptId)
+                stmt.setObject(3, UUID.fromString(waiting.bookingId))
+                stmt.setObject(4, staff1Id)
+                stmt.executeUpdate()
+            }
+        }
+
+        // resolveCancel MUST reconcile authorizedVnd = 40,000 + 160,000 = 200,000 VND (remaining = 160,000 VND)
+        val resolved = json.decodeFromString<StaffChangeRequestDetailDto>(
+            client.post("/staff/change-requests/${opCr.changeRequestId}/resolve-cancel") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(ResolveCancelRequest(1, null, "Chốt hủy đối soát cả hoàn một phần.")))
+            }.also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }.bodyAsText()
+        )
+        assertEquals(200_000L, resolved.refundObligation?.authorizedVnd)
+        assertEquals(40_000L, resolved.refundObligation?.refundedVnd)
+        assertEquals(160_000L, resolved.refundObligation?.refundRemainingVnd)
+
+        // Refund remaining 160,000 VND -> CLOSED, netFunds = 0
+        val finalRefund = json.decodeFromString<StaffRefundObligationItemDto>(
+            client.post("/staff/refund-obligations/$obId/payments") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(RecordRefundPaymentRequest(160_000L, "BANK_TRANSFER", "VCB PARTIAL REFUND 160K", "Khách A", "1234567890", "2026-12-23T12:00:00Z")))
+            }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }.bodyAsText()
+        )
+        assertEquals("CLOSED", finalRefund.status)
+        assertEquals(0L, finalRefund.refundRemainingVnd)
+    }
+
+    @Test
+    fun lateReceiptAfterResolvedAndClosedObligationCreatesSupplementalOpenObligation() = testApplication {
+        val source = testSource()
+        resetAndSeed(source)
+        application { module(source, security, fixedClock) }
+
+        val issuer = JwtIssuer(security, fixedClock)
+        val c1Token = issuer.issue(customer1Id, "demo-customer-1").accessToken
+        val s1Token = issuer.issue(staff1Id, "demo-staff-1").accessToken
+
+        val waiting = createWaitingConfirmationBooking(client, c1Token, s1Token, trip1Id, trip1PolicyId, trip1PickupId, trip1DropoffId, totalVnd = 200_000L, prepayVnd = 0L)
+        client.post("/staff/bookings/${waiting.bookingId}/receipts") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(RecordPaymentReceiptRequest(amountVnd = 100_000L, method = "BANK_TRANSFER", referenceText = "VCB POST CLOSE 001", receivedAt = "2026-12-23T10:00:00Z")))
+        }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }
+        confirmBooking(client, s1Token, waiting)
+
+        client.post("/staff/trips/$trip1Id/cancel") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CancelTripRequest(1, "Hủy chuyến trước khi khoản thu muộn về.")))
+        }.also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }
+
+        val opCr = json.decodeFromString<StaffChangeRequestsResponse>(
+            client.get("/staff/change-requests?tripId=$trip1Id&kind=OPERATOR_CANCEL") { header(HttpHeaders.Authorization, "Bearer $s1Token") }.bodyAsText()
+        ).items.first { it.bookingId == waiting.bookingId }
+        val ob1Id = opCr.refundObligation!!.obligationId
+
+        // Finish OPERATOR_CANCEL and fully refund first 100,000 VND (O1 -> CLOSED)
+        client.post("/staff/change-requests/${opCr.changeRequestId}/resolve-cancel") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(ResolveCancelRequest(1, null, "Đóng đề nghị hủy chuyến.")))
+        }.also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }
+
+        client.post("/staff/refund-obligations/$ob1Id/payments") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(RecordRefundPaymentRequest(100_000L, "BANK_TRANSFER", "VCB POST CLOSE REFUND 1", "Khách A", "1234567890", "2026-12-23T11:00:00Z")))
+        }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }
+
+        // Now late 100,000 VND receipt arrives AFTER change request ended and O1 is CLOSED
+        client.post("/staff/bookings/${waiting.bookingId}/receipts") {
+            header(HttpHeaders.Authorization, "Bearer $s1Token")
+            header("Idempotency-Key", UUID.randomUUID().toString())
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(RecordPaymentReceiptRequest(amountVnd = 100_000L, method = "BANK_TRANSFER", referenceText = "VCB POST CLOSE 002", receivedAt = "2026-12-23T11:30:00Z")))
+        }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }
+
+        // A NEW supplemental OPEN refund obligation must exist for 100,000 VND
+        val openObligations = json.decodeFromString<StaffRefundObligationsResponse>(
+            client.get("/staff/refund-obligations?tripId=$trip1Id&status=OPEN") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+            }.bodyAsText()
+        ).items.filter { it.bookingId == waiting.bookingId }
+        assertEquals(1, openObligations.size)
+        val ob2 = openObligations.first()
+        assertEquals(100_000L, ob2.authorizedVnd)
+        assertEquals(100_000L, ob2.refundRemainingVnd)
+        assertNull(ob2.changeRequestId)
+        assertTrue(ob2.obligationId != ob1Id)
+
+        // Customer detail shows the new OPEN refund obligation
+        val customerDetail = json.decodeFromString<BookingDetailDto>(
+            client.get("/bookings/${waiting.bookingId}") { header(HttpHeaders.Authorization, "Bearer $c1Token") }.bodyAsText()
+        )
+        assertEquals(ob2.obligationId, customerDetail.refundSummary?.obligationId)
+        assertEquals("OPEN", customerDetail.refundSummary?.status)
+        assertEquals(100_000L, customerDetail.refundSummary?.refundRemainingVnd)
+
+        // Refunding the supplemental 100,000 VND closes O2 and zeroes netFunds
+        val closedOb2 = json.decodeFromString<StaffRefundObligationItemDto>(
+            client.post("/staff/refund-obligations/${ob2.obligationId}/payments") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(RecordRefundPaymentRequest(100_000L, "BANK_TRANSFER", "VCB POST CLOSE REFUND 2", "Khách A", "1234567890", "2026-12-23T12:00:00Z")))
+            }.also { assertEquals(HttpStatusCode.Created, it.status, it.bodyAsText()) }.bodyAsText()
+        )
+        assertEquals("CLOSED", closedOb2.status)
+        assertEquals(0L, closedOb2.refundRemainingVnd)
+
+        val finalBooking = json.decodeFromString<BookingDetailDto>(
+            client.get("/bookings/${waiting.bookingId}") { header(HttpHeaders.Authorization, "Bearer $c1Token") }.bodyAsText()
+        )
+        assertEquals(0L, finalBooking.moneySummary.netFundsVnd)
+        assertEquals(0L, finalBooking.moneySummary.excessVnd)
     }
 }

@@ -8,6 +8,7 @@ import com.veque.backend.core.operation.ApiException
 import com.veque.backend.core.operation.OperationService
 import com.veque.backend.feature.auth.toDto
 import com.veque.backend.feature.bookings.BookingProjection
+import com.veque.backend.feature.changes.ChangeProjection
 import com.veque.backend.feature.staffreview.StaffBookingDetailDto
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -453,6 +454,92 @@ class PaymentService(
                     }
                 }
 
+                // Reconcile refund_obligations if a real late receipt is recorded on an already CANCELLED booking.
+                // Never auto-creates refund_payments (BR09); ensures excess funds are always covered by an OPEN obligation.
+                val bookingStatus = conn.prepareStatement("SELECT status FROM bookings WHERE id = ?").use { stmt ->
+                    stmt.setObject(1, bookingId)
+                    stmt.executeQuery().use { row -> if (row.next()) row.getString("status") else "" }
+                }
+                var reconciledObligationId: UUID? = null
+                var reconciledAction: String? = null
+                if (bookingStatus == "CANCELLED") {
+                    val (currentDue, netFunds) = ChangeProjection.loadBookingDueAndNetFunds(conn, bookingId)
+                    val allObligations = ChangeProjection.lockAndLoadRefundObligations(conn, bookingId)
+                    val totalOpenRemaining = allObligations
+                        .filter { it.status == "OPEN" }
+                        .sumOf { maxOf(it.authorizedVnd - it.refundedVnd, 0L) }
+                    val uncoveredExcess = maxOf(netFunds - currentDue - totalOpenRemaining, 0L)
+                    if (uncoveredExcess > 0L) {
+                        val openTarget = allObligations
+                            .filter { it.status == "OPEN" }
+                            .maxByOrNull { if (it.changeRequestId != null) 1 else 0 }
+                        if (openTarget != null) {
+                            val newAuthorizedVnd = openTarget.authorizedVnd + uncoveredExcess
+                            conn.prepareStatement(
+                                "UPDATE refund_obligations SET authorized_vnd = ?, row_version = row_version + 1 WHERE id = ?"
+                            ).use { stmt ->
+                                stmt.setLong(1, newAuthorizedVnd)
+                                stmt.setObject(2, openTarget.id)
+                                stmt.executeUpdate()
+                            }
+                            reconciledObligationId = openTarget.id
+                            reconciledAction = "EXTENDED"
+                            AuditWriter.write(
+                                connection = conn,
+                                actor = actorId,
+                                operation = ctx.id,
+                                action = "RECONCILE_REFUND_OBLIGATION",
+                                entityType = "refund_obligations",
+                                entity = openTarget.id,
+                                before = buildJsonObject {
+                                    put("authorizedVnd", openTarget.authorizedVnd)
+                                    put("status", openTarget.status)
+                                },
+                                after = buildJsonObject {
+                                    put("reconcileAction", "EXTENDED")
+                                    put("authorizedVnd", newAuthorizedVnd)
+                                    put("addedVnd", uncoveredExcess)
+                                    put("receiptId", receiptId.toString())
+                                    put("status", "OPEN")
+                                },
+                            )
+                        } else {
+                            val newObligationId = UUID.randomUUID()
+                            conn.prepareStatement(
+                                """
+                                INSERT INTO refund_obligations(
+                                    id, booking_id, change_request_id, authorized_vnd, reason, authorized_by, status, row_version
+                                ) VALUES (?, ?, NULL, ?, ?, ?, 'OPEN', 1)
+                                """.trimIndent()
+                            ).use { stmt ->
+                                stmt.setObject(1, newObligationId)
+                                stmt.setObject(2, bookingId)
+                                stmt.setLong(3, uncoveredExcess)
+                                stmt.setString(4, "Khoản thu phát sinh sau khi hủy đơn (mã tham chiếu: $refNormalized).")
+                                stmt.setObject(5, actorId)
+                                stmt.executeUpdate()
+                            }
+                            reconciledObligationId = newObligationId
+                            reconciledAction = "CREATED"
+                            AuditWriter.write(
+                                connection = conn,
+                                actor = actorId,
+                                operation = ctx.id,
+                                action = "RECONCILE_REFUND_OBLIGATION",
+                                entityType = "refund_obligations",
+                                entity = newObligationId,
+                                after = buildJsonObject {
+                                    put("reconcileAction", "CREATED")
+                                    put("bookingId", bookingId.toString())
+                                    put("authorizedVnd", uncoveredExcess)
+                                    put("receiptId", receiptId.toString())
+                                    put("status", "OPEN")
+                                },
+                            )
+                        }
+                    }
+                }
+
                 // NOTE (SD10): Recording a payment NEVER auto-confirms seats or changes bookings.status.
                 AuditWriter.write(
                     connection = conn,
@@ -466,6 +553,8 @@ class PaymentService(
                         put("amountVnd", request.amountVnd)
                         put("method", method)
                         if (claimId != null) put("claimId", claimId.toString())
+                        if (reconciledObligationId != null) put("reconciledRefundObligationId", reconciledObligationId.toString())
+                        if (reconciledAction != null) put("reconciledRefundAction", reconciledAction)
                     },
                 )
 
