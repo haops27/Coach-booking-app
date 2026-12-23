@@ -1,5 +1,7 @@
 package com.veque.backend.feature.bookings
 
+import com.veque.backend.feature.payments.PaymentClaimDto
+import com.veque.backend.feature.payments.PaymentReceiptDto
 import com.veque.backend.feature.trips.TripStopDto
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -10,6 +12,7 @@ data class MoneySummaryDto(
     val netFundsVnd: Long = 0L,
     val remainingVnd: Long = 0L,
     val excessVnd: Long = 0L,
+    val pendingClaimVnd: Long = 0L,
 )
 
 @Serializable
@@ -194,4 +197,7 @@ data class BookingDetailDto(
     val moneySummary: MoneySummaryDto = MoneySummaryDto(),
     val nextStepText: String,
     val fetchedAt: String,
+    val confirmedAt: String? = null,
+    val paymentClaims: List<PaymentClaimDto> = emptyList(),
+    val paymentReceipts: List<PaymentReceiptDto> = emptyList(),
 )

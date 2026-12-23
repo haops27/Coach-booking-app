@@ -12,7 +12,10 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-fun Route.staffReviewRoutes(service: StaffReviewService) {
+fun Route.staffReviewRoutes(
+    service: StaffReviewService,
+    seatConfirmationService: SeatConfirmationService,
+) {
     authenticate("jwt") {
         get("/staff/bookings") {
             val authSubject = call.requireAuthSubject()
@@ -45,6 +48,15 @@ fun Route.staffReviewRoutes(service: StaffReviewService) {
             val key = call.requireIdempotencyKey()
             val request = call.receive<CreateQuoteRequest>()
             val result = withContext(Dispatchers.IO) { service.createQuote(authSubject, bookingId, key, request) }
+            call.respond(HttpStatusCode.OK, result)
+        }
+
+        post("/staff/bookings/{bookingId}/confirm") {
+            val authSubject = call.requireAuthSubject()
+            val bookingId = call.parameters["bookingId"]
+            val key = call.requireIdempotencyKey()
+            val request = call.receive<ConfirmSeatsRequest>()
+            val result = withContext(Dispatchers.IO) { seatConfirmationService.confirmBookingSeats(authSubject, bookingId, key, request) }
             call.respond(HttpStatusCode.OK, result)
         }
     }

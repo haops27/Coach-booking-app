@@ -450,3 +450,14 @@ Content-Type: application/json
 ### 3.11 Customer fetches payment summary & receipts (expected: 200, dueVnd=200000, netFundsVnd=100000, remainingVnd=100000)
 GET {{baseUrl}}/bookings/{{at04BookingId}}/payments
 Authorization: Bearer {{customer1Token}}
+
+### 3.12 N05: Mark a claim as NEEDS_REVIEW (no receipt/posting created)
+PATCH {{baseUrl}}/staff/payment-claims/{{at04ClaimId}}
+Authorization: Bearer {{staff1Token}}
+Idempotency-Key: 93000000-0000-4000-8000-000000000029
+Content-Type: application/json
+
+{
+  "decision": "NEEDS_REVIEW",
+  "reviewNote": "Ví dụ kiểm tra nhánh chưa khớp — với claim đã MATCHED sẽ trả 409 CLAIM_NOT_REVIEWABLE."
+}

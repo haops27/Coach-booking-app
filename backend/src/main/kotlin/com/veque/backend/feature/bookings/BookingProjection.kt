@@ -1,6 +1,11 @@
 package com.veque.backend.feature.bookings
 
 import com.veque.backend.core.operation.ApiException
+import com.veque.backend.feature.auth.StaffPermissionsDto
+import com.veque.backend.feature.payments.ConfirmationChecklistDto
+import com.veque.backend.feature.payments.PaymentClaimDto
+import com.veque.backend.feature.payments.PaymentReceiptDto
+import com.veque.backend.feature.staffreview.StaffBookingDetailDto
 import com.veque.backend.feature.trips.TripStopDto
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -49,6 +54,9 @@ object BookingProjection {
         }
         val money = loadMoneySummary(connection, bookingId)
         val confirmationCode = loadActiveConfirmationCode(connection, bookingId)
+        val confirmedAt = loadConfirmedAt(connection, bookingId)
+        val claims = loadPaymentClaims(connection, bookingId)
+        val receipts = loadPaymentReceipts(connection, bookingId)
         val luggageStatus = computeLuggageStatus(currentRevision.luggageItems, latestReview)
         val quoteStatus = computeQuoteStatus(
             bookingStatus = header.status,
@@ -72,6 +80,9 @@ object BookingProjection {
             moneySummary = money,
             nextStepText = buildNextStepText(header.status, currentQuote),
             fetchedAt = clock.instant().toString(),
+            confirmedAt = confirmedAt,
+            paymentClaims = claims,
+            paymentReceipts = receipts,
         )
     }
 
@@ -443,20 +454,213 @@ object BookingProjection {
     }
 
     fun loadMoneySummary(connection: Connection, bookingId: UUID): MoneySummaryDto {
+        val pendingClaimVnd = connection.prepareStatement(
+            """
+            SELECT COALESCE(SUM(claimed_vnd), 0)::bigint
+            FROM payment_claims
+            WHERE booking_id = ? AND status IN ('PENDING', 'NEEDS_REVIEW')
+            """.trimIndent()
+        ).use { stmt ->
+            stmt.setObject(1, bookingId)
+            stmt.executeQuery().use { row -> if (row.next()) row.getLong(1) else 0L }
+        }
         connection.prepareStatement(
             "SELECT due_vnd, net_funds_vnd, remaining_vnd, excess_vnd FROM v_booking_money WHERE booking_id = ?"
         ).use { stmt ->
             stmt.setObject(1, bookingId)
             stmt.executeQuery().use { row ->
-                if (!row.next()) return MoneySummaryDto()
+                if (!row.next()) return MoneySummaryDto(pendingClaimVnd = pendingClaimVnd)
                 return MoneySummaryDto(
                     dueVnd = row.getLong("due_vnd"),
                     netFundsVnd = row.getLong("net_funds_vnd"),
                     remainingVnd = row.getLong("remaining_vnd"),
                     excessVnd = row.getLong("excess_vnd"),
+                    pendingClaimVnd = pendingClaimVnd,
                 )
             }
         }
+    }
+
+    fun loadPaymentClaims(connection: Connection, bookingId: UUID): List<PaymentClaimDto> {
+        val list = mutableListOf<PaymentClaimDto>()
+        connection.prepareStatement(
+            """
+            SELECT id, booking_id, claimed_vnd, claimed_paid_at, reference_text, status, review_note, created_at
+            FROM payment_claims
+            WHERE booking_id = ?
+            ORDER BY created_at DESC
+            """.trimIndent()
+        ).use { stmt ->
+            stmt.setObject(1, bookingId)
+            stmt.executeQuery().use { row ->
+                while (row.next()) {
+                    list += PaymentClaimDto(
+                        claimId = row.getObject("id", UUID::class.java).toString(),
+                        bookingId = row.getObject("booking_id", UUID::class.java).toString(),
+                        claimedVnd = row.getLong("claimed_vnd"),
+                        claimedPaidAt = row.getTimestamp("claimed_paid_at").toInstant().toString(),
+                        referenceText = row.getString("reference_text"),
+                        status = row.getString("status"),
+                        reviewNote = row.getString("review_note"),
+                        createdAt = row.getTimestamp("created_at").toInstant().toString(),
+                    )
+                }
+            }
+        }
+        return list
+    }
+
+    fun loadPaymentReceipts(connection: Connection, bookingId: UUID): List<PaymentReceiptDto> {
+        val list = mutableListOf<PaymentReceiptDto>()
+        connection.prepareStatement(
+            """
+            SELECT pr.id, pr.original_booking_id, pr.claim_id, pr.amount_vnd,
+                   pr.method, pr.dedupe_reference, pr.received_at, pr.created_at,
+                   u.display_name AS confirmed_by_name
+            FROM payment_receipts pr
+            LEFT JOIN users u ON u.id = pr.confirmed_by
+            WHERE pr.original_booking_id = ?
+            ORDER BY pr.received_at DESC, pr.created_at DESC
+            """.trimIndent()
+        ).use { stmt ->
+            stmt.setObject(1, bookingId)
+            stmt.executeQuery().use { row ->
+                while (row.next()) {
+                    list += PaymentReceiptDto(
+                        receiptId = row.getObject("id", UUID::class.java).toString(),
+                        bookingId = row.getObject("original_booking_id", UUID::class.java).toString(),
+                        claimId = row.getObject("claim_id", UUID::class.java)?.toString(),
+                        amountVnd = row.getLong("amount_vnd"),
+                        method = row.getString("method"),
+                        dedupeReference = row.getString("dedupe_reference"),
+                        receivedAt = row.getTimestamp("received_at").toInstant().toString(),
+                        confirmedByName = row.getString("confirmed_by_name"),
+                        createdAt = row.getTimestamp("created_at").toInstant().toString(),
+                    )
+                }
+            }
+        }
+        return list
+    }
+
+    fun loadConfirmedAt(connection: Connection, bookingId: UUID): String? =
+        connection.prepareStatement(
+            "SELECT confirmed_at FROM seat_allocations WHERE booking_id = ? AND status IN ('ACTIVE', 'CONSUMED')"
+        ).use { stmt ->
+            stmt.setObject(1, bookingId)
+            stmt.executeQuery().use { row ->
+                if (row.next()) row.getTimestamp("confirmed_at")?.toInstant()?.toString() else null
+            }
+        }
+
+    fun isLuggageFullyAccepted(luggageItems: List<LuggageItemDto>, latestReview: BookingReviewDto?): Boolean {
+        if (latestReview == null || latestReview.decision != "ACCEPTED") return false
+        if (luggageItems.isEmpty()) return true
+        val byItemId = latestReview.luggageDecisions.associateBy { it.luggageItemId }
+        return luggageItems.all { item ->
+            val d = byItemId[item.id]
+            d != null && d.decision == "ACCEPTED" && d.acceptedPieces == item.pieceCount
+        }
+    }
+
+    fun loadConfirmationChecklist(
+        connection: Connection,
+        base: BookingDetailDto,
+        confirmedSeats: Int,
+        sellableCapacity: Int,
+    ): ConfirmationChecklistDto {
+        val tripOpen = base.trip.tripStatus == "OPEN"
+        val waitingConfirm = base.status == "WAITING_CONFIRMATION"
+        val luggageOk = isLuggageFullyAccepted(base.currentRevision.luggageItems, base.latestReview)
+        val currentQuote = base.currentQuote
+        val quoteAccepted = currentQuote != null &&
+            currentQuote.status == "OFFERED" &&
+            currentQuote.revisionId == base.currentRevision.revisionId &&
+            currentQuote.prepayVnd != null &&
+            currentQuote.acceptedAt != null
+
+        val policyFlags = connection.prepareStatement(
+            "SELECT allow_cash_on_board, prepay_required FROM trip_policies WHERE id = ?"
+        ).use { stmt ->
+            stmt.setObject(1, UUID.fromString(base.currentRevision.policyId))
+            stmt.executeQuery().use { row ->
+                if (row.next()) row.getBoolean("allow_cash_on_board") to row.getBoolean("prepay_required")
+                else false to true
+            }
+        }
+        val (allowCashOnBoard, prepayRequired) = policyFlags
+        val requiredPrepayVnd = currentQuote?.prepayVnd ?: 0L
+        val netFundsVnd = base.moneySummary.netFundsVnd
+        val paymentOk = quoteAccepted && when {
+            requiredPrepayVnd > 0L -> netFundsVnd >= requiredPrepayVnd
+            prepayRequired -> netFundsVnd >= requiredPrepayVnd && netFundsVnd > 0L
+            allowCashOnBoard -> true
+            else -> netFundsVnd > 0L
+        }
+        val availableSeats = maxOf(sellableCapacity - confirmedSeats, 0)
+        val requestedSeats = base.currentRevision.seatCount
+        val capacityOk = availableSeats >= requestedSeats
+
+        val reasons = mutableListOf<String>()
+        if (!tripOpen) reasons += "Chuyến xe không còn mở bán (trạng thái: ${base.trip.tripStatus})."
+        if (!waitingConfirm) reasons += "Đơn chưa ở trạng thái WAITING_CONFIRMATION."
+        if (!luggageOk) reasons += "Cần duyệt ACCEPTED cho yêu cầu và 100% kiện hành lý."
+        if (!quoteAccepted) reasons += "Khách chưa đồng ý báo giá hiện hành."
+        if (quoteAccepted && !paymentOk) reasons += "Chưa đủ tiền trả trước (đã nhận $netFundsVnd đ / cần $requiredPrepayVnd đ)."
+        if (!capacityOk) reasons += "Không đủ chỗ trống (cần $requestedSeats chỗ, còn $availableSeats chỗ)."
+
+        return ConfirmationChecklistDto(
+            tripOpen = tripOpen,
+            bookingWaitingConfirmation = waitingConfirm,
+            luggageFullyAccepted = luggageOk,
+            quoteAccepted = quoteAccepted,
+            paymentConditionMet = paymentOk,
+            capacityAvailable = capacityOk,
+            requiredPrepayVnd = requiredPrepayVnd,
+            netFundsVnd = netFundsVnd,
+            availableSeats = availableSeats,
+            requestedSeats = requestedSeats,
+            blockingReasons = reasons,
+        )
+    }
+
+    fun buildStaffBookingDetail(
+        connection: Connection,
+        bookingId: UUID,
+        tripId: UUID,
+        permissions: StaffPermissionsDto,
+        clock: Clock,
+    ): StaffBookingDetailDto {
+        val base = loadBookingDetail(connection, bookingId, clock, includeDraftQuotes = true)
+        val (confirmedSeats, sellableCapacity) = loadTripCapacityCounts(connection, tripId)
+        val revisions = loadRevisionsForBooking(connection, bookingId)
+        val reviews = loadReviewsForBooking(connection, bookingId)
+        val checklist = loadConfirmationChecklist(connection, base, confirmedSeats, sellableCapacity)
+        return StaffBookingDetailDto(
+            bookingId = base.bookingId,
+            code = base.code,
+            status = base.status,
+            luggageStatus = base.luggageStatus,
+            quoteStatus = base.quoteStatus,
+            confirmationCode = base.confirmationCode,
+            rowVersion = base.rowVersion,
+            trip = base.trip,
+            tripConfirmedSeats = confirmedSeats,
+            tripSellableCapacity = sellableCapacity,
+            myPermissions = permissions,
+            currentRevision = base.currentRevision,
+            latestReview = base.latestReview,
+            currentQuote = base.currentQuote,
+            revisionHistory = revisions,
+            reviewHistory = reviews,
+            quoteHistory = base.quoteHistory,
+            moneySummary = base.moneySummary,
+            fetchedAt = base.fetchedAt,
+            confirmedAt = base.confirmedAt,
+            paymentClaims = base.paymentClaims,
+            paymentReceipts = base.paymentReceipts,
+            confirmationChecklist = checklist,
+        )
     }
 
     fun loadActiveConfirmationCode(connection: Connection, bookingId: UUID): String? {
