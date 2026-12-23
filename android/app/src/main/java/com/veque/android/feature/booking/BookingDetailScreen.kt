@@ -45,6 +45,11 @@ import com.veque.android.core.ui.VeQueTextField
 import com.veque.android.core.ui.VeQueTheme
 import com.veque.android.core.ui.VeQueThemeTokens
 import com.veque.android.core.ui.WarningBanner
+import com.veque.android.feature.change.ChangeRequestSummaryDto
+import com.veque.android.feature.change.RefundSummaryDto
+import com.veque.android.feature.change.changeRequestKindLabel
+import com.veque.android.feature.change.changeRequestStatusPresentation
+import com.veque.android.feature.change.refundObligationStatusPresentation
 import com.veque.android.feature.payments.BookingPaymentsDto
 import com.veque.android.feature.payments.PaymentClaimDialog
 import com.veque.android.feature.payments.PaymentClaimDto
@@ -79,6 +84,8 @@ fun BookingDetailScreen(
     onPaymentClaimReferenceChange: (String) -> Unit = {},
     onSubmitPaymentClaim: () -> Unit = {},
     onCheckPendingPaymentClaim: () -> Unit = {},
+    onCreateChangeRequest: (String) -> Unit = {},
+    onOpenChangeRequestDetail: (String) -> Unit = {},
 ) {
     val detail = state.detail
 
@@ -265,6 +272,22 @@ fun BookingDetailScreen(
                 )
             }
 
+            // 0a. Prominent banner when operator cancelled the trip (OPERATOR_CANCEL / SD16)
+            if (detail.trip.tripStatus == "CANCELLED") {
+                OperatorCancelledTripBanner(
+                    reason = detail.tripCancellationReason,
+                    onOpenChangeDetail = { onOpenChangeRequestDetail(detail.bookingId) },
+                )
+            }
+
+            // 0b. Active change/cancel request banner (U13)
+            detail.activeChangeRequest?.let { activeChange ->
+                ActiveChangeRequestBanner(
+                    summary = activeChange,
+                    onOpenChangeDetail = { onOpenChangeRequestDetail(detail.bookingId) },
+                )
+            }
+
             // 0. Confirmed ticket card — STRICTLY shown only when status == CONFIRMED (U12, AND02, AT03, AT04)
             if (detail.status == "CONFIRMED") {
                 ConfirmedTicketCard(detail = detail)
@@ -306,6 +329,40 @@ fun BookingDetailScreen(
                 )
                 PaymentClaimsSection(claims = detail.paymentClaims)
                 PaymentReceiptsSection(receipts = detail.paymentReceipts)
+            }
+
+            // 1c. Separated Refund Summary card (BR09)
+            detail.refundSummary?.let { refund ->
+                RefundSummarySectionCard(
+                    summary = refund,
+                    onOpenChangeDetail = { onOpenChangeRequestDetail(detail.bookingId) },
+                )
+            }
+
+            // 1d. Entry action to create a change/cancel request (U13)
+            if (detail.status in BookingDetailUiState.PAYMENT_CLAIM_ELIGIBLE_STATUSES &&
+                detail.activeChangeRequest == null &&
+                detail.trip.tripStatus != "CANCELLED"
+            ) {
+                ChangeRequestActionCard(
+                    enabled = !state.isOffline,
+                    onCreateChangeRequest = { onCreateChangeRequest(detail.bookingId) },
+                )
+            }
+
+            // 1e. Shortcut to view resolved change/cancel history for zero-refund CANCELLED bookings
+            if (detail.status == "CANCELLED" &&
+                detail.refundSummary == null &&
+                detail.activeChangeRequest == null &&
+                detail.trip.tripStatus == "OPEN"
+            ) {
+                OutlinedButton(
+                    onClick = { onOpenChangeRequestDetail(detail.bookingId) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Text("Xem lịch sử đổi / hủy")
+                }
             }
 
             // 2. Trip, stops & passengers
@@ -1166,6 +1223,266 @@ private fun ConfirmedTicketAndMoneyPreview() {
             )
             PaymentClaimsSection(claims = sampleDetail.paymentClaims)
             PaymentReceiptsSection(receipts = sampleDetail.paymentReceipts)
+        }
+    }
+}
+
+@Composable
+private fun OperatorCancelledTripBanner(
+    reason: String?,
+    onOpenChangeDetail: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "Chuyến đã bị nhà xe hủy",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            if (!reason.isNullOrBlank()) {
+                Text(
+                    text = "Lý do từ nhà xe: $reason",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+            Text(
+                text = "Chỗ của bạn đã được giải phóng. Nếu đơn đã phát sinh thanh toán thực nhận, nghĩa vụ hoàn tiền sẽ được theo dõi riêng ở mục đổi / hoàn tiền.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            OutlinedButton(
+                onClick = onOpenChangeDetail,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Text("Xem theo dõi đổi / hoàn tiền")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActiveChangeRequestBanner(
+    summary: ChangeRequestSummaryDto,
+    onOpenChangeDetail: () -> Unit,
+) {
+    val (statusLabel, statusTone) = changeRequestStatusPresentation(summary.status)
+    val kindLabel = changeRequestKindLabel(summary.kind)
+    val semantic = VeQueThemeTokens.semantic
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = semantic.infoBg,
+        border = BorderStroke(1.dp, semantic.infoFg),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = kindLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = semantic.infoFg,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
+                StatusBadge(label = statusLabel, tone = statusTone)
+            }
+            Text(
+                text = summary.reason,
+                style = MaterialTheme.typography.bodySmall,
+                color = semantic.infoFg,
+            )
+            OutlinedButton(
+                onClick = onOpenChangeDetail,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Text("Xem đề nghị đổi/hủy")
+            }
+        }
+    }
+}
+
+@Composable
+private fun RefundSummarySectionCard(
+    summary: RefundSummaryDto,
+    onOpenChangeDetail: () -> Unit,
+) {
+    val (statusLabel, statusTone) = refundObligationStatusPresentation(summary.status)
+    val stackVertically = LocalDensity.current.fontScale >= 1.3f
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, VeQueThemeTokens.semantic.borderStrong),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Hoàn tiền",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
+                StatusBadge(label = statusLabel, tone = statusTone)
+            }
+            Text(
+                text = summary.reason,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            RefundKeyValueRow("Phải hoàn", VeQueFormatters.formatVnd(summary.authorizedVnd), stackVertically)
+            RefundKeyValueRow("Đã hoàn", VeQueFormatters.formatVnd(summary.refundedVnd), stackVertically)
+            HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
+            RefundKeyValueRow("Còn phải hoàn", VeQueFormatters.formatVnd(summary.refundRemainingVnd), stackVertically, highlight = true)
+            OutlinedButton(
+                onClick = onOpenChangeDetail,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Text("Xem lịch sử hoàn tiền")
+            }
+        }
+    }
+}
+
+@Composable
+private fun RefundKeyValueRow(
+    label: String,
+    value: String,
+    stackVertically: Boolean,
+    highlight: Boolean = false,
+) {
+    if (stackVertically) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = value,
+                style = if (highlight) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            Text(
+                text = value,
+                style = if (highlight) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChangeRequestActionCard(
+    enabled: Boolean,
+    onCreateChangeRequest: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, VeQueThemeTokens.semantic.borderDefault),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "Đổi chuyến hoặc hủy đơn",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = "Gửi đề nghị đổi sang chuyến khác cùng nhà xe hoặc hủy đơn theo chính sách đã chốt. Chỗ hiện tại vẫn được giữ cho tới khi hai bên chốt phương án.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(
+                onClick = onCreateChangeRequest,
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Text("Yêu cầu đổi / hủy")
+            }
+        }
+    }
+}
+
+@Preview(name = "Phase 4 Cancelled Trip & Refund 100%", widthDp = 360, fontScale = 1.0f, showBackground = true)
+@Preview(name = "Phase 4 Cancelled Trip & Refund 150%", widthDp = 360, fontScale = 1.5f, showBackground = true)
+@Composable
+private fun Phase4CancelledTripAndRefundPreview() {
+    VeQueTheme {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OperatorCancelledTripBanner(
+                reason = "Xe gặp sự cố kỹ thuật đột xuất, nhà xe chủ động hủy chuyến.",
+                onOpenChangeDetail = {},
+            )
+            ActiveChangeRequestBanner(
+                summary = ChangeRequestSummaryDto(
+                    changeRequestId = "cr-1",
+                    bookingId = "booking-1",
+                    kind = "OPERATOR_CANCEL",
+                    status = "PENDING",
+                    reason = "Nhà xe hủy chuyến do sự cố kỹ thuật.",
+                    rowVersion = 1,
+                    updatedAt = "2026-12-23T12:05:00Z",
+                ),
+                onOpenChangeDetail = {},
+            )
+            RefundSummarySectionCard(
+                summary = RefundSummaryDto(
+                    obligationId = "ob-1",
+                    authorizedVnd = 400_000L,
+                    refundedVnd = 100_000L,
+                    refundRemainingVnd = 300_000L,
+                    status = "OPEN",
+                    reason = "Nhà xe hủy chuyến: hoàn 100% số tiền đã thu.",
+                    createdAt = "2026-12-23T12:05:00Z",
+                ),
+                onOpenChangeDetail = {},
+            )
+            ChangeRequestActionCard(enabled = true, onCreateChangeRequest = {})
         }
     }
 }

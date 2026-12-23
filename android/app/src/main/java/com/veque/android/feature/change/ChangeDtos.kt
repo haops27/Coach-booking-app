@@ -107,6 +107,8 @@ data class ChangeRequestDetailDto(
 data class CustomerChangeRequestsResponse(
     val fetchedAt: String,
     val items: List<ChangeRequestDetailDto>,
+    val refundObligations: List<RefundSummaryDto> = emptyList(),
+    val refundPayments: List<RefundPaymentDto> = emptyList(),
 )
 
 @Serializable
