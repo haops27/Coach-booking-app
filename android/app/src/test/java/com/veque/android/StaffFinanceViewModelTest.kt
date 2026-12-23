@@ -240,4 +240,26 @@ class StaffFinanceViewModelTest {
         assertEquals("", vm.state.value.receiptDialog.referenceText)
         assertFalse(vm.state.value.reviewDialog.visible)
     }
+
+    @Test
+    fun openReviewClaimDialogLocksInUnknownWhenPendingPayloadHasNoBookingId() = runTest {
+        val gw = FakeStaffFinanceGateway()
+        val key = "review-no-booking-id-key"
+        gw.seedUnknownOperationWithRawPayload(
+            clientKey = key,
+            operationType = StaffFinanceViewModel.OP_REVIEW_PAYMENT_CLAIM,
+            payloadJson = """{"decision":"NEEDS_REVIEW","reviewNote":"Thiếu bookingId như StaffFinanceRepository thật"}""",
+        )
+
+        val claim = FakeStaffFinanceGateway.defaultClaim(bookingId = "b-any-1", canReceiveMoney = true)
+        val vm = StaffFinanceViewModel(gw, null) { fixedNow }
+        vm.loadInitial()
+        advanceUntilIdle()
+
+        vm.openReviewClaimDialog(claim)
+        assertTrue(vm.state.value.reviewDialog.visible)
+        assertEquals(SendState.UNKNOWN, vm.state.value.reviewDialog.sendState)
+        assertEquals(key, vm.state.value.reviewDialog.pendingOperation?.clientKey)
+        assertFalse(vm.state.value.reviewDialog.canSubmit)
+    }
 }

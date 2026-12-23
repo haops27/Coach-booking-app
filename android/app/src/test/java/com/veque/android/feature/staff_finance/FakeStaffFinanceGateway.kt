@@ -52,13 +52,21 @@ class FakeStaffFinanceGateway : StaffFinanceGateway {
     }
 
     fun seedUnknownOperation(clientKey: String, operationType: String, bookingId: String) {
+        seedUnknownOperationWithRawPayload(
+            clientKey = clientKey,
+            operationType = operationType,
+            payloadJson = PendingOperationMatcher.bookingPayloadJson(bookingId),
+        )
+    }
+
+    fun seedUnknownOperationWithRawPayload(clientKey: String, operationType: String, payloadJson: String) {
         pendingOperations.add(
             PendingOperationEntity(
                 ownerAuthSubject = "demo-staff-1",
                 clientKey = clientKey,
                 operationType = operationType,
                 payloadHash = "hash-$clientKey",
-                payloadJson = PendingOperationMatcher.bookingPayloadJson(bookingId),
+                payloadJson = payloadJson,
                 sendState = SendState.UNKNOWN.name,
                 lastAttemptAt = 1_797_953_400_000L,
             ),

@@ -78,7 +78,7 @@ fun StaffTripDetailScreen(
                     onClick = onConfirmCloseTrip,
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text("Đóng bán (CLOSED)")
+                    Text("Đóng bán")
                 }
             },
             dismissButton = {
@@ -284,7 +284,7 @@ fun StaffTripDetailScreen(
 
                         if (trip.status == "DRAFT" || trip.status == "CLOSED") {
                             LoadingButton(
-                                label = "Công bố mở bán (OPEN)",
+                                label = "Công bố mở bán",
                                 loading = state.statusSendState == SendState.SENDING,
                                 loadingLabel = "Đang công bố chuyến…",
                                 enabled = state.canManageTripActions,
@@ -300,13 +300,13 @@ fun StaffTripDetailScreen(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                                 shape = RoundedCornerShape(10.dp),
                             ) {
-                                Text("Đóng bán (CLOSED)")
+                                Text("Đóng bán")
                             }
                         }
 
-                        InfoBanner("Lưu ý: Hủy chuyến (CANCELLED) chưa mở trong Phase 3 — dành cho Phase 6 cùng quy trình đổi/hoàn OPERATOR_CANCEL.")
+                        InfoBanner("Lưu ý: Chức năng hủy chuyến sẽ được mở ở giai đoạn sau cùng quy trình đổi và hoàn tiền.")
                     } else {
-                        WarningBanner("Bạn không có quyền quản lý chuyến (canManageTrips = false). Các nút sửa, công bố và đóng bán đã được ẩn/khóa.")
+                        WarningBanner("Tài khoản chưa được cấp quyền quản lý chuyến. Các nút sửa, công bố và đóng bán đã được khóa.")
                     }
 
                     Text(

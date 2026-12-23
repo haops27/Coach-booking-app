@@ -191,6 +191,11 @@ class StaffRequestDetailViewModel internal constructor(
                     it.sendState == SendState.UNKNOWN.name &&
                     PendingOperationMatcher.matchesBookingId(it, bookingId)
             }
+            val pendingReceipt = financeGateway?.listPendingOperations()?.firstOrNull {
+                it.operationType == StaffFinanceViewModel.OP_RECORD_PAYMENT_RECEIPT &&
+                    it.sendState == SendState.UNKNOWN.name &&
+                    PendingOperationMatcher.matchesBookingId(it, bookingId)
+            }
             when (val result = requestGateway.getBookingDetail(bookingId)) {
                 is ApiResult.Success -> _state.update { cur ->
                     val nextSendState = when {
@@ -204,6 +209,20 @@ class StaffRequestDetailViewModel internal constructor(
                         cur.confirmSendState == SendState.SYNCED -> SendState.SYNCED
                         else -> SendState.NOT_SENT
                     }
+                    val nextReceiptSendState = when {
+                        pendingReceipt != null -> SendState.UNKNOWN
+                        cur.receiptDialog.sendState == SendState.UNKNOWN -> SendState.NOT_SENT
+                        else -> cur.receiptDialog.sendState
+                    }
+                    val nextReceiptDialog = cur.receiptDialog.copy(
+                        pendingOperation = pendingReceipt,
+                        sendState = nextReceiptSendState,
+                        submitError = if (pendingReceipt == null && cur.receiptDialog.sendState == SendState.UNKNOWN) {
+                            null
+                        } else {
+                            cur.receiptDialog.submitError
+                        },
+                    )
                     cur.copy(
                         loading = false,
                         detail = result.data,
@@ -213,20 +232,35 @@ class StaffRequestDetailViewModel internal constructor(
                         sendState = nextSendState,
                         pendingConfirmOperation = pendingConfirm,
                         confirmSendState = nextConfirmSendState,
+                        receiptDialog = nextReceiptDialog,
                     )
                 }
                 is ApiResult.Failure -> {
                     val isForbidden = result.error is AppError.Forbidden
-                    _state.update {
-                        it.copy(
+                    _state.update { cur ->
+                        val nextReceiptSendState = when {
+                            isForbidden -> SendState.NOT_SENT
+                            pendingReceipt != null -> SendState.UNKNOWN
+                            cur.receiptDialog.sendState == SendState.UNKNOWN -> SendState.NOT_SENT
+                            else -> cur.receiptDialog.sendState
+                        }
+                        cur.copy(
                             loading = false,
-                            detail = if (isForbidden) null else it.detail,
+                            detail = if (isForbidden) null else cur.detail,
                             permissionRevoked = isForbidden,
                             error = result.error.message,
                             pendingOperation = if (isForbidden) null else pending,
                             pendingConfirmOperation = if (isForbidden) null else pendingConfirm,
-                            showConfirmSeatsDialog = if (isForbidden) false else it.showConfirmSeatsDialog,
-                            reviewDialog = if (isForbidden) ReviewDialogState(visible = false) else it.reviewDialog,
+                            showConfirmSeatsDialog = if (isForbidden) false else cur.showConfirmSeatsDialog,
+                            reviewDialog = if (isForbidden) ReviewDialogState(visible = false) else cur.reviewDialog,
+                            receiptDialog = if (isForbidden) {
+                                RecordReceiptDialogState(visible = false)
+                            } else {
+                                cur.receiptDialog.copy(
+                                    pendingOperation = pendingReceipt,
+                                    sendState = nextReceiptSendState,
+                                )
+                            },
                         )
                     }
                 }
@@ -861,21 +895,35 @@ class StaffRequestDetailViewModel internal constructor(
     // ================= DIRECT RECEIPT SHORTCUT (N05 · canReceiveMoney) =================
 
     fun openDirectReceiptDialog() {
-        val detail = _state.value.detail ?: return
+        val cur = _state.value
+        val detail = cur.detail ?: return
         if (!detail.myPermissions.canReceiveMoney) return
+        val existingPending = cur.receiptDialog.pendingOperation?.takeIf {
+            PendingOperationMatcher.matchesBookingId(it, detail.bookingId)
+        }
         val suggested = detail.moneySummary.remainingVnd.takeIf { it > 0L }?.toString().orEmpty()
-        _state.update { cur ->
-            cur.copy(
-                receiptDialog = RecordReceiptDialogState(
-                    visible = true,
-                    bookingId = detail.bookingId,
-                    bookingCode = detail.code,
-                    claimId = null,
-                    amountVndInput = suggested,
-                    method = "CASH",
-                    referenceText = "",
-                    receivedAtVnInput = StaffFinanceValidator.formatCurrentVnInput(),
-                ),
+        _state.update { state ->
+            state.copy(
+                receiptDialog = if (existingPending != null) {
+                    state.receiptDialog.copy(
+                        visible = true,
+                        bookingId = detail.bookingId,
+                        bookingCode = detail.code,
+                        sendState = SendState.UNKNOWN,
+                        pendingOperation = existingPending,
+                    )
+                } else {
+                    RecordReceiptDialogState(
+                        visible = true,
+                        bookingId = detail.bookingId,
+                        bookingCode = detail.code,
+                        claimId = null,
+                        amountVndInput = suggested,
+                        method = "CASH",
+                        referenceText = "",
+                        receivedAtVnInput = StaffFinanceValidator.formatCurrentVnInput(),
+                    )
+                },
             )
         }
     }
@@ -1061,14 +1109,31 @@ class StaffRequestDetailViewModel internal constructor(
                 is OperationOutcome.UnknownOutcome -> _state.update {
                     it.copy(receiptDialog = it.receiptDialog.copy(sendState = SendState.UNKNOWN, submitError = outcome.message))
                 }
-                is OperationOutcome.Failed -> _state.update {
-                    it.copy(
-                        receiptDialog = it.receiptDialog.copy(
-                            sendState = SendState.FAILED,
-                            pendingOperation = null,
-                            submitError = outcome.error.message,
-                        ),
-                    )
+                is OperationOutcome.Failed -> {
+                    if (outcome.error is AppError.Forbidden) {
+                        _state.update {
+                            it.copy(
+                                detail = null,
+                                permissionRevoked = true,
+                                error = outcome.error.message,
+                                pendingOperation = null,
+                                pendingConfirmOperation = null,
+                                showConfirmSeatsDialog = false,
+                                reviewDialog = ReviewDialogState(visible = false),
+                                receiptDialog = RecordReceiptDialogState(visible = false),
+                            )
+                        }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                receiptDialog = it.receiptDialog.copy(
+                                    sendState = SendState.FAILED,
+                                    pendingOperation = null,
+                                    submitError = outcome.error.message,
+                                ),
+                            )
+                        }
+                    }
                 }
                 OperationOutcome.StaleSession -> _state.update {
                     it.copy(receiptDialog = it.receiptDialog.copy(sendState = SendState.NOT_SENT))

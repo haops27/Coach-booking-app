@@ -214,6 +214,17 @@ fun StaffRequestDetailScreen(
                 )
             }
 
+            if (!state.receiptDialog.visible &&
+                (state.receiptDialog.sendState == SendState.UNKNOWN || state.receiptDialog.pendingOperation != null)
+            ) {
+                SendStateBanner(
+                    sendState = state.receiptDialog.sendState,
+                    errorMessage = state.receiptDialog.submitError,
+                    onCheckResult = onCheckPendingDirectReceiptResult,
+                    onRetry = null,
+                )
+            }
+
             if (detail.status == "CONFIRMED") {
                 val semantic = VeQueThemeTokens.semantic
                 val availableAfterConfirm = (detail.tripSellableCapacity - detail.tripConfirmedSeats).coerceAtLeast(0)
@@ -256,7 +267,7 @@ fun StaffRequestDetailScreen(
             }
 
             if (!detail.myPermissions.canReview) {
-                WarningBanner("Tài khoản nhân viên hiện không có quyền duyệt yêu cầu (canReview = false). Nút duyệt và lập báo giá đã được khóa.")
+                WarningBanner("Tài khoản nhân viên hiện chưa được cấp quyền duyệt yêu cầu và lập báo giá.")
             }
 
             FourStatusPanel(
@@ -266,7 +277,9 @@ fun StaffRequestDetailScreen(
                 moneySummary = detail.moneySummary,
                 isOffline = false,
                 fetchedAtMillis = VeQueFormatters.parseIsoInstant(detail.fetchedAt)?.toEpochMilli(),
-                hasPendingReconcile = state.pendingOperation != null || state.pendingConfirmOperation != null,
+                hasPendingReconcile = state.pendingOperation != null ||
+                    state.pendingConfirmOperation != null ||
+                    state.receiptDialog.pendingOperation != null,
                 confirmationCode = if (detail.status == "CONFIRMED") detail.confirmationCode else null,
             )
 

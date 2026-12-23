@@ -229,7 +229,7 @@ fun StaffFinanceScreen(
             }
 
             InfoBanner(
-                message = "Số tiền khách tự khai không tự cộng vào tiền thực nhận. Chỉ khi xác nhận thực nhận (canReceiveMoney = true) sổ tiền mới ghi nhận.",
+                message = "Số tiền khách tự khai không tự cộng vào tiền thực nhận. Chỉ khi nhân viên có quyền thu tiền xác nhận thực nhận, sổ tiền mới ghi nhận.",
             )
 
             when {
@@ -373,7 +373,7 @@ private fun StaffClaimCard(
             }
 
             if (!claim.myPermissions.canReceiveMoney && claim.status in StaffFinanceViewModel.REVIEWABLE_CLAIM_STATUSES) {
-                WarningBanner("Bạn không có quyền xác nhận thu tiền (canReceiveMoney = false).")
+                WarningBanner("Tài khoản chưa được cấp quyền thu tiền.")
             }
 
             if (claim.status in StaffFinanceViewModel.REVIEWABLE_CLAIM_STATUSES) {
@@ -419,7 +419,10 @@ private fun ReviewClaimDialog(
         onDismissRequest = onDismiss,
         title = { Text("Chưa khớp / Từ chối · ${state.bookingCode}") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 InfoBanner("Thao tác này chỉ cập nhật trạng thái khai báo của khách, không cộng tiền vào sổ.")
 
                 if (state.sendState == SendState.UNKNOWN) {
@@ -440,7 +443,7 @@ private fun ReviewClaimDialog(
                         onClick = { if (inputsEnabled) onDecisionChange("NEEDS_REVIEW") },
                         enabled = inputsEnabled,
                     )
-                    Text("Cần bổ sung (NEEDS_REVIEW)")
+                    Text("Cần bổ sung thông tin")
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
                     RadioButton(
@@ -448,7 +451,7 @@ private fun ReviewClaimDialog(
                         onClick = { if (inputsEnabled) onDecisionChange("REJECTED") },
                         enabled = inputsEnabled,
                     )
-                    Text("Từ chối (REJECTED)")
+                    Text("Từ chối khai báo")
                 }
 
                 VeQueTextField(

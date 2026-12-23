@@ -240,7 +240,7 @@ internal fun RecordReceiptDialogContent(
         )
 
         InfoBanner(
-            message = "Thao tác này ghi phiếu thu thực nhận vào sổ (append-only) và không tự xác nhận chỗ (bước N06/N07 thực hiện riêng).",
+            message = "Thao tác này ghi phiếu thu thực nhận vào sổ tiền và không tự xác nhận chỗ (bước xác nhận chỗ thực hiện riêng).",
         )
 
         if (state.sendState == SendState.UNKNOWN) {
@@ -280,12 +280,12 @@ internal fun RecordReceiptDialogContent(
         VeQueTextField(
             value = state.amountVndInput,
             onValueChange = { raw -> onAmountChange(raw.filter(Char::isDigit)) },
-            label = "Số tiền thực nhận (VND nguyên)",
+            label = "Số tiền thực nhận (VND)",
             errorText = state.amountError,
             helperText = if (amountPreview != null && amountPreview > 0L) {
                 "Hiển thị: ${VeQueFormatters.formatVnd(amountPreview)}"
             } else {
-                "Số nguyên VND (> 0), không dùng số thập phân."
+                "Nhập số tiền nguyên (> 0 đ), không dùng số thập phân."
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             enabled = inputsEnabled,

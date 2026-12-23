@@ -102,7 +102,7 @@ fun StaffTripFormScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(if (state.isEditMode) "Sửa chuyến & Chính sách" else "Tạo chuyến mới (N01)")
+                    Text(if (state.isEditMode) "Sửa chuyến & Chính sách" else "Tạo chuyến mới")
                 },
                 navigationIcon = {
                     TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -153,7 +153,9 @@ fun StaffTripFormScreen(
             return@Scaffold
         }
 
-        if (state.loadError != null && !state.isEditMode && state.routes.isEmpty()) {
+        if (state.loadError != null &&
+            ((!state.isEditMode && state.routes.isEmpty()) || (state.isEditMode && state.code.isBlank()))
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -196,7 +198,7 @@ fun StaffTripFormScreen(
 
             if (!state.canManageTrips) {
                 WarningBanner(
-                    message = "Tài khoản hiện không có quyền quản lý chuyến (canManageTrips = false hoặc thiếu scope ALL_TRIPS). Các thao tác lưu đã bị khóa.",
+                    message = "Tài khoản chưa được cấp quyền quản lý chuyến. Các thao tác lưu đã được khóa.",
                 )
             }
 
@@ -308,12 +310,12 @@ fun StaffTripFormScreen(
                 VeQueTextField(
                     value = state.baseFareVndInput,
                     onValueChange = onBaseFareVndChange,
-                    label = "Giá cơ sở (Long VND nguyên)",
+                    label = "Giá cơ sở (VND)",
                     errorText = state.fieldErrors["baseFareVnd"],
                     helperText = if (farePreview != null) {
                         "Hiển thị: ${VeQueFormatters.formatVnd(farePreview)} · Không ghi đè báo giá đã chốt."
                     } else {
-                        "Nhập số nguyên VND (>= 0), không dùng số thập phân."
+                        "Nhập số tiền nguyên VND (>= 0), không dùng số thập phân."
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     enabled = inputsEnabled,
@@ -326,9 +328,9 @@ fun StaffTripFormScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text("Công bố mở bán ngay (OPEN)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text("Công bố mở bán ngay", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                             Text(
-                                text = if (state.publishImmediately) "Chuyến sẽ mở bán ngay sau khi tạo." else "Lưu ở trạng thái Nháp (DRAFT).",
+                                text = if (state.publishImmediately) "Chuyến sẽ mở bán ngay sau khi tạo." else "Lưu ở trạng thái nháp, chưa mở bán.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -517,23 +519,23 @@ fun StaffTripFormScreen(
                 )
 
                 HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
-                Text("Thông tin người nhận công bố (payeeSnapshot)", style = MaterialTheme.typography.labelLarge)
+                Text("Thông tin tài khoản nhận chuyển khoản", style = MaterialTheme.typography.labelLarge)
                 VeQueTextField(
                     value = state.payeeName,
                     onValueChange = onPayeeNameChange,
-                    label = "Tên người nhận (payeeName)",
+                    label = "Tên người nhận",
                     enabled = inputsEnabled,
                 )
                 VeQueTextField(
                     value = state.payeeAccount,
                     onValueChange = onPayeeAccountChange,
-                    label = "Số tài khoản (payeeAccount)",
+                    label = "Số tài khoản",
                     enabled = inputsEnabled,
                 )
                 VeQueTextField(
                     value = state.bankName,
                     onValueChange = onBankNameChange,
-                    label = "Ngân hàng (bankName)",
+                    label = "Ngân hàng",
                     enabled = inputsEnabled,
                 )
 
@@ -551,7 +553,7 @@ fun StaffTripFormScreen(
 
             if (!state.isEditMode) {
                 LoadingButton(
-                    label = if (state.publishImmediately) "Tạo chuyến & Công bố (OPEN)" else "Tạo chuyến Nháp (DRAFT)",
+                    label = if (state.publishImmediately) "Tạo chuyến & Công bố" else "Tạo chuyến nháp",
                     loading = state.sendState == SendState.SENDING,
                     loadingLabel = "Đang tạo chuyến…",
                     enabled = state.canSubmit,

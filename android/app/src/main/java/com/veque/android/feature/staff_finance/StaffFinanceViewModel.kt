@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import java.time.Instant
 import javax.inject.Inject
 
@@ -497,8 +501,9 @@ class StaffFinanceViewModel internal constructor(
     fun openReviewClaimDialog(claim: StaffPaymentClaimItemDto) {
         if (!claim.myPermissions.canReceiveMoney) return
         if (claim.status !in REVIEWABLE_CLAIM_STATUSES) return
-        val matchingPending = _state.value.pendingReviewOp?.takeIf {
-            PendingOperationMatcher.matchesBookingId(it, claim.bookingId)
+        val matchingPending = _state.value.pendingReviewOp?.takeIf { pending ->
+            PendingOperationMatcher.matchesBookingId(pending, claim.bookingId) ||
+                !hasBookingIdInPayload(pending.payloadJson)
         }
         _state.update { cur ->
             cur.copy(
@@ -714,7 +719,15 @@ class StaffFinanceViewModel internal constructor(
         )
     }
 
+    private fun hasBookingIdInPayload(payloadJson: String): Boolean = runCatching {
+        val obj = payloadJsonParser.parseToJsonElement(payloadJson) as? JsonObject ?: return false
+        val bookingId = (obj["bookingId"] as? JsonPrimitive)?.contentOrNull
+        val targetBookingId = (obj["targetBookingId"] as? JsonPrimitive)?.contentOrNull
+        !bookingId.isNullOrBlank() || !targetBookingId.isNullOrBlank()
+    }.getOrDefault(false)
+
     companion object {
+        private val payloadJsonParser = Json { ignoreUnknownKeys = true }
         const val OP_RECORD_PAYMENT_RECEIPT = "RECORD_PAYMENT_RECEIPT"
         const val OP_REVIEW_PAYMENT_CLAIM = "REVIEW_PAYMENT_CLAIM"
         val REVIEWABLE_CLAIM_STATUSES = setOf("PENDING", "NEEDS_REVIEW")
