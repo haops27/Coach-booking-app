@@ -239,7 +239,7 @@ class TripCancelIntegrationTest {
         // Booking 2: WAITING_CONFIRMATION + unpaid (0 VND)
         val b2 = createWaitingBooking(client, c2Token, s1Token, trip)
 
-        // AT08: staff without can_manage_trips / outside scope blocked 403
+        // AT08: different operator (staff2), same operator with can_manage_trips = false, and REVOKED must all get 403
         assertEquals(
             HttpStatusCode.Forbidden,
             client.post("/staff/trips/${trip.tripId}/cancel") {
@@ -249,6 +249,42 @@ class TripCancelIntegrationTest {
                 setBody(json.encodeToString(CancelTripRequest(trip.rowVersion, "Không đủ quyền hủy chuyến.")))
             }.status,
         )
+        TransactionRunner(source).run { conn ->
+            conn.prepareStatement("UPDATE operator_staff SET can_manage_trips = false WHERE user_id = ?").use { stmt ->
+                stmt.setObject(1, staff1Id)
+                stmt.executeUpdate()
+            }
+        }
+        assertEquals(
+            HttpStatusCode.Forbidden,
+            client.post("/staff/trips/${trip.tripId}/cancel") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(CancelTripRequest(trip.rowVersion, "Thiếu cờ can_manage_trips.")))
+            }.status,
+        )
+        TransactionRunner(source).run { conn ->
+            conn.prepareStatement("UPDATE operator_staff SET can_manage_trips = true, status = 'REVOKED' WHERE user_id = ?").use { stmt ->
+                stmt.setObject(1, staff1Id)
+                stmt.executeUpdate()
+            }
+        }
+        assertEquals(
+            HttpStatusCode.Forbidden,
+            client.post("/staff/trips/${trip.tripId}/cancel") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(CancelTripRequest(trip.rowVersion, "Nhân viên đã bị thu hồi quyền.")))
+            }.status,
+        )
+        TransactionRunner(source).run { conn ->
+            conn.prepareStatement("UPDATE operator_staff SET status = 'ACTIVE' WHERE user_id = ?").use { stmt ->
+                stmt.setObject(1, staff1Id)
+                stmt.executeUpdate()
+            }
+        }
 
         val cancelReason = "Xe gặp sự cố kỹ thuật đột xuất, nhà xe chủ động hủy chuyến."
         val cancelResp = json.decodeFromString<CancelTripResponse>(

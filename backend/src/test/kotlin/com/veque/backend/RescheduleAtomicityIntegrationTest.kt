@@ -292,6 +292,27 @@ class RescheduleAtomicityIntegrationTest {
         assertEquals(800_000L, oldAfterRollback.moneySummary.netFundsVnd)
         assertNotNull(oldAfterRollback.confirmationCode)
 
+        // Replacement booking and ledgers MUST have zero leaked allocations/transfers/refund obligations
+        val repAfterRollback = json.decodeFromString<BookingDetailDto>(
+            client.get("/bookings/${fullReplacement.bookingId}") { header(HttpHeaders.Authorization, "Bearer $c1Token") }.bodyAsText()
+        )
+        assertEquals("WAITING_CONFIRMATION", repAfterRollback.status)
+        assertEquals(0L, repAfterRollback.moneySummary.netFundsVnd)
+        TransactionRunner(source).run { conn ->
+            conn.prepareStatement("SELECT COUNT(*) FROM seat_allocations WHERE booking_id = ?").use { stmt ->
+                stmt.setObject(1, UUID.fromString(fullReplacement.bookingId))
+                stmt.executeQuery().use { assertTrue(it.next()); assertEquals(0, it.getInt(1)) }
+            }
+            conn.prepareStatement("SELECT COUNT(*) FROM fund_postings WHERE change_request_id = ? AND kind IN ('TRANSFER_IN','TRANSFER_OUT')").use { stmt ->
+                stmt.setObject(1, UUID.fromString(crRollback.changeRequestId))
+                stmt.executeQuery().use { assertTrue(it.next()); assertEquals(0, it.getInt(1)) }
+            }
+            conn.prepareStatement("SELECT COUNT(*) FROM refund_obligations WHERE change_request_id = ?").use { stmt ->
+                stmt.setObject(1, UUID.fromString(crRollback.changeRequestId))
+                stmt.executeQuery().use { assertTrue(it.next()); assertEquals(0, it.getInt(1)) }
+            }
+        }
+
         // 2. SUCCESS CASE WITH EXCESS REFUND (PR #25 formula):
         // targetReplacement total = 1,000,000, already paid 600,000 -> remaining = 400,000
         // oldBooking netFunds = 800,000, fee = 100,000 -> transferable = 700,000
@@ -336,27 +357,41 @@ class RescheduleAtomicityIntegrationTest {
             }.also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }.bodyAsText()
         )
         assertEquals("ACCEPTED", resolved.status)
+        assertEquals("CANCELLED", resolved.bookingStatus)
         assertEquals(100_000L, resolved.moneySummary.dueVnd)
         assertEquals(400_000L, resolved.moneySummary.netFundsVnd) // 800k - 400k transferred (300k excess + 100k fee)
         assertEquals(300_000L, resolved.refundObligation?.authorizedVnd)
         assertEquals("OPEN", resolved.refundObligation?.status)
+
+        // Old seat allocation MUST be RELEASED
+        TransactionRunner(source).run { conn ->
+            conn.prepareStatement("SELECT status FROM seat_allocations WHERE booking_id = ?").use { stmt ->
+                stmt.setObject(1, UUID.fromString(oldBooking.bookingId))
+                stmt.executeQuery().use { assertTrue(it.next()); assertEquals("RELEASED", it.getString("status")) }
+            }
+        }
 
         val receiptCountAfter = TransactionRunner(source).run { conn ->
             conn.createStatement().use { stmt -> stmt.executeQuery("SELECT COUNT(*) FROM payment_receipts").use { it.next(); it.getInt(1) } }
         }
         assertEquals(receiptCountBefore, receiptCountAfter) // R04: NEVER creates new payment_receipts!
 
-        // Check balanced TRANSFER_OUT / TRANSFER_IN sum == 0 sharing same movement_key & receipt_id
+        // Check balanced TRANSFER_OUT / TRANSFER_IN sum == 0 sharing same movement_key & receipt_id (R04)
         TransactionRunner(source).run { conn ->
             conn.prepareStatement(
-                "SELECT SUM(delta_vnd)::bigint, COUNT(DISTINCT movement_key), COUNT(*) FROM fund_postings WHERE change_request_id = ? AND kind IN ('TRANSFER_IN','TRANSFER_OUT')"
+                """
+                SELECT SUM(delta_vnd)::bigint, COUNT(DISTINCT movement_key), COUNT(DISTINCT receipt_id), COUNT(*)
+                FROM fund_postings
+                WHERE change_request_id = ? AND kind IN ('TRANSFER_IN','TRANSFER_OUT')
+                """.trimIndent()
             ).use { stmt ->
                 stmt.setObject(1, UUID.fromString(crRollback.changeRequestId))
                 stmt.executeQuery().use { row ->
                     assertTrue(row.next())
                     assertEquals(0L, row.getLong(1))
                     assertEquals(1, row.getInt(2))
-                    assertEquals(2, row.getInt(3))
+                    assertEquals(1, row.getInt(3))
+                    assertEquals(2, row.getInt(4))
                 }
             }
         }
@@ -423,40 +458,101 @@ class RescheduleAtomicityIntegrationTest {
         val barrier = CyclicBarrier(2)
         val executor = Executors.newFixedThreadPool(2)
         try {
-            val f1 = executor.submit<HttpStatusCode> {
+            val f1 = executor.submit<Pair<HttpStatusCode, String>> {
                 barrier.await(5, TimeUnit.SECONDS)
                 runBlocking {
-                    client.post("/staff/change-requests/${cr.changeRequestId}/resolve-reschedule") {
+                    val resp = client.post("/staff/change-requests/${cr.changeRequestId}/resolve-reschedule") {
                         header(HttpHeaders.Authorization, "Bearer $s1Token")
                         header("Idempotency-Key", UUID.randomUUID().toString())
                         contentType(ContentType.Application.Json)
                         setBody(json.encodeToString(ResolveRescheduleRequest(3, propId, "Race reschedule")))
-                    }.status
+                    }
+                    resp.status to resp.bodyAsText()
                 }
             }
-            val f2 = executor.submit<HttpStatusCode> {
+            val f2 = executor.submit<Pair<HttpStatusCode, String>> {
                 barrier.await(5, TimeUnit.SECONDS)
                 runBlocking {
-                    client.post("/staff/bookings/${competitor.bookingId}/confirm") {
+                    val resp = client.post("/staff/bookings/${competitor.bookingId}/confirm") {
                         header(HttpHeaders.Authorization, "Bearer $s1Token")
                         header("Idempotency-Key", UUID.randomUUID().toString())
                         contentType(ContentType.Application.Json)
                         setBody(json.encodeToString(ConfirmSeatsRequest(competitor.currentRevision.revisionId, competitor.currentQuote!!.quoteId, competitor.rowVersion)))
-                    }.status
+                    }
+                    resp.status to resp.bodyAsText()
                 }
             }
-            val statuses = listOf(f1.get(15, TimeUnit.SECONDS), f2.get(15, TimeUnit.SECONDS)).sortedBy { it.value }
+            val rescheduleOutcome = f1.get(15, TimeUnit.SECONDS)
+            val confirmOutcome = f2.get(15, TimeUnit.SECONDS)
+            val statuses = listOf(rescheduleOutcome.first, confirmOutcome.first).sortedBy { it.value }
             assertEquals(listOf(HttpStatusCode.OK, HttpStatusCode.Conflict), statuses)
 
-            val used = TransactionRunner(source).run { conn ->
-                conn.prepareStatement(
+            // Verify loser failed STRICTLY due to INSUFFICIENT_CAPACITY and state matches winner/loser invariants
+            val loserBody = if (rescheduleOutcome.first == HttpStatusCode.Conflict) rescheduleOutcome.second else confirmOutcome.second
+            assertEquals(
+                "INSUFFICIENT_CAPACITY",
+                json.parseToJsonElement(loserBody).jsonObject["code"]?.jsonPrimitive?.content,
+                "Expected INSUFFICIENT_CAPACITY on loser, got: $loserBody",
+            )
+
+            TransactionRunner(source).run { conn ->
+                val usedOnLastSeatTrip = conn.prepareStatement(
                     "SELECT COALESCE(SUM(seat_count), 0)::int FROM seat_allocations WHERE trip_id = ? AND status IN ('ACTIVE','CONSUMED')"
                 ).use { stmt ->
                     stmt.setObject(1, UUID.fromString(lastSeatTrip.tripId))
                     stmt.executeQuery().use { it.next(); it.getInt(1) }
                 }
+                assertEquals(1, usedOnLastSeatTrip)
+
+                val oldBookingStatus = conn.prepareStatement("SELECT status FROM bookings WHERE id = ?").use { stmt ->
+                    stmt.setObject(1, UUID.fromString(oldBooking.bookingId))
+                    stmt.executeQuery().use { assertTrue(it.next()); it.getString("status") }
+                }
+                val oldSeatStatus = conn.prepareStatement("SELECT status FROM seat_allocations WHERE booking_id = ?").use { stmt ->
+                    stmt.setObject(1, UUID.fromString(oldBooking.bookingId))
+                    stmt.executeQuery().use { assertTrue(it.next()); it.getString("status") }
+                }
+                val repBookingStatus = conn.prepareStatement("SELECT status FROM bookings WHERE id = ?").use { stmt ->
+                    stmt.setObject(1, UUID.fromString(repBooking.bookingId))
+                    stmt.executeQuery().use { assertTrue(it.next()); it.getString("status") }
+                }
+                val compBookingStatus = conn.prepareStatement("SELECT status FROM bookings WHERE id = ?").use { stmt ->
+                    stmt.setObject(1, UUID.fromString(competitor.bookingId))
+                    stmt.executeQuery().use { assertTrue(it.next()); it.getString("status") }
+                }
+                val crStatus = conn.prepareStatement("SELECT status FROM change_requests WHERE id = ?").use { stmt ->
+                    stmt.setObject(1, UUID.fromString(cr.changeRequestId))
+                    stmt.executeQuery().use { assertTrue(it.next()); it.getString("status") }
+                }
+                val repAllocCount = conn.prepareStatement("SELECT COUNT(*) FROM seat_allocations WHERE booking_id = ?").use { stmt ->
+                    stmt.setObject(1, UUID.fromString(repBooking.bookingId))
+                    stmt.executeQuery().use { assertTrue(it.next()); it.getInt(1) }
+                }
+                val compAllocCount = conn.prepareStatement("SELECT COUNT(*) FROM seat_allocations WHERE booking_id = ?").use { stmt ->
+                    stmt.setObject(1, UUID.fromString(competitor.bookingId))
+                    stmt.executeQuery().use { assertTrue(it.next()); it.getInt(1) }
+                }
+
+                if (confirmOutcome.first == HttpStatusCode.OK) {
+                    // Direct confirm won -> reschedule MUST have rolled back completely
+                    assertEquals("CONFIRMED", oldBookingStatus)
+                    assertEquals("ACTIVE", oldSeatStatus)
+                    assertEquals("WAITING_CONFIRMATION", repBookingStatus)
+                    assertEquals(0, repAllocCount)
+                    assertEquals("WAITING_CUSTOMER", crStatus)
+                    assertEquals("CONFIRMED", compBookingStatus)
+                    assertEquals(1, compAllocCount)
+                } else {
+                    // Reschedule won -> old released, replacement confirmed, competitor untouched
+                    assertEquals("CANCELLED", oldBookingStatus)
+                    assertEquals("RELEASED", oldSeatStatus)
+                    assertEquals("CONFIRMED", repBookingStatus)
+                    assertEquals(1, repAllocCount)
+                    assertEquals("ACCEPTED", crStatus)
+                    assertEquals("WAITING_CONFIRMATION", compBookingStatus)
+                    assertEquals(0, compAllocCount)
+                }
             }
-            assertEquals(1, used)
         } finally {
             executor.shutdownNow()
         }

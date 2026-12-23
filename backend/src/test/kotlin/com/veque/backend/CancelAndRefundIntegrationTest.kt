@@ -240,7 +240,7 @@ class CancelAndRefundIntegrationTest {
         assertEquals("CONFIRMED", detailWhilePending.status)
         assertNotNull(detailWhilePending.confirmationCode)
 
-        // AT08: staff2 (different operator / no can_process_changes) blocked 403
+        // AT08: staff2 (different operator) AND staff1 with can_process_changes = false AND REVOKED must all get 403
         assertEquals(
             HttpStatusCode.Forbidden,
             client.post("/staff/change-requests/${cr.changeRequestId}/proposals") {
@@ -250,6 +250,42 @@ class CancelAndRefundIntegrationTest {
                 setBody(json.encodeToString(CreateChangeProposalRequest(1, 100_000L, "Phí hủy 100.000đ", null, null)))
             }.status,
         )
+        TransactionRunner(source).run { conn ->
+            conn.prepareStatement("UPDATE operator_staff SET can_process_changes = false WHERE user_id = ?").use { stmt ->
+                stmt.setObject(1, staff1Id)
+                stmt.executeUpdate()
+            }
+        }
+        assertEquals(
+            HttpStatusCode.Forbidden,
+            client.post("/staff/change-requests/${cr.changeRequestId}/proposals") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(CreateChangeProposalRequest(1, 100_000L, "Thiếu cờ can_process_changes", null, null)))
+            }.status,
+        )
+        TransactionRunner(source).run { conn ->
+            conn.prepareStatement("UPDATE operator_staff SET can_process_changes = true, status = 'REVOKED' WHERE user_id = ?").use { stmt ->
+                stmt.setObject(1, staff1Id)
+                stmt.executeUpdate()
+            }
+        }
+        assertEquals(
+            HttpStatusCode.Forbidden,
+            client.post("/staff/change-requests/${cr.changeRequestId}/proposals") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(CreateChangeProposalRequest(1, 100_000L, "Nhân viên đã bị thu hồi", null, null)))
+            }.status,
+        )
+        TransactionRunner(source).run { conn ->
+            conn.prepareStatement("UPDATE operator_staff SET status = 'ACTIVE' WHERE user_id = ?").use { stmt ->
+                stmt.setObject(1, staff1Id)
+                stmt.executeUpdate()
+            }
+        }
 
         // Staff1 creates proposal (fee 100,000 VND -> estimate refund 700,000 VND), customer ACCEPTs
         val proposed = json.decodeFromString<StaffChangeRequestDetailDto>(
@@ -306,7 +342,7 @@ class CancelAndRefundIntegrationTest {
         )
         assertEquals(0, tripAfterCancel.confirmedSeats)
 
-        // AT08: revoke can_refund flag -> 403 FORBIDDEN, restore afterwards
+        // AT08: revoke can_refund flag and test REVOKED status on same operator staff1 -> 403 FORBIDDEN
         TransactionRunner(source).run { conn ->
             conn.prepareStatement("UPDATE operator_staff SET can_refund = false WHERE user_id = ?").use { stmt ->
                 stmt.setObject(1, staff1Id)
@@ -323,7 +359,22 @@ class CancelAndRefundIntegrationTest {
             }.status,
         )
         TransactionRunner(source).run { conn ->
-            conn.prepareStatement("UPDATE operator_staff SET can_refund = true WHERE user_id = ?").use { stmt ->
+            conn.prepareStatement("UPDATE operator_staff SET can_refund = true, status = 'REVOKED' WHERE user_id = ?").use { stmt ->
+                stmt.setObject(1, staff1Id)
+                stmt.executeUpdate()
+            }
+        }
+        assertEquals(
+            HttpStatusCode.Forbidden,
+            client.post("/staff/refund-obligations/${ob.obligationId}/payments") {
+                header(HttpHeaders.Authorization, "Bearer $s1Token")
+                header("Idempotency-Key", UUID.randomUUID().toString())
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(RecordRefundPaymentRequest(300_000L, "BANK_TRANSFER", "VCB AT11 RF REV", "Khách A", "123456", "2026-12-23T11:00:00Z")))
+            }.status,
+        )
+        TransactionRunner(source).run { conn ->
+            conn.prepareStatement("UPDATE operator_staff SET status = 'ACTIVE' WHERE user_id = ?").use { stmt ->
                 stmt.setObject(1, staff1Id)
                 stmt.executeUpdate()
             }
