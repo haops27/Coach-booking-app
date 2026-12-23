@@ -1104,3 +1104,260 @@ Tài liệu wireframe tương tác & State Matrix tham chiếu: [phase3-payment-
 - Mở rộng tương thích ngược `MoneySummaryDto` / `BookingDetailDto` (`BookingDtos.kt`) và `StaffBookingDetailDto` (`StaffRequestModels.kt`).
 
 Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/test/`; Dev B hiện thực Backend (Chặng 3.1) và Repository thật + `Phase3DataModule.kt` (Chặng 3.2) mà không chạm vào màn hình hoặc `AppNavHost.kt`/`StaffNavGraph.kt`.
+
+---
+
+## 18. Phase 4 — Đề Nghị Đổi/Hủy & Phương Án Phiên Bản (`U13`, `N09`, `R02`, `R05`)
+
+> **Đối chiếu DDL & Quyền thực tế (`schema.postgresql.sql`):**
+> - **3 cờ quyền `operator_staff` dùng ở Phase 4:** `can_process_changes` (`N09`), `can_refund` (`N10`), `can_manage_trips` (`N01` hủy chuyến). Không dùng tên cũ `can_handle_changes` hay `can_record_refund`.
+> - **`change_requests.kind`:** `CHANGE | CANCEL | OPERATOR_CANCEL` (không dùng `RESCHEDULE`).
+> - **`change_requests.status`:** `PENDING | WAITING_CUSTOMER | ACCEPTED | REJECTED | WITHDRAWN` (không dùng `APPROVED`). Partial unique index `uq_open_change` bảo đảm tối đa 1 đề nghị `PENDING | WAITING_CUSTOMER` trên mỗi `booking_id`.
+> - **`change_proposals`:** `cancellation_fee_vnd >= 0`, `refund_estimate_vnd >= 0`, `CHECK ((accepted_by IS NULL) = (accepted_at IS NULL))`, `CHECK ((replacement_booking_id IS NULL) = (replacement_quote_id IS NULL))`, FK ghép `(replacement_quote_id, replacement_booking_id) -> quotes(id, booking_id)`.
+> - **Mọi khoản tiền** dùng số nguyên **`Long` / `BIGINT`** đơn vị VND; cấm `Float`/`Double`.
+
+### Mã lỗi mới bổ sung ở Phase 4
+| HTTP | `code` | Ý nghĩa |
+|---|---|---|
+| 409 | `OPEN_CHANGE_REQUEST_EXISTS` | Đơn đã có một đề nghị `PENDING` hoặc `WAITING_CUSTOMER` đang mở (`uq_open_change`). |
+| 409 | `CHANGE_REQUEST_NOT_ACTIONABLE` | Trạng thái hiện tại của đề nghị không cho phép thao tác này (đã chốt/từ chối/rút, hoặc không đúng `version_no`). |
+| 409 | `PROPOSAL_NOT_ACCEPTED` | Phương án mới nhất chưa được chủ đơn `ACCEPT` (ngoại lệ: `OPERATOR_CANCEL` có thể chốt hủy trực tiếp theo chính sách hoàn 100%). |
+| 409 | `REPLACEMENT_BOOKING_INVALID` | Đơn thay thế không hợp lệ (không thuộc cùng khách, chưa `WAITING_CONFIRMATION`, thiếu quote `OFFERED` đã đồng ý, hoặc hành lý chưa `ACCEPTED` 100%). |
+| 409 | `CROSS_OPERATOR_RESCHEDULE_NOT_ALLOWED` | Đổi chuyến chéo nhà xe khác (không hỗ trợ trong phạm vi MVP theo `DATABASE_DESIGN.md §4.5`). |
+| 409 | `REFUND_EXCEEDS_OBLIGATION` | Số tiền hoàn vượt quá phần còn phải hoàn (`refundRemainingVnd`) của nghĩa vụ hoàn tiền. |
+| 409 | `INSUFFICIENT_RECEIPT_BALANCE` | Số dư dương còn lại của các `payment_receipts` trên đơn không đủ để trừ bút toán `REFUND` / `TRANSFER_OUT`. |
+| 409 | `DUPLICATE_REFUND_REFERENCE` | Trùng `(operator_id, method, dedupe_reference)` đã chuẩn hóa trên `refund_payments`. |
+| 409 | `TRIP_NOT_CANCELLABLE` | Chuyến xe đã ở trạng thái `DEPARTED`, `COMPLETED` hoặc `CANCELLED`. |
+
+### 18.1. `POST /bookings/{bookingId}/change-requests` (`U13` tạo đề nghị đổi/hủy)
+- **Auth:** JWT (chủ sở hữu đơn; sai chủ → `404 NOT_FOUND`).
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `CREATE_CHANGE_REQUEST`.
+- **Request (`CreateChangeRequestBody`):**
+  ```json
+  {
+    "kind": "CANCEL",
+    "reason": "Thay đổi lịch làm việc dịp Tết, cần hủy đơn.",
+    "requestedTripId": null
+  }
+  ```
+- **Validation & bất biến:**
+  - `kind` ∈ `CANCEL | CHANGE` (chặn `OPERATOR_CANCEL` từ client).
+  - `reason` trim `5..500` ký tự.
+  - `requestedTripId` tùy chọn (chỉ dùng gợi ý cho `CHANGE`; nếu truyền thì phải tồn tại, `status = OPEN` và cùng `operator_id` với đơn gốc, khác nhà xe → `409 CROSS_OPERATOR_RESCHEDULE_NOT_ALLOWED`).
+  - Đơn gốc phải ở `WAITING_CONFIRMATION | CONFIRMED`.
+  - Bắt PostgreSQL `23505` trên `uq_open_change` → `409 OPEN_CHANGE_REQUEST_EXISTS`.
+  - **Không thay đổi `bookings.status`, `seat_allocations` hay sổ tiền.**
+- **201 Created:** `ChangeRequestDetailDto`.
+
+### 18.2. `GET /bookings/{bookingId}/change-requests` (`U13` lịch sử & theo dõi hoàn tiền)
+- **Auth:** JWT (chủ sở hữu đơn; sai chủ → `404 NOT_FOUND`).
+- **200 OK (`CustomerChangeRequestsResponse`):** `{ fetchedAt, items: List<ChangeRequestDetailDto> }` (gồm toàn bộ `proposals` sắp `versionNo DESC`, thông tin đơn thay thế nếu có, `refundObligation` tách riêng `authorizedVnd` / `refundedVnd` / `refundRemainingVnd` / `status`, và danh sách `refundPayments`).
+
+### 18.3. `POST /change-requests/{changeRequestId}/proposals/{proposalId}/respond` (`U13`, `R05`)
+- **Auth:** JWT (chủ sở hữu đơn gốc; sai chủ → `404 NOT_FOUND`).
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `RESPOND_CHANGE_PROPOSAL`.
+- **Request (`RespondChangeProposalRequest`):**
+  ```json
+  {
+    "expectedRowVersion": 2,
+    "action": "ACCEPT",
+    "note": "Đồng ý mức phí hủy 100.000đ."
+  }
+  ```
+- **Validation & xử lý:**
+  - `action` ∈ `ACCEPT | REJECT | WITHDRAW`; `note` tùy chọn tối đa `300` ký tự.
+  - `change_requests.row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), `status == 'WAITING_CUSTOMER'` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`), và `proposalId` phải là `version_no` mới nhất.
+  - `ACCEPT`: ghi `accepted_by = actorId`, `accepted_at = NOW()` trên `change_proposals` (giữ `change_requests.status = 'WAITING_CUSTOMER'`, đánh dấu `isLatestProposalAccepted = true` chờ nhân viên chốt nguyên tử `resolve-cancel` / `resolve-reschedule`).
+  - `REJECT`: chuyển `change_requests.status = 'PENDING'`, `row_version + 1` để nhà xe lập phương án phiên bản mới.
+  - `WITHDRAW`: chuyển `change_requests.status = 'WITHDRAWN'`, `row_version + 1` (khách rút đề nghị, giữ nguyên đơn/chỗ/tiền).
+- **200 OK:** `ChangeRequestDetailDto`.
+
+### 18.4. `GET /staff/change-requests?tripId=&status=&kind=` (`N09`)
+- **Auth:** JWT + Staff `ACTIVE` (lọc theo phạm vi chuyến; truyền `tripId` ngoài phạm vi → `403 FORBIDDEN`).
+- **Query params tùy chọn:** `tripId` (UUID), `status` (`PENDING | WAITING_CUSTOMER | ACCEPTED | REJECTED | WITHDRAWN`), `kind` (`CHANGE | CANCEL | OPERATOR_CANCEL`).
+- **200 OK (`StaffChangeRequestsResponse`):** `{ fetchedAt, items: List<StaffChangeRequestItemDto> }`.
+
+### 18.5. `GET /staff/change-requests/{changeRequestId}` (`N09`)
+- **Auth:** JWT + Staff `ACTIVE` đúng phạm vi chuyến của đơn gốc (`403 FORBIDDEN` nếu ngoài phạm vi).
+- **200 OK:** `StaffChangeRequestDetailDto` (gồm chi tiết đơn gốc, chính sách đổi/hủy đã chốt, `moneySummary`, toàn bộ `proposals`, `replacementBooking` nếu có, `refundObligation`, `refundPayments`, `myPermissions`).
+
+### 18.6. `POST /staff/change-requests/{changeRequestId}/proposals` (`N09` lập phương án phiên bản mới)
+- **Auth:** JWT + Staff `ACTIVE` có **`can_process_changes = true`** đúng phạm vi chuyến.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `CREATE_CHANGE_PROPOSAL`.
+- **Request (`CreateChangeProposalRequest`):**
+  ```json
+  {
+    "expectedRowVersion": 1,
+    "cancellationFeeVnd": 100000,
+    "terms": "Giữ lại phí hủy 100.000đ theo chính sách v1, hoàn thủ công phần còn lại.",
+    "replacementBookingId": null,
+    "replacementQuoteId": null
+  }
+  ```
+- **Validation & bất biến:**
+  - `change_requests.row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), `status` ∈ `PENDING | WAITING_CUSTOMER` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`).
+  - `cancellationFeeVnd >= 0L`; `terms` trim `5..1000` ký tự.
+  - Nếu `kind == 'CHANGE'`: bắt buộc cặp `(replacementBookingId, replacementQuoteId)` khác `null` (`409 REPLACEMENT_BOOKING_INVALID` nếu thiếu/sai); đơn thay thế phải cùng `owner_id`, cùng `operator_id` (`409 CROSS_OPERATOR_RESCHEDULE_NOT_ALLOWED` nếu khác nhà xe), đang `WAITING_CONFIRMATION`, có `replacementQuoteId` `OFFERED` đã được khách `ACCEPT` và 100% hành lý `ACCEPTED`.
+  - Nếu `kind == 'CANCEL' | 'OPERATOR_CANCEL'`: `replacementBookingId` và `replacementQuoteId` phải là `null`.
+  - Backend tự tính `refundEstimateVnd` nhất quán từ `netFundsVnd`, `cancellationFeeVnd`, và `replacementQuote.totalVnd` (nếu đổi chuyến).
+  - Chèn `change_proposals(version_no + 1)`, cập nhật `change_requests.status = 'WAITING_CUSTOMER'`, `row_version + 1`, ghi `audit_events`.
+- **201 Created:** `StaffChangeRequestDetailDto`.
+
+### 18.7. `POST /staff/change-requests/{changeRequestId}/reject` (`N09` từ chối đề nghị)
+- **Auth:** JWT + Staff `ACTIVE` có **`can_process_changes = true`** đúng phạm vi chuyến.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `REJECT_CHANGE_REQUEST`.
+- **Request (`RejectChangeRequestBody`):** `{ expectedRowVersion: Int, reason: String }` (`reason` trim `5..300` ký tự).
+- **Xử lý:** chỉ khi `status` ∈ `PENDING | WAITING_CUSTOMER`; chuyển `status = 'REJECTED'`, `resolved_by = actorId`, `resolved_at = NOW()`, `row_version + 1`, ghi `audit_events`. Giữ nguyên chỗ và tiền đơn gốc.
+- **200 OK:** `StaffChangeRequestDetailDto`.
+
+---
+
+## 19. Phase 4 — Chốt Hủy Đơn & Chốt Đổi Chuyến Nguyên Tử (`SD13`, `SD14`, `AT11`, `AT12`, `R04`)
+
+### 19.1. `POST /staff/change-requests/{changeRequestId}/resolve-cancel` (`SD13`, `AT11`)
+- **Auth:** JWT + Staff `ACTIVE` có **`can_process_changes = true`** đúng phạm vi chuyến.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `RESOLVE_CANCEL_REQUEST`.
+- **Request (`ResolveCancelRequest`):**
+  ```json
+  {
+    "expectedRowVersion": 2,
+    "proposalId": "<uuid-latest-accepted-proposal-or-null-for-OPERATOR_CANCEL>",
+    "reason": "Chốt hủy theo phương án khách đã đồng ý."
+  }
+  ```
+- **Thứ tự khóa & 5 bước nguyên tử trong 1 PostgreSQL transaction:**
+  `operation_requests` → `change_requests FOR UPDATE` → `trips FOR UPDATE` → `bookings FOR UPDATE` → `seat_allocations FOR UPDATE`.
+  1. Kiểm tra `row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), `kind` ∈ `CANCEL | OPERATOR_CANCEL` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`), `status` ∈ `PENDING | WAITING_CUSTOMER` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`). Nếu `kind == 'CANCEL'`, bắt buộc `proposalId` là phương án mới nhất đã được chủ đơn `ACCEPT` (`409 PROPOSAL_NOT_ACCEPTED`).
+  2. Nếu có `seat_allocations(status = 'ACTIVE')` → chuyển sang `RELEASED`, `released_at = NOW()` (giải phóng đúng 1 lần; nếu đơn đã `CANCELLED` từ `cancelTrip` thì không giải phóng lại).
+  3. Cập nhật `bookings.status = 'CANCELLED'` (nếu chưa hủy), `change_requests.status = 'ACCEPTED'`, `accepted_proposal_id`, `resolved_by`, `resolved_at`, tăng `row_version` của các bản ghi được cập nhật.
+  4. Tính `delta_vnd = retained_fee - current_due` (`retained_fee >= 0`; với `OPERATOR_CANCEL` không có proposal thì `retained_fee = 0`). Nếu `delta_vnd != 0`, ghi `charge_entries(kind = 'CANCEL_ADJUSTMENT', delta_vnd)`.
+  5. Nếu đã tồn tại `refund_obligations` gắn `change_request_id` (ví dụ do `cancelTrip` tạo sẵn trước đó) → **tái sử dụng bản ghi hiện có, tuyệt đối không chèn mới** để tránh vi phạm `UNIQUE(change_request_id)`. Ngược lại, nếu `net_funds > retained_fee`: tạo `refund_obligations(authorized_vnd = net_funds - retained_fee, status = 'OPEN')`. **Không tạo `refund_payments` (`BR09`).** Ghi `audit_events`.
+- **200 OK:** `StaffChangeRequestDetailDto`.
+
+### 19.2. `POST /staff/change-requests/{changeRequestId}/resolve-reschedule` (`SD14`, `AT12`, `R04`)
+- **Auth:** JWT + Staff `ACTIVE` có **`can_process_changes = true`** đúng phạm vi **cả chuyến cũ và chuyến mới**.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `RESOLVE_RESCHEDULE_REQUEST`.
+- **Request (`ResolveRescheduleRequest`):**
+  ```json
+  {
+    "expectedRowVersion": 2,
+    "proposalId": "<uuid-latest-accepted-proposal>",
+    "reason": "Chốt đổi sang chuyến mới theo phương án khách đã đồng ý."
+  }
+  ```
+- **Thứ tự khóa tăng dần chống deadlock:**
+  `operation_requests` → `change_requests FOR UPDATE` → **2 `trips` theo `id ASC`** → **2 `bookings` theo `id ASC`** → các `payment_receipts` nguồn theo `id ASC` → `refund_obligations` liên quan.
+- **Bất biến nguyên tử (bất kỳ bước nào lỗi → `ROLLBACK` toàn bộ, chỗ cũ & tiền cũ còn nguyên):**
+  1. Kiểm tra trong transaction sau khi khóa `change_requests FOR UPDATE`: `row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), **`kind == 'CHANGE'`** (`409 CHANGE_REQUEST_NOT_ACTIONABLE`), và **`status == 'WAITING_CUSTOMER'`** (`409 CHANGE_REQUEST_NOT_ACTIONABLE` — chặn `WITHDRAWN`, `REJECTED`, `ACCEPTED`, `PENDING` kể cả khi bản ghi `change_proposals` cũ vẫn còn dấu `accepted_at`). Tiếp theo kiểm tra `proposalId` là `version_no` mới nhất của đề nghị này đã được chủ đơn `ACCEPT` (`409 PROPOSAL_NOT_ACCEPTED`), có `replacementBookingId` & `replacementQuoteId` cùng `owner_id`, cùng `operator_id` (`409 CROSS_OPERATOR_RESCHEDULE_NOT_ALLOWED`).
+  2. Kiểm tra điều kiện `N07` cho đơn thay thế (trừ phần tiền đang chuyển sang): chuyến mới `OPEN`, đơn mới `WAITING_CONFIRMATION`, hành lý `ACCEPTED` 100%, quote đã đồng ý, đủ sức chứa (`409 INSUFFICIENT_CAPACITY`).
+  3. Ghi `charge_entries(kind = 'CHANGE_ADJUSTMENT')` đưa `due_old` về đúng `cancellation_fee_vnd`.
+  4. Tính phần tiền có thể chuyển từ đơn cũ `transferable = MAX(net_funds_old - retained_fee - reserved_open_refunds, 0)` theo từng `receipt_id` còn số dư dương, và **chỉ chuyển tối đa phần còn thiếu trên đơn mới**: `new_remaining_vnd = MAX(new_due_vnd - new_net_funds_vnd, 0)`, **`transfer_amount = MIN(transferable, new_remaining_vnd)`** *(ví dụ: đơn mới giá `1.000.000đ` đã nhận `600.000đ` → `new_remaining_vnd = 400.000đ`; nếu `transferable = 900.000đ` thì chỉ chuyển `400.000đ`, còn lại `500.000đ` giữ ở đơn cũ để lập nghĩa vụ hoàn ở bước 8)*.
+  5. Chuyển tiền bằng **cặp bút toán `fund_postings` cân bằng** trên cùng `movement_key`, cùng `receipt_id`, cùng `change_request_id`: `TRANSFER_OUT (-x)` ở đơn cũ và `TRANSFER_IN (+x)` ở đơn mới (**không tạo `payment_receipts` mới**).
+  6. Kiểm tra điều kiện trả trước của đơn mới sau chuyển tiền (`409 PREPAY_NOT_MET` nếu thiếu).
+  7. Giải phóng `seat_allocations` đơn cũ (`ACTIVE → RELEASED`) và chèn `seat_allocations(ACTIVE, confirmation_code mới)` cho đơn mới; đơn cũ → `CANCELLED`, đơn mới → `CONFIRMED`, `change_requests` → `ACCEPTED`.
+  8. Nếu `remaining_excess = transferable - transfer_amount > 0`: tạo `refund_obligations(OPEN)` gắn đơn cũ cho phần dư (**không vừa chuyển vừa hoàn cùng một khoản tiền**). Ghi `audit_events`.
+- **200 OK:** `StaffChangeRequestDetailDto`.
+
+---
+
+## 20. Phase 4 — Hoàn Tiền Thủ Công (`N10`, `SD15`, `AT11`) & Nhà Xe Hủy Chuyến (`N01`, `SD16`, `AT12`)
+
+### 20.1. `GET /staff/refund-obligations?tripId=&status=` (`N10`)
+- **Auth:** JWT + Staff `ACTIVE` (lọc theo phạm vi chuyến; `tripId` ngoài phạm vi → `403 FORBIDDEN`).
+- **Query params tùy chọn:** `tripId` (UUID), `status` (`OPEN | CLOSED | VOID`).
+- **200 OK (`StaffRefundObligationsResponse`):** `{ fetchedAt, items: List<StaffRefundObligationItemDto> }` (gồm `authorizedVnd`, `refundedVnd`, `refundRemainingVnd`, `status`, thông tin khách/đơn/chuyến, `payments`, `myPermissions`).
+
+### 20.2. `POST /staff/refund-obligations/{obligationId}/payments` (`N10`, `SD15`, `AT11`)
+- **Auth:** JWT + Staff `ACTIVE` có **`can_refund = true`** đúng phạm vi chuyến.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `RECORD_REFUND_PAYMENT`.
+- **Request (`RecordRefundPaymentRequest`):**
+  ```json
+  {
+    "amountVnd": 300000,
+    "method": "BANK_TRANSFER",
+    "referenceText": "VCB REFUND 231226 001",
+    "recipientName": "Nguyễn Thị Hương",
+    "recipientAccount": "1234567890",
+    "paidAt": "2026-12-23T12:00:00Z"
+  }
+  ```
+- **Validation & xử lý nguyên tử:**
+  - `amountVnd > 0L`; `method` ∈ `BANK_TRANSFER | CASH`; `referenceText` trim `2..120` → chuẩn hóa `dedupeReference = trim().uppercase().replace(Regex("\\s+"), " ")`; `recipientName` trim `2..120`; `paidAt` ISO-8601 UTC.
+  - Khóa `operation_requests` → `refund_obligations FOR UPDATE` → `bookings FOR UPDATE` → các `payment_receipts` nguồn theo `id ASC`.
+  - Kiểm tra `obligation.status == 'OPEN'` và `amountVnd <= refundRemainingVnd` (`409 REFUND_EXCEEDS_OBLIGATION`).
+  - Phân bổ bút toán âm `fund_postings(kind = 'REFUND', delta_vnd = -part, refund_payment_id = ...)` trên các `receipt_id` còn số dư dương ở booking đó (`409 INSUFFICIENT_RECEIPT_BALANCE` nếu tổng số dư không đủ).
+  - Bắt SQLSTATE `23505` trên `UNIQUE(operator_id, method, dedupe_reference)` → `409 DUPLICATE_REFUND_REFERENCE`.
+  - Nếu `refundRemainingVnd - amountVnd == 0`: cập nhật `refund_obligations.status = 'CLOSED'`, `row_version + 1`. **Không bao giờ giải phóng chỗ lần 2.** Ghi `audit_events`.
+- **201 Created:** `StaffRefundObligationItemDto`.
+
+### 20.3. `POST /staff/trips/{tripId}/cancel` (`N01`, `SD16`, `AT12`)
+- **Auth:** JWT + Staff `ACTIVE` có **`can_manage_trips = true`** đúng phạm vi chuyến.
+- **Headers:** `Idempotency-Key: <UUID>` (bắt buộc).
+- **Operation type:** `CANCEL_TRIP`.
+- **Request (`CancelTripRequest`):**
+  ```json
+  {
+    "expectedRowVersion": 2,
+    "reason": "Xe gặp sự cố kỹ thuật đột xuất, nhà xe chủ động hủy chuyến."
+  }
+  ```
+- **Validation & xử lý nguyên tử:**
+  - `reason` trim `5..300` ký tự; `row_version == expectedRowVersion` (`409 VERSION_CONFLICT`).
+  - Chặn khi chuyến ở `DEPARTED | COMPLETED | CANCELLED` (`409 TRIP_NOT_CANCELLABLE`).
+  - Khóa `operation_requests` → `trips FOR UPDATE` → toàn bộ `bookings` chưa kết thúc của chuyến theo `id ASC`.
+  - Chuyển `trips.status = 'CANCELLED'`, `row_version + 1`.
+  - Mọi `change_requests` đang `PENDING | WAITING_CUSTOMER` trên các đơn bị ảnh hưởng chuyển `WITHDRAWN` (tránh vi phạm `uq_open_change`).
+  - Với mọi đơn `PENDING_REVIEW | NEEDS_EDIT | WAITING_CUSTOMER | WAITING_CONFIRMATION | CONFIRMED`:
+    - Nếu có `seat_allocations(ACTIVE)` → chuyển `RELEASED`, `released_at = NOW()`.
+    - Cập nhật `bookings.status = 'CANCELLED'`, `row_version + 1`.
+    - Ghi `charge_entries(kind = 'CANCEL_ADJUSTMENT')` đưa `due_vnd = 0`.
+    - Tạo `change_requests(kind = 'OPERATOR_CANCEL', status = 'PENDING', reason = request.reason)`.
+    - Nếu `net_funds_vnd > 0`: tạo sẵn `refund_obligations(authorized_vnd = net_funds_vnd, status = 'OPEN', reason = 'Nhà xe hủy chuyến: ' + reason)` gắn `change_request_id` vừa tạo (khi nhân viên gọi `resolve-cancel` sau đó để đóng đề nghị `OPERATOR_CANCEL`, hệ thống **tái sử dụng** nghĩa vụ hoàn đã tạo này theo §19.1 bước 5, không tạo bản ghi thứ hai). **Không tạo `refund_payments`.**
+  - Ghi `audit_events`.
+- **200 OK (`CancelTripResponse`):**
+  ```json
+  {
+    "tripId": "...",
+    "tripCode": "DEMO-TRIP-1",
+    "status": "CANCELLED",
+    "rowVersion": 3,
+    "affectedBookingCount": 2,
+    "releasedSeatCount": 2,
+    "createdOperatorCancelCount": 2,
+    "createdRefundObligationCount": 1,
+    "totalAuthorizedRefundVnd": 100000,
+    "cancelledAt": "2026-12-23T12:05:00Z"
+  }
+  ```
+
+### 20.4. Mở rộng tương thích ngược trên `BookingDetailDto` & `StaffBookingDetailDto`
+Bổ sung 3 trường tùy chọn (`= null`) không làm gãy bất kỳ test Phase 1–3 nào:
+- `activeChangeRequest: ChangeRequestSummaryDto? = null`
+- `refundSummary: RefundSummaryDto? = null` (`authorizedVnd`, `refundedVnd`, `refundRemainingVnd`, `obligationStatus`)
+- `tripCancellationReason: String? = null`
+
+---
+
+## 21. Hợp Đồng Route, Dọn Tab `Kế Hoạch` & Gateway Android Phase 4
+
+### 21.1. Route Android Phase 4 (Dev A chốt chi tiết wireframe ở `AB4.3`)
+- **Dọn phạm vi:** gỡ `CustomerTab.PLANNING` khỏi `VeQueScaffold.kt` và `ROUTE_PLANNING` khỏi `AppNavHost.kt` (giữ đúng 3 tab khách: **Tìm chuyến**, **Chuyến của tôi**, **Tài khoản**).
+- **Khách:** `bookings/{bookingId}/change/new`, `bookings/{bookingId}/change`.
+- **Nhà xe:** `staff/changes`, `staff/changes/{changeRequestId}`, nâng cấp `staff/finance` gồm 3 phân mục (**Thu tiền `N05`** · **Đổi/Hủy `N09`** · **Hoàn tiền `N10`**), và nút **Hủy chuyến** trên `staff/trips/{tripId}`.
+- **Cờ `savedStateHandle` refresh:** `refresh_change_requests`, `refresh_staff_changes`, `refresh_staff_refunds`, `refresh_staff_trips`, `refresh_staff_trip_detail`, `refresh_bookings`.
+
+### 21.2. Skeleton DTO & Gateway Interfaces (Dev B tạo sẵn ở Chặng 4.0)
+- `android/app/src/main/java/com/veque/android/feature/change/ChangeDtos.kt` & `ChangeGateway.kt` (`U13`)
+- `android/app/src/main/java/com/veque/android/feature/staff_changes/StaffChangeModels.kt` & `StaffChangeGateway.kt` (`N09`)
+- `android/app/src/main/java/com/veque/android/feature/staff_finance/StaffRefundModels.kt` & `StaffRefundGateway.kt` (`N10`)
+- Mở rộng `StaffTripManagementModels.kt` (`CancelTripRequest`, `CancelTripResponse`) & `StaffTripManagementGateway.kt` (`cancelTrip` có default stub để tương thích ngược Phase 3 tests).
+- Mở rộng tương thích ngược `BookingDtos.kt` (`BookingDetailDto`) & `StaffRequestModels.kt` (`StaffBookingDetailDto`).
+
+Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/test/`; Dev B hiện thực Backend (Chặng 4.1) và Repository thật + `Phase4DataModule.kt` (Chặng 4.2) mà không chạm màn hình/navigation.

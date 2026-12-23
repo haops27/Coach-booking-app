@@ -1,0 +1,128 @@
+### Phase 4 API Smoke Tests — Đổi chuyến, Hủy đơn, Hủy chuyến & Hoàn tiền thủ công
+### Thay các biến token / ID sau khi chạy seed_demo + login bằng Ktor server local.
+
+@baseUrl = http://127.0.0.1:8080
+@customerToken = <customer-jwt>
+@staffAToken = <staff-op-a-jwt>
+@bookingId = <confirmed-booking-id>
+@changeRequestId = <change-request-id>
+@proposalId = <proposal-id>
+@replacementBookingId = <waiting-confirmation-booking-id>
+@replacementQuoteId = <accepted-quote-id>
+@obligationId = <refund-obligation-id>
+@tripId = <trip-id>
+
+### 1. [U13] Khách tạo đề nghị hủy đơn (chưa giải phóng chỗ)
+POST {{baseUrl}}/bookings/{{bookingId}}/change-requests
+Authorization: Bearer {{customerToken}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "kind": "CANCEL",
+  "reason": "Thay đổi lịch về quê dịp Tết, đề nghị hủy đơn.",
+  "requestedTripId": null
+}
+
+### 2. [U13] Khách xem danh sách đề nghị & theo dõi hoàn tiền của đơn
+GET {{baseUrl}}/bookings/{{bookingId}}/change-requests
+Authorization: Bearer {{customerToken}}
+
+### 3. [N09] Nhà xe xem hàng đợi đề nghị đổi/hủy
+GET {{baseUrl}}/staff/change-requests?status=PENDING
+Authorization: Bearer {{staffAToken}}
+
+### 4. [N09] Nhà xe xem chi tiết đề nghị đổi/hủy
+GET {{baseUrl}}/staff/change-requests/{{changeRequestId}}
+Authorization: Bearer {{staffAToken}}
+
+### 5. [N09] Nhà xe lập phương án hủy v1 (phí hủy 100.000đ)
+POST {{baseUrl}}/staff/change-requests/{{changeRequestId}}/proposals
+Authorization: Bearer {{staffAToken}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 1,
+  "cancellationFeeVnd": 100000,
+  "terms": "DEMO: Giữ lại phí hủy 100.000đ, hoàn thủ công phần còn lại.",
+  "replacementBookingId": null,
+  "replacementQuoteId": null
+}
+
+### 6. [U13 / R05] Khách đồng ý phương án mới nhất
+POST {{baseUrl}}/change-requests/{{changeRequestId}}/proposals/{{proposalId}}/respond
+Authorization: Bearer {{customerToken}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 2,
+  "action": "ACCEPT",
+  "note": "Đồng ý mức phí hủy 100.000đ."
+}
+
+### 7. [N09 / SD13 / AT11] Nhà xe chốt hủy đơn nguyên tử (tạo obligation OPEN, chưa hoàn tiền)
+POST {{baseUrl}}/staff/change-requests/{{changeRequestId}}/resolve-cancel
+Authorization: Bearer {{staffAToken}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 2,
+  "proposalId": "{{proposalId}}",
+  "reason": "Chốt hủy theo phương án khách đã đồng ý."
+}
+
+### 8. [N09 / SD14 / AT12a] Nhà xe chốt đổi chuyến nguyên tử (TRANSFER_OUT / TRANSFER_IN cùng receipt_id)
+POST {{baseUrl}}/staff/change-requests/{{changeRequestId}}/resolve-reschedule
+Authorization: Bearer {{staffAToken}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 2,
+  "proposalId": "{{proposalId}}",
+  "reason": "Chốt đổi sang chuyến thay thế."
+}
+
+### 9. [N09] Nhà xe từ chối đề nghị đổi/hủy
+POST {{baseUrl}}/staff/change-requests/{{changeRequestId}}/reject
+Authorization: Bearer {{staffAToken}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 1,
+  "reason": "Đã quá thời hạn hỗ trợ đổi theo chính sách chuyến."
+}
+
+### 10. [N10] Nhà xe xem danh sách nghĩa vụ hoàn tiền
+GET {{baseUrl}}/staff/refund-obligations?status=OPEN
+Authorization: Bearer {{staffAToken}}
+
+### 11. [N10 / SD15 / AT11] Nhà xe ghi nhận hoàn tiền thủ công (chống trùng dedupe_reference)
+POST {{baseUrl}}/staff/refund-obligations/{{obligationId}}/payments
+Authorization: Bearer {{staffAToken}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "amountVnd": 300000,
+  "method": "BANK_TRANSFER",
+  "referenceText": "VCB REFUND 231226 DEMO 001",
+  "recipientName": "Khách A",
+  "recipientAccount": "1234567890",
+  "paidAt": "2026-12-23T12:00:00Z"
+}
+
+### 12. [N01 / SD16 / AT12b] Nhà xe hủy chuyến (tạo OPERATOR_CANCEL + refund_obligations OPEN nếu đã thu)
+POST {{baseUrl}}/staff/trips/{{tripId}}/cancel
+Authorization: Bearer {{staffAToken}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "expectedRowVersion": 1,
+  "reason": "Xe gặp sự cố kỹ thuật đột xuất, nhà xe hủy chuyến."
+}
