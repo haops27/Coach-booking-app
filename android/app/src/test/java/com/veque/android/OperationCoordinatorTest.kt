@@ -34,7 +34,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private class InMemoryLocalDao : LocalDao {
+internal class InMemoryLocalDao : LocalDao {
     val drafts = mutableListOf<LocalDraftEntity>()
     val caches = mutableListOf<LocalCacheEntity>()
     val operations = mutableListOf<PendingOperationEntity>()

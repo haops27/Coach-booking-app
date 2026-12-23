@@ -48,7 +48,7 @@ import kotlin.test.assertTrue
 class CustomerBookingIntegrationTest {
     private val security = SecurityConfig("booking-integration-secret-at-least-32-bytes", "veque", "veque-android")
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    private val fixedClock = Clock.fixed(Instant.parse("2026-12-21T05:00:00Z"), ZoneOffset.UTC)
+    private val fixedClock = Clock.systemUTC()
     private val trip1Id = "50000000-0000-0000-0000-000000000001"
     private val trip1PolicyId = "51000000-0000-0000-0000-000000000001"
     private val trip1PickupId = "52000000-0000-0000-0000-000000000001"
