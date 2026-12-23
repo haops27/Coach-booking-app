@@ -49,6 +49,10 @@ import com.veque.android.feature.booking.BookingFormScreen
 import com.veque.android.feature.booking.BookingFormViewModel
 import com.veque.android.feature.booking.MyBookingsScreen
 import com.veque.android.feature.booking.MyBookingsViewModel
+import com.veque.android.feature.change.ChangeRequestCreateScreen
+import com.veque.android.feature.change.ChangeRequestCreateViewModel
+import com.veque.android.feature.change.ChangeRequestDetailScreen
+import com.veque.android.feature.change.ChangeRequestDetailViewModel
 import com.veque.android.feature.staff_trips.STAFF_GRAPH_ROUTE
 import com.veque.android.feature.staff_trips.staffNavGraph
 import com.veque.android.feature.trips.TripDetailScreen
@@ -65,6 +69,8 @@ const val ROUTE_MY_BOOKINGS = "my-bookings"
 const val ROUTE_BOOKING_NEW_PATTERN = "bookings/new/{tripId}"
 const val ROUTE_BOOKING_EDIT_PATTERN = "bookings/{bookingId}/edit"
 const val ROUTE_BOOKING_DETAIL_PATTERN = "bookings/{bookingId}"
+const val ROUTE_BOOKING_CHANGE_NEW_PATTERN = "bookings/{bookingId}/change/new"
+const val ROUTE_BOOKING_CHANGE_DETAIL_PATTERN = "bookings/{bookingId}/change"
 const val ROUTE_ACCOUNT = "account/profile"
 const val ROUTE_LOGIN_PATTERN = "auth/login?redirect={redirect}"
 const val ROUTE_REGISTER = "auth/register"
@@ -73,6 +79,7 @@ const val ROUTE_FOUNDATION = "foundation"
 
 private const val KEY_REFRESH_BOOKING_DETAIL = "refresh_detail"
 private const val KEY_REFRESH_BOOKINGS = "refresh_bookings"
+private const val KEY_REFRESH_CHANGE_REQUESTS = "refresh_change_requests"
 
 fun tripsListRoute(originId: String, destinationId: String, dateIso: String): String =
     "trips/list?originId=${Uri.encode(originId)}&destinationId=${Uri.encode(destinationId)}&date=${Uri.encode(dateIso)}"
@@ -84,6 +91,10 @@ fun bookingNewRoute(tripId: String): String = "bookings/new/${Uri.encode(tripId)
 fun bookingEditRoute(bookingId: String): String = "bookings/${Uri.encode(bookingId)}/edit"
 
 fun bookingDetailRoute(bookingId: String): String = "bookings/${Uri.encode(bookingId)}"
+
+fun bookingChangeNewRoute(bookingId: String): String = "bookings/${Uri.encode(bookingId)}/change/new"
+
+fun bookingChangeDetailRoute(bookingId: String): String = "bookings/${Uri.encode(bookingId)}/change"
 
 fun loginRoute(redirect: String? = null): String =
     if (redirect.isNullOrBlank()) "auth/login?redirect=" else "auth/login?redirect=${Uri.encode(redirect)}"
@@ -377,6 +388,114 @@ fun AppNavHost() {
                 onPaymentClaimReferenceChange = vm::onPaymentClaimReferenceChange,
                 onSubmitPaymentClaim = { vm.submitPaymentClaim() },
                 onCheckPendingPaymentClaim = vm::checkPendingPaymentClaim,
+                onCreateChangeRequest = { id -> navController.navigate(bookingChangeNewRoute(id)) },
+                onOpenChangeRequestDetail = { id -> navController.navigate(bookingChangeDetailRoute(id)) },
+            )
+        }
+
+        composable(
+            route = ROUTE_BOOKING_CHANGE_NEW_PATTERN,
+            arguments = listOf(navArgument("bookingId") { type = NavType.StringType }),
+        ) { entry ->
+            val bookingId = entry.arguments?.getString("bookingId").orEmpty()
+            val vm: ChangeRequestCreateViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+
+            LaunchedEffect(bookingId, principal?.authSubject) {
+                vm.clearForSessionChange()
+                if (bookingId.isNotBlank() && principal != null) {
+                    vm.load(bookingId)
+                }
+            }
+
+            ChangeRequestCreateScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onRetryLoad = vm::retryLoad,
+                onOpenExistingChangeRequest = {
+                    navController.navigate(bookingChangeDetailRoute(bookingId)) {
+                        popUpTo(ROUTE_BOOKING_CHANGE_NEW_PATTERN) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onSelectKind = vm::selectKind,
+                onReasonChange = vm::onReasonChange,
+                onSelectCandidateDate = vm::selectCandidateDate,
+                onRetryCandidates = vm::loadCandidateTrips,
+                onSelectRequestedTrip = vm::selectRequestedTrip,
+                onSubmit = { vm.submit() },
+                onCheckPendingResult = vm::checkPendingResult,
+                onCreated = {
+                    runCatching { navController.getBackStackEntry(ROUTE_BOOKING_DETAIL_PATTERN) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_BOOKING_DETAIL, true)
+                    runCatching { navController.getBackStackEntry(ROUTE_MY_BOOKINGS) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_BOOKINGS, true)
+                    runCatching { navController.getBackStackEntry(ROUTE_BOOKING_CHANGE_DETAIL_PATTERN) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_CHANGE_REQUESTS, true)
+                    navController.navigate(bookingChangeDetailRoute(bookingId)) {
+                        popUpTo(ROUTE_BOOKING_CHANGE_NEW_PATTERN) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onConsumeCreatedEvent = vm::consumeCreatedEvent,
+            )
+        }
+
+        composable(
+            route = ROUTE_BOOKING_CHANGE_DETAIL_PATTERN,
+            arguments = listOf(navArgument("bookingId") { type = NavType.StringType }),
+        ) { entry ->
+            val bookingId = entry.arguments?.getString("bookingId").orEmpty()
+            val vm: ChangeRequestDetailViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            val shouldRefreshChangeRequests by entry.savedStateHandle
+                .getStateFlow(KEY_REFRESH_CHANGE_REQUESTS, false)
+                .collectAsStateWithLifecycle()
+
+            LaunchedEffect(bookingId, principal?.authSubject) {
+                vm.clearForSessionChange()
+                if (bookingId.isNotBlank() && principal != null) {
+                    vm.load(bookingId)
+                }
+            }
+            LaunchedEffect(shouldRefreshChangeRequests, principal?.authSubject) {
+                if (shouldRefreshChangeRequests) {
+                    entry.savedStateHandle[KEY_REFRESH_CHANGE_REQUESTS] = false
+                    if (bookingId.isNotBlank() && principal != null) {
+                        vm.refresh()
+                    }
+                }
+            }
+            LaunchedEffect(state.notifyRefreshBookingsEvent, state.notifyRefreshChangeRequestsEvent) {
+                if (state.notifyRefreshBookingsEvent || state.notifyRefreshChangeRequestsEvent) {
+                    runCatching { navController.getBackStackEntry(ROUTE_BOOKING_DETAIL_PATTERN) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_BOOKING_DETAIL, true)
+                    runCatching { navController.getBackStackEntry(ROUTE_MY_BOOKINGS) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_BOOKINGS, true)
+                    vm.consumeRefreshEvents()
+                }
+            }
+
+            ChangeRequestDetailScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onRefresh = vm::refresh,
+                onCreateNewRequest = { navController.navigate(bookingChangeNewRoute(bookingId)) },
+                onOpenRespondDialog = vm::openRespondDialog,
+                onDismissRespondDialog = vm::dismissRespondDialog,
+                onRespondNoteChange = vm::onRespondNoteChange,
+                onSubmitRespondDialog = { vm.submitRespondDialog() },
+                onCheckPendingResult = vm::checkPendingResult,
             )
         }
 
