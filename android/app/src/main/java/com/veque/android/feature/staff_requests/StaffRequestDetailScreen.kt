@@ -48,6 +48,7 @@ import com.veque.android.feature.booking.BookingTripSnapshotDto
 import com.veque.android.feature.booking.LuggageItemDto
 import com.veque.android.feature.booking.MoneySummaryDto
 import com.veque.android.feature.booking.PassengerDto
+import com.veque.android.feature.staff_finance.RecordReceiptDialog
 import com.veque.android.feature.trips.TripStopDto
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,6 +72,14 @@ fun StaffRequestDetailScreen(
     onDismissConfirmSeatsDialog: () -> Unit = {},
     onConfirmSeats: () -> Unit = {},
     onCheckPendingConfirmResult: () -> Unit = {},
+    onOpenDirectReceiptDialog: () -> Unit = {},
+    onDismissDirectReceiptDialog: () -> Unit = {},
+    onDirectReceiptAmountChange: (String) -> Unit = {},
+    onDirectReceiptMethodChange: (String) -> Unit = {},
+    onDirectReceiptReferenceChange: (String) -> Unit = {},
+    onDirectReceiptReceivedAtChange: (String) -> Unit = {},
+    onSubmitDirectReceipt: () -> Unit = {},
+    onCheckPendingDirectReceiptResult: () -> Unit = {},
 ) {
     LuggageReviewDialog(
         state = state.reviewDialog,
@@ -91,6 +100,17 @@ fun StaffRequestDetailScreen(
             onDismiss = onDismissConfirmSeatsDialog,
         )
     }
+
+    RecordReceiptDialog(
+        state = state.receiptDialog,
+        onDismiss = onDismissDirectReceiptDialog,
+        onAmountChange = onDirectReceiptAmountChange,
+        onMethodChange = onDirectReceiptMethodChange,
+        onReferenceChange = onDirectReceiptReferenceChange,
+        onReceivedAtChange = onDirectReceiptReceivedAtChange,
+        onSubmit = onSubmitDirectReceipt,
+        onCheckPendingResult = onCheckPendingDirectReceiptResult,
+    )
 
     Scaffold(
         topBar = {
@@ -371,6 +391,17 @@ fun StaffRequestDetailScreen(
                             }
                         }
                     }
+                }
+            }
+
+            if (detail.myPermissions.canReceiveMoney) {
+                OutlinedButton(
+                    onClick = onOpenDirectReceiptDialog,
+                    enabled = state.canOpenDirectReceipt,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Text("Ghi thu tiền trực tiếp")
                 }
             }
 
