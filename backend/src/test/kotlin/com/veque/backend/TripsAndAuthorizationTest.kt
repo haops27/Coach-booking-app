@@ -54,7 +54,13 @@ class TripValidationUnitTest {
     fun validatesOptionalStaffStatusFilter() {
         assertEquals(null, TripValidation.validateOptionalStatus(null))
         assertEquals("OPEN", TripValidation.validateOptionalStatus("open"))
+        assertEquals(422, assertFailsWith<ApiException> { TripValidation.validateOptionalStatus("FULL") }.status)
         assertEquals(422, assertFailsWith<ApiException> { TripValidation.validateOptionalStatus("INVALID") }.status)
+
+        assertEquals(null, TripValidation.validateStaffTripFilter(null))
+        assertEquals("OPEN", TripValidation.validateStaffTripFilter("open"))
+        assertEquals("FULL", TripValidation.validateStaffTripFilter("full"))
+        assertEquals(422, assertFailsWith<ApiException> { TripValidation.validateStaffTripFilter("INVALID") }.status)
     }
 }
 

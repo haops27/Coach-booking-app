@@ -17,7 +17,7 @@ class StaffTripService(
     private val json = Json { ignoreUnknownKeys = true }
 
     fun listTrips(authSubject: String, statusRaw: String?): StaffTripsResponse {
-        val statusFilter = TripValidation.validateOptionalStatus(statusRaw)
+        val statusFilter = TripValidation.validateStaffTripFilter(statusRaw)
         return transactions.run(Connection.TRANSACTION_READ_COMMITTED) { connection ->
             val userId = findActiveUserIdBySubject(connection, authSubject)
             val assignments = authorizationPolicy.requireStaffScope(connection, userId)
@@ -42,9 +42,21 @@ class StaffTripService(
             }
 
             val whereParts = mutableListOf("(${clauses.joinToString(" OR ")})")
-            if (statusFilter != null) {
-                whereParts += "t.status = ?"
-                params += statusFilter
+            val havingClause = when (statusFilter) {
+                "FULL" -> {
+                    whereParts += "t.status = 'OPEN'"
+                    "HAVING GREATEST(t.sellable_capacity - COALESCE(SUM(sa.seat_count), 0), 0) = 0"
+                }
+                "OPEN" -> {
+                    whereParts += "t.status = 'OPEN'"
+                    "HAVING GREATEST(t.sellable_capacity - COALESCE(SUM(sa.seat_count), 0), 0) > 0"
+                }
+                null -> ""
+                else -> {
+                    whereParts += "t.status = ?"
+                    params += statusFilter
+                    ""
+                }
             }
 
             val sql = """
@@ -63,6 +75,7 @@ class StaffTripService(
                 LEFT JOIN seat_allocations sa ON sa.trip_id = t.id AND sa.status IN ('ACTIVE', 'CONSUMED')
                 WHERE ${whereParts.joinToString(" AND ")}
                 GROUP BY t.id, o.name, lo.name, ld.name
+                $havingClause
                 ORDER BY t.departure_at ASC, t.code ASC
             """.trimIndent()
 
