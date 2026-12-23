@@ -155,7 +155,7 @@ fun AppNavHost() {
             CustomerRoleScaffold(currentRoute, navigateTab) { padding ->
                 TripSearchScreen(
                     state = state,
-                    greetingBadge = if (principal == null) "Chế độ công khai" else "Xin chào, ${principal!!.displayName}",
+                    greetingBadge = principal?.let { "Xin chào, ${it.displayName}" },
                     isLoggedIn = principal != null,
                     hasStaffRole = !profile?.staffAssignments.isNullOrEmpty(),
                     onRetryLocations = vm::loadLocations,

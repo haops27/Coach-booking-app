@@ -62,7 +62,7 @@ class AuthAndTripsUiTest {
                         selectedDestinationId = "loc-2",
                         selectedDate = LocalDate.of(2027, 2, 4),
                     ),
-                    greetingBadge = "Chế độ công khai",
+                    greetingBadge = null,
                     isLoggedIn = false,
                     hasStaffRole = false,
                     onRetryLocations = {},
