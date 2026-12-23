@@ -39,7 +39,7 @@ class AuthAndTripsUiTest {
                     onSubmit = { error("Must not submit while loading") },
                     onNavigateRegister = {},
                     onBack = {},
-                    onLoginSuccess = {},
+                    onLoginSuccess = { _ -> },
                 )
             }
         }
@@ -74,7 +74,6 @@ class AuthAndTripsUiTest {
                     onQuickLogin = {},
                     onQuickRegister = {},
                     onSwitchToStaff = {},
-                    onOpenHealthCheck = {},
                 )
             }
         }
@@ -172,7 +171,6 @@ class AuthAndTripsUiTest {
                     onPhoneChange = {},
                     onSave = {},
                     onSwitchToStaff = {},
-                    onOpenHealthCheck = {},
                     onRequestLogout = {},
                     onDismissLogout = {},
                     onConfirmLogout = {},

@@ -63,7 +63,6 @@ fun TripSearchScreen(
     onQuickLogin: () -> Unit,
     onQuickRegister: () -> Unit,
     onSwitchToStaff: () -> Unit,
-    onOpenHealthCheck: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
@@ -248,14 +247,6 @@ fun TripSearchScreen(
             ) {
                 Text("Chuyển sang giao diện Nhà xe")
             }
-        }
-
-        OutlinedButton(
-            onClick = onOpenHealthCheck,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            shape = RoundedCornerShape(10.dp),
-        ) {
-            Text("Kiểm tra kết nối máy chủ (/health)")
         }
     }
 }

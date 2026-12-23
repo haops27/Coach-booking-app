@@ -347,7 +347,6 @@ class ChangeAndRefundUiTest {
                     onReviewNoteChange = {},
                     onSubmitReviewClaim = {},
                     onCheckPendingReviewResult = {},
-                    onSwitchToCustomerMode = {},
                     bottomBar = {},
                 )
             }

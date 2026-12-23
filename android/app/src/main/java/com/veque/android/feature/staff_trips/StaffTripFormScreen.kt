@@ -56,7 +56,6 @@ fun StaffTripFormScreen(
     state: StaffTripFormUiState,
     onBack: () -> Unit,
     onRetryLoad: () -> Unit,
-    onSwitchToCustomerMode: () -> Unit,
     onSelectOperator: (String) -> Unit,
     onSelectRoute: (String) -> Unit,
     onCodeChange: (String) -> Unit,
@@ -125,15 +124,8 @@ fun StaffTripFormScreen(
                 )
                 EmptyState(
                     title = "Không có quyền quản lý chuyến",
-                    description = "Dữ liệu trên biểu mẫu đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe hoặc quay về chế độ Hành khách.",
+                    description = "Dữ liệu trên biểu mẫu đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe.",
                 )
-                Button(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Chuyển về chế độ Hành khách")
-                }
             }
             return@Scaffold
         }
@@ -641,7 +633,6 @@ private fun StaffTripFormCreatePreview() {
             ),
             onBack = {},
             onRetryLoad = {},
-            onSwitchToCustomerMode = {},
             onSelectOperator = {},
             onSelectRoute = {},
             onCodeChange = {},
@@ -710,7 +701,6 @@ private fun StaffTripFormEditPreview() {
             ),
             onBack = {},
             onRetryLoad = {},
-            onSwitchToCustomerMode = {},
             onSelectOperator = {},
             onSelectRoute = {},
             onCodeChange = {},

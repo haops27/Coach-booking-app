@@ -39,10 +39,10 @@ fun LoginScreen(
     onSubmit: () -> Unit,
     onNavigateRegister: () -> Unit,
     onBack: () -> Unit,
-    onLoginSuccess: () -> Unit,
+    onLoginSuccess: (isStaff: Boolean) -> Unit,
 ) {
     LaunchedEffect(state.succeeded) {
-        if (state.succeeded) onLoginSuccess()
+        if (state.succeeded) onLoginSuccess(state.isStaffAccount)
     }
 
     Scaffold(

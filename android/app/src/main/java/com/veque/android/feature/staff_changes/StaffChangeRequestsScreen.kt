@@ -57,7 +57,6 @@ fun StaffChangeRequestsScreen(
     onSelectStatus: (String?) -> Unit,
     onResetFilters: () -> Unit,
     onOpenDetail: (String) -> Unit,
-    onSwitchToCustomerMode: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
 ) {
     Scaffold(
@@ -94,13 +93,6 @@ fun StaffChangeRequestsScreen(
                 ErrorBanner(
                     message = state.error ?: "Bạn không còn quyền truy cập hàng đợi đổi/hủy của chuyến này.",
                 )
-                OutlinedButton(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Về chế độ hành khách")
-                }
                 return@Scaffold
             }
 
