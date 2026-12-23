@@ -73,6 +73,7 @@ const val ROUTE_STAFF_GRAPH = STAFF_GRAPH_ROUTE
 const val ROUTE_FOUNDATION = "foundation"
 
 private const val KEY_REFRESH_BOOKING_DETAIL = "refresh_detail"
+private const val KEY_REFRESH_BOOKINGS = "refresh_bookings"
 
 fun tripsListRoute(originId: String, destinationId: String, dateIso: String): String =
     "trips/list?originId=${Uri.encode(originId)}&destinationId=${Uri.encode(destinationId)}&date=${Uri.encode(dateIso)}"
@@ -209,13 +210,24 @@ fun AppNavHost() {
             }
         }
 
-        composable(ROUTE_MY_BOOKINGS) {
+        composable(ROUTE_MY_BOOKINGS) { entry ->
             val vm: MyBookingsViewModel = hiltViewModel()
             val state by vm.state.collectAsStateWithLifecycle()
+            val shouldRefreshBookings by entry.savedStateHandle
+                .getStateFlow(KEY_REFRESH_BOOKINGS, false)
+                .collectAsStateWithLifecycle()
             LaunchedEffect(principal?.authSubject) {
                 vm.clearForSessionChange()
                 if (principal != null) {
                     vm.load()
+                }
+            }
+            LaunchedEffect(shouldRefreshBookings, principal?.authSubject) {
+                if (shouldRefreshBookings) {
+                    entry.savedStateHandle[KEY_REFRESH_BOOKINGS] = false
+                    if (principal != null) {
+                        vm.refresh()
+                    }
                 }
             }
             CustomerRoleScaffold(currentRoute, navigateTab) { padding ->
@@ -335,13 +347,24 @@ fun AppNavHost() {
                 .getStateFlow(KEY_REFRESH_BOOKING_DETAIL, false)
                 .collectAsStateWithLifecycle()
 
-            LaunchedEffect(bookingId) {
-                if (bookingId.isNotBlank()) vm.load(bookingId)
+            LaunchedEffect(bookingId, principal?.authSubject) {
+                vm.clearForSessionChange()
+                if (bookingId.isNotBlank() && principal != null) {
+                    vm.load(bookingId)
+                }
             }
             LaunchedEffect(shouldRefresh) {
-                if (shouldRefresh && bookingId.isNotBlank()) {
+                if (shouldRefresh && bookingId.isNotBlank() && principal != null) {
                     entry.savedStateHandle[KEY_REFRESH_BOOKING_DETAIL] = false
                     vm.load(bookingId)
+                }
+            }
+            LaunchedEffect(state.notifyRefreshBookingsEvent) {
+                if (state.notifyRefreshBookingsEvent) {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_BOOKINGS, true)
+                    vm.consumeRefreshBookingsEvent()
                 }
             }
             BookingDetailScreen(
@@ -358,6 +381,14 @@ fun AppNavHost() {
                 onSubmitRequestQuoteEdit = { vm.submitRequestQuoteEdit() },
                 onToggleQuoteHistory = vm::toggleQuoteHistory,
                 onCheckPendingResult = vm::checkPendingResult,
+                onOpenPaymentClaimDialog = vm::openPaymentClaimDialog,
+                onDismissPaymentClaimDialog = vm::dismissPaymentClaimDialog,
+                onRetryLoadPayments = vm::retryLoadPayments,
+                onPaymentClaimAmountChange = vm::onPaymentClaimAmountChange,
+                onPaymentClaimPaidAtChange = vm::onPaymentClaimPaidAtChange,
+                onPaymentClaimReferenceChange = vm::onPaymentClaimReferenceChange,
+                onSubmitPaymentClaim = { vm.submitPaymentClaim() },
+                onCheckPendingPaymentClaim = vm::checkPendingPaymentClaim,
             )
         }
 

@@ -199,7 +199,7 @@ private fun BookingSummaryCard(
     val stackVertically = LocalDensity.current.fontScale >= 1.3f
     val bookingPres = bookingStatusPresentation(item.status, item.confirmationCode)
     val luggagePres = luggageStatusPresentation(item.luggageStatus)
-    val isConfirmedSeat = item.status == "CONFIRMED" && !item.confirmationCode.isNullOrBlank()
+    val isConfirmedSeat = item.status == "CONFIRMED"
 
     Surface(
         onClick = onClick,
@@ -230,12 +230,27 @@ private fun BookingSummaryCard(
             }
 
             if (isConfirmedSeat) {
-                Text(
-                    text = "Mã xác nhận chỗ: ${item.confirmationCode}",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = VeQueThemeTokens.semantic.successFg,
-                    fontWeight = FontWeight.Bold,
-                )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    color = VeQueThemeTokens.semantic.successBg,
+                    border = BorderStroke(1.dp, VeQueThemeTokens.semantic.successFg),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        StatusBadge(label = "Vé / Chỗ đã xác nhận", tone = BadgeTone.SUCCESS)
+                        item.confirmationCode?.takeIf { it.isNotBlank() }?.let { code ->
+                            Text(
+                                text = "Mã xác nhận chỗ: $code",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = VeQueThemeTokens.semantic.successFg,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
             } else if (item.status in setOf("PENDING_REVIEW", "NEEDS_EDIT", "WAITING_CUSTOMER", "WAITING_CONFIRMATION")) {
                 Text(
                     text = "Yêu cầu chưa giữ chỗ · chưa phải vé",
@@ -263,9 +278,16 @@ private fun BookingSummaryCard(
             HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
 
             val moneyText = if (item.moneySummary.dueVnd > 0L) {
-                "Còn lại: ${VeQueFormatters.formatVnd(item.moneySummary.remainingVnd)}"
+                "Còn phải trả: ${VeQueFormatters.formatVnd(item.moneySummary.remainingVnd.coerceAtLeast(0L))}"
             } else {
                 "Tiền: Chưa chốt"
+            }
+            if (item.moneySummary.pendingClaimVnd > 0L) {
+                Text(
+                    text = "Chờ kiểm tra tự khai: ${VeQueFormatters.formatVnd(item.moneySummary.pendingClaimVnd)} (chưa cộng vào thực nhận)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VeQueThemeTokens.semantic.warningFg,
+                )
             }
             if (stackVertically) {
                 StatusBadge(label = luggagePres.label, tone = luggagePres.tone)

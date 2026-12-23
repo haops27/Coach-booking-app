@@ -26,6 +26,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,10 @@ import com.veque.android.core.ui.VeQueTextField
 import com.veque.android.core.ui.VeQueTheme
 import com.veque.android.core.ui.VeQueThemeTokens
 import com.veque.android.core.ui.WarningBanner
+import com.veque.android.feature.payments.BookingPaymentsDto
+import com.veque.android.feature.payments.PaymentClaimDialog
+import com.veque.android.feature.payments.PaymentClaimDto
+import com.veque.android.feature.payments.PaymentReceiptDto
 import com.veque.android.feature.trips.TripStopDto
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -66,8 +71,30 @@ fun BookingDetailScreen(
     onSubmitRequestQuoteEdit: () -> Unit,
     onToggleQuoteHistory: () -> Unit,
     onCheckPendingResult: () -> Unit,
+    onOpenPaymentClaimDialog: () -> Unit = {},
+    onDismissPaymentClaimDialog: () -> Unit = {},
+    onRetryLoadPayments: () -> Unit = {},
+    onPaymentClaimAmountChange: (String) -> Unit = {},
+    onPaymentClaimPaidAtChange: (String) -> Unit = {},
+    onPaymentClaimReferenceChange: (String) -> Unit = {},
+    onSubmitPaymentClaim: () -> Unit = {},
+    onCheckPendingPaymentClaim: () -> Unit = {},
 ) {
     val detail = state.detail
+
+    if (state.paymentClaim.isOpen) {
+        PaymentClaimDialog(
+            state = state.paymentClaim,
+            isOffline = state.isOffline,
+            onDismiss = onDismissPaymentClaimDialog,
+            onRetryLoadPayments = onRetryLoadPayments,
+            onClaimedVndChange = onPaymentClaimAmountChange,
+            onClaimedPaidAtChange = onPaymentClaimPaidAtChange,
+            onReferenceTextChange = onPaymentClaimReferenceChange,
+            onSubmit = onSubmitPaymentClaim,
+            onCheckPendingResult = onCheckPendingPaymentClaim,
+        )
+    }
 
     if (state.showAcceptDialog && detail?.currentQuote != null) {
         val quote = detail.currentQuote
@@ -227,6 +254,22 @@ fun BookingDetailScreen(
                 )
             }
 
+            if (!state.paymentClaim.isOpen &&
+                (state.paymentClaim.sendState == SendState.UNKNOWN || state.paymentClaim.pendingOperation != null)
+            ) {
+                SendStateBanner(
+                    sendState = state.paymentClaim.sendState,
+                    errorMessage = state.paymentClaim.submitError,
+                    onCheckResult = onCheckPendingPaymentClaim,
+                    onRetry = null,
+                )
+            }
+
+            // 0. Confirmed ticket card — STRICTLY shown only when status == CONFIRMED (U12, AND02, AT03, AT04)
+            if (detail.status == "CONFIRMED") {
+                ConfirmedTicketCard(detail = detail)
+            }
+
             // 1. 4 independent statuses
             FourStatusPanel(
                 bookingStatus = detail.status,
@@ -235,15 +278,34 @@ fun BookingDetailScreen(
                 moneySummary = detail.moneySummary,
                 isOffline = state.isOffline,
                 fetchedAtMillis = state.fetchedAt?.toEpochMilli(),
-                hasPendingReconcile = state.pendingOperation != null,
-                confirmationCode = detail.confirmationCode,
+                hasPendingReconcile = state.pendingOperation != null || state.paymentClaim.pendingOperation != null,
+                confirmationCode = if (detail.status == "CONFIRMED") detail.confirmationCode else null,
             )
 
-            // Banner for WAITING_CONFIRMATION
+            // Banner for WAITING_CONFIRMATION — explicitly NOT a ticket yet
             if (detail.status == "WAITING_CONFIRMATION") {
                 InfoBanner(
-                    "Đã đồng ý báo giá — chưa phải vé. Chờ nhà xe kiểm tra điều kiện và xác nhận chỗ.",
+                    "Đã đồng ý báo giá — chưa phải vé và chưa giữ chỗ. Chờ nhà xe kiểm tra điều kiện và xác nhận chỗ.",
                 )
+            }
+
+            // 1b. 5-metric Money Summary + Payment Claims + Verified Receipts (U11, U12, AT03, AT04)
+            val showMoneySection = detail.moneySummary.dueVnd > 0L ||
+                detail.moneySummary.netFundsVnd > 0L ||
+                detail.moneySummary.pendingClaimVnd > 0L ||
+                detail.paymentClaims.isNotEmpty() ||
+                detail.paymentReceipts.isNotEmpty() ||
+                detail.status in BookingDetailUiState.PAYMENT_CLAIM_ELIGIBLE_STATUSES
+            if (showMoneySection) {
+                MoneySummaryFiveCard(
+                    moneySummary = detail.moneySummary,
+                    remainingLabel = resolveRemainingMoneyLabel(detail, state.paymentClaim.payments),
+                    showClaimAction = detail.status in BookingDetailUiState.PAYMENT_CLAIM_ELIGIBLE_STATUSES,
+                    canOpenClaimAction = state.canOpenPaymentClaim,
+                    onOpenPaymentClaimDialog = onOpenPaymentClaimDialog,
+                )
+                PaymentClaimsSection(claims = detail.paymentClaims)
+                PaymentReceiptsSection(receipts = detail.paymentReceipts)
             }
 
             // 2. Trip, stops & passengers
@@ -489,6 +551,344 @@ private fun DetailCard(
     }
 }
 
+internal fun resolveRemainingMoneyLabel(
+    detail: BookingDetailDto,
+    payments: BookingPaymentsDto?,
+): String {
+    val quoteAllowsCash = (detail.currentQuote?.termsSnapshot?.get("paymentMethods") as? JsonArray)
+        ?.any { (it as? JsonPrimitive)?.contentOrNull == "CASH" } == true
+    val allowCash = payments?.allowCashOnBoard ?: quoteAllowsCash
+    val prepayZero = detail.currentQuote?.prepayVnd == 0L || payments?.prepayVnd == 0L
+    val remaining = detail.moneySummary.remainingVnd.coerceAtLeast(0L)
+    return if (remaining > 0L && allowCash && (detail.status == "CONFIRMED" || prepayZero)) {
+        "Còn phải trả khi lên xe"
+    } else {
+        "Còn phải trả"
+    }
+}
+
+@Composable
+internal fun ConfirmedTicketCard(
+    detail: BookingDetailDto,
+    modifier: Modifier = Modifier,
+) {
+    val semantic = VeQueThemeTokens.semantic
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = semantic.successBg,
+        border = BorderStroke(2.dp, semantic.successFg),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            StatusBadge(label = "Vé / Chỗ đã xác nhận", tone = BadgeTone.SUCCESS)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, semantic.successFg),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = "Mã xác nhận chỗ",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = detail.confirmationCode?.takeIf { it.isNotBlank() } ?: "Đã phân bổ chỗ",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = semantic.successFg,
+                    )
+                }
+            }
+            detail.confirmedAt?.takeIf { it.isNotBlank() }?.let { confirmedAt ->
+                Text(
+                    text = "Xác nhận lúc: ${VeQueFormatters.formatIsoDateTimeVn(confirmedAt)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = semantic.successFg,
+                )
+            }
+            Text(
+                text = "${detail.currentRevision.seatCount} chỗ · Chuyến ${detail.trip.code} · Khởi hành ${VeQueFormatters.formatIsoDateTimeVn(detail.trip.departureAt)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = semantic.successFg,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun MoneySummaryFiveCard(
+    moneySummary: MoneySummaryDto,
+    remainingLabel: String,
+    showClaimAction: Boolean,
+    canOpenClaimAction: Boolean,
+    onOpenPaymentClaimDialog: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val stackVertically = LocalDensity.current.fontScale >= 1.3f
+    val semantic = VeQueThemeTokens.semantic
+    val dueVnd = moneySummary.dueVnd.coerceAtLeast(0L)
+    val netFundsVnd = moneySummary.netFundsVnd.coerceAtLeast(0L)
+    val pendingClaimVnd = moneySummary.pendingClaimVnd.coerceAtLeast(0L)
+    val remainingVnd = moneySummary.remainingVnd.coerceAtLeast(0L)
+    val excessVnd = moneySummary.excessVnd.coerceAtLeast(0L)
+
+    DetailCard(title = "Tóm tắt tiền (VND nguyên)") {
+        MoneySummaryRow(
+            label = "Tổng phí đã đồng ý",
+            value = VeQueFormatters.formatVnd(dueVnd),
+            stackVertically = stackVertically,
+        )
+        MoneySummaryRow(
+            label = "Đã nhận hợp lệ",
+            value = VeQueFormatters.formatVnd(netFundsVnd),
+            valueColor = semantic.successFg,
+            stackVertically = stackVertically,
+        )
+        MoneySummaryRow(
+            label = "Chờ kiểm tra tự khai",
+            value = VeQueFormatters.formatVnd(pendingClaimVnd),
+            valueColor = semantic.warningFg,
+            stackVertically = stackVertically,
+        )
+        Text(
+            text = "Khoản tự khai chờ kiểm tra không tự cộng vào số tiền đã nhận hợp lệ.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        HorizontalDivider(color = semantic.borderDefault)
+        MoneySummaryRow(
+            label = remainingLabel,
+            value = VeQueFormatters.formatVnd(remainingVnd),
+            valueColor = if (remainingVnd > 0L) MaterialTheme.colorScheme.primary else semantic.successFg,
+            stackVertically = stackVertically,
+        )
+        if (excessVnd > 0L) {
+            MoneySummaryRow(
+                label = "Tiền thừa cần xử lý",
+                value = VeQueFormatters.formatVnd(excessVnd),
+                valueColor = semantic.warningFg,
+                stackVertically = stackVertically,
+            )
+            InfoBanner(
+                "Đơn đang có khoản tiền thừa ${VeQueFormatters.formatVnd(excessVnd)}. Nhà xe ghi nhận để đối trừ hoặc xử lý hoàn trả theo chính sách.",
+            )
+        }
+        if (showClaimAction) {
+            Button(
+                onClick = onOpenPaymentClaimDialog,
+                enabled = canOpenClaimAction,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Text("Khai báo đã chuyển tiền")
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoneySummaryRow(
+    label: String,
+    value: String,
+    stackVertically: Boolean,
+    valueColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
+) {
+    if (stackVertically) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = valueColor,
+            )
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = valueColor,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun PaymentClaimsSection(
+    claims: List<PaymentClaimDto>,
+) {
+    val stackVertically = LocalDensity.current.fontScale >= 1.3f
+    DetailCard(title = "Khai báo chuyển tiền của bạn (${claims.size})") {
+        if (claims.isEmpty()) {
+            Text(
+                text = "Chưa có khai báo chuyển tiền nào.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            claims.forEach { claim ->
+                val (badgeLabel, badgeTone) = when (claim.status) {
+                    "PENDING" -> "Chờ kiểm tra" to BadgeTone.WARNING
+                    "NEEDS_REVIEW" -> "Cần bổ sung" to BadgeTone.INFO
+                    "MATCHED" -> "Đã đối soát" to BadgeTone.SUCCESS
+                    "REJECTED" -> "Từ chối" to BadgeTone.ERROR
+                    else -> claim.status to BadgeTone.NEUTRAL
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    color = VeQueThemeTokens.semantic.surfaceSubtle,
+                    border = BorderStroke(1.dp, VeQueThemeTokens.semantic.borderDefault),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (stackVertically) {
+                            Text(
+                                text = VeQueFormatters.formatVnd(claim.claimedVnd.coerceAtLeast(0L)),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            StatusBadge(label = badgeLabel, tone = badgeTone)
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = VeQueFormatters.formatVnd(claim.claimedVnd.coerceAtLeast(0L)),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                StatusBadge(label = badgeLabel, tone = badgeTone)
+                            }
+                        }
+                        Text(
+                            text = "Tham chiếu: ${claim.referenceText}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = "Báo chuyển lúc: ${VeQueFormatters.formatIsoDateTimeVn(claim.claimedPaidAt)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        claim.reviewNote?.takeIf { it.isNotBlank() }?.let { note ->
+                            Text(
+                                text = "Ghi chú nhà xe: $note",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (claim.status == "REJECTED") {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PaymentReceiptsSection(
+    receipts: List<PaymentReceiptDto>,
+) {
+    val stackVertically = LocalDensity.current.fontScale >= 1.3f
+    DetailCard(title = "Phiếu thu đã xác nhận thực nhận (${receipts.size})") {
+        if (receipts.isEmpty()) {
+            Text(
+                text = "Nhà xe chưa ghi nhận phiếu thu thực nhận nào.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            receipts.forEach { receipt ->
+                val methodLabel = when (receipt.method) {
+                    "BANK_TRANSFER" -> "Chuyển khoản"
+                    "CASH" -> "Tiền mặt"
+                    else -> receipt.method
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    color = VeQueThemeTokens.semantic.surfaceSubtle,
+                    border = BorderStroke(1.dp, VeQueThemeTokens.semantic.borderDefault),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (stackVertically) {
+                            Text(
+                                text = VeQueFormatters.formatVnd(receipt.amountVnd.coerceAtLeast(0L)),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = VeQueThemeTokens.semantic.successFg,
+                            )
+                            StatusBadge(label = methodLabel, tone = BadgeTone.SUCCESS)
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = VeQueFormatters.formatVnd(receipt.amountVnd.coerceAtLeast(0L)),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = VeQueThemeTokens.semantic.successFg,
+                                )
+                                StatusBadge(label = methodLabel, tone = BadgeTone.SUCCESS)
+                            }
+                        }
+                        Text(
+                            text = "Mã đối chiếu: ${receipt.dedupeReference}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        val confirmer = receipt.confirmedByName?.takeIf { it.isNotBlank() }?.let { " · Xác nhận: $it" }.orEmpty()
+                        Text(
+                            text = "Thực nhận lúc: ${VeQueFormatters.formatIsoDateTimeVn(receipt.receivedAt)}$confirmer",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 private fun formatTermsSummary(terms: JsonObject): List<String> = buildList {
     (terms["payeeName"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }?.let {
         add("Người nhận: $it")
@@ -665,5 +1065,107 @@ private fun BookingDetailScreenPreview() {
             onToggleQuoteHistory = {},
             onCheckPendingResult = {},
         )
+    }
+}
+
+@Preview(name = "Confirmed Ticket + 5-Metric Money 100%", widthDp = 360, fontScale = 1.0f, showBackground = true)
+@Preview(name = "Confirmed Ticket + 5-Metric Money 150%", widthDp = 360, fontScale = 1.5f, showBackground = true)
+@Composable
+private fun ConfirmedTicketAndMoneyPreview() {
+    val sampleDetail = BookingDetailDto(
+        bookingId = "demo-confirmed-1",
+        code = "VQ-20270202-A1B2C3",
+        status = "CONFIRMED",
+        luggageStatus = "ACCEPTED",
+        quoteStatus = "ACCEPTED",
+        confirmationCode = "CF-20270202-8K2P9Q",
+        rowVersion = 5,
+        trip = BookingTripSnapshotDto(
+            tripId = "demo-trip-1",
+            code = "DEMO-TRIP-1",
+            operatorName = "Nhà xe A",
+            operatorPhone = "0909000111",
+            originName = "TP Hồ Chí Minh",
+            destinationName = "Nghệ An",
+            departureAt = "2027-02-02T01:00:00Z",
+            tripStatus = "OPEN",
+            policyId = "demo-policy-1",
+            childRules = "DEMO",
+            luggageRules = "DEMO",
+            changeCancelRules = "DEMO",
+        ),
+        currentRevision = BookingRevisionDto(
+            revisionId = "rev-1",
+            revisionNo = 1,
+            policyId = "demo-policy-1",
+            pickupStop = TripStopDto("s1", 1, "Bến xe Miền Đông mới", "TP Thủ Đức", true, false),
+            dropoffStop = TripStopDto("s2", 2, "Bến xe Bắc Vinh", "TP Vinh", false, true),
+            contactName = "Nguyễn Thị Hương",
+            contactPhone = "0912345678",
+            seatCount = 2,
+            passengers = listOf(PassengerDto("p1", 1, "Nguyễn Thị Hương", "ADULT", true)),
+            submittedAt = "2026-12-22T08:00:00Z",
+        ),
+        moneySummary = MoneySummaryDto(
+            dueVnd = 200_000L,
+            netFundsVnd = 100_000L,
+            remainingVnd = 100_000L,
+            excessVnd = 0L,
+            pendingClaimVnd = 50_000L,
+        ),
+        nextStepText = "Chỗ đã được xác nhận. Mang theo mã xác nhận khi lên xe.",
+        fetchedAt = "2026-12-22T15:40:00Z",
+        confirmedAt = "2026-12-22T15:38:00Z",
+        paymentClaims = listOf(
+            PaymentClaimDto(
+                claimId = "c1",
+                bookingId = "demo-confirmed-1",
+                claimedVnd = 100_000L,
+                claimedPaidAt = "2026-12-22T15:30:00Z",
+                referenceText = "VCB 221226 DEMO 001",
+                status = "MATCHED",
+                createdAt = "2026-12-22T15:31:00Z",
+            ),
+            PaymentClaimDto(
+                claimId = "c2",
+                bookingId = "demo-confirmed-1",
+                claimedVnd = 50_000L,
+                claimedPaidAt = "2026-12-22T15:35:00Z",
+                referenceText = "VCB 221226 DEMO 002",
+                status = "NEEDS_REVIEW",
+                reviewNote = "Chưa thấy tiền vào sao kê, đề nghị kiểm tra lại mã.",
+                createdAt = "2026-12-22T15:36:00Z",
+            ),
+        ),
+        paymentReceipts = listOf(
+            PaymentReceiptDto(
+                receiptId = "r1",
+                bookingId = "demo-confirmed-1",
+                claimId = "c1",
+                amountVnd = 100_000L,
+                method = "BANK_TRANSFER",
+                dedupeReference = "VCB 221226 DEMO 001",
+                receivedAt = "2026-12-22T15:30:00Z",
+                confirmedByName = "Nhân viên A",
+                createdAt = "2026-12-22T15:34:00Z",
+            ),
+        ),
+    )
+    VeQueTheme {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ConfirmedTicketCard(detail = sampleDetail)
+            MoneySummaryFiveCard(
+                moneySummary = sampleDetail.moneySummary,
+                remainingLabel = "Còn phải trả khi lên xe",
+                showClaimAction = true,
+                canOpenClaimAction = true,
+                onOpenPaymentClaimDialog = {},
+            )
+            PaymentClaimsSection(claims = sampleDetail.paymentClaims)
+            PaymentReceiptsSection(receipts = sampleDetail.paymentReceipts)
+        }
     }
 }

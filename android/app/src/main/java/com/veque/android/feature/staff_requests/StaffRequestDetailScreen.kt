@@ -67,6 +67,10 @@ fun StaffRequestDetailScreen(
     onSubmitReview: () -> Unit,
     onOpenQuoteBuilder: (String) -> Unit,
     onCheckPendingResult: () -> Unit,
+    onOpenConfirmSeatsDialog: () -> Unit = {},
+    onDismissConfirmSeatsDialog: () -> Unit = {},
+    onConfirmSeats: () -> Unit = {},
+    onCheckPendingConfirmResult: () -> Unit = {},
 ) {
     LuggageReviewDialog(
         state = state.reviewDialog,
@@ -79,6 +83,14 @@ fun StaffRequestDetailScreen(
         onSubmit = onSubmitReview,
         onDismiss = onDismissReviewDialog,
     )
+
+    if (state.showConfirmSeatsDialog && state.detail != null) {
+        ConfirmSeatsDialog(
+            detail = state.detail,
+            onConfirm = onConfirmSeats,
+            onDismiss = onDismissConfirmSeatsDialog,
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -182,7 +194,46 @@ fun StaffRequestDetailScreen(
                 )
             }
 
-            InfoBanner("Duyệt ở bước này chưa phân bổ chỗ. Sức chứa chuyến chỉ giảm khi xác nhận chỗ nguyên tử ở bước sau.")
+            if (detail.status == "CONFIRMED") {
+                val semantic = VeQueThemeTokens.semantic
+                val availableAfterConfirm = (detail.tripSellableCapacity - detail.tripConfirmedSeats).coerceAtLeast(0)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = semantic.successBg,
+                    border = BorderStroke(2.dp, semantic.successFg),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        StatusBadge(label = "Đã xác nhận chỗ (CONFIRMED)", tone = BadgeTone.SUCCESS)
+                        detail.confirmationCode?.takeIf { it.isNotBlank() }?.let { code ->
+                            Text(
+                                text = "Mã xác nhận chỗ: $code",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = semantic.successFg,
+                            )
+                        }
+                        detail.confirmedAt?.takeIf { it.isNotBlank() }?.let { confirmedAt ->
+                            Text(
+                                text = "Xác nhận lúc: ${VeQueFormatters.formatIsoDateTimeVn(confirmedAt)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = semantic.successFg,
+                            )
+                        }
+                        Text(
+                            text = "Sức chứa chuyến cập nhật: ${detail.tripConfirmedSeats}/${detail.tripSellableCapacity} chỗ đã xác nhận (còn $availableAfterConfirm chỗ).",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = semantic.successFg,
+                        )
+                    }
+                }
+            } else {
+                InfoBanner("Duyệt ở bước này chưa phân bổ chỗ. Sức chứa chuyến chỉ giảm khi xác nhận chỗ nguyên tử ở bước N06/N07.")
+            }
 
             if (!detail.myPermissions.canReview) {
                 WarningBanner("Tài khoản nhân viên hiện không có quyền duyệt yêu cầu (canReview = false). Nút duyệt và lập báo giá đã được khóa.")
@@ -195,9 +246,27 @@ fun StaffRequestDetailScreen(
                 moneySummary = detail.moneySummary,
                 isOffline = false,
                 fetchedAtMillis = VeQueFormatters.parseIsoInstant(detail.fetchedAt)?.toEpochMilli(),
-                hasPendingReconcile = state.pendingOperation != null,
-                confirmationCode = detail.confirmationCode,
+                hasPendingReconcile = state.pendingOperation != null || state.pendingConfirmOperation != null,
+                confirmationCode = if (detail.status == "CONFIRMED") detail.confirmationCode else null,
             )
+
+            // Checklist N07 & atomic seat confirmation (N06, N07, SD11)
+            if (detail.status == "WAITING_CONFIRMATION" ||
+                detail.confirmationChecklist != null ||
+                state.confirmError != null ||
+                state.pendingConfirmOperation != null
+            ) {
+                ConfirmationChecklistCard(
+                    checklist = detail.confirmationChecklist,
+                    bookingStatus = detail.status,
+                    canConfirmSeatsPermission = detail.myPermissions.canConfirmSeats,
+                    canOpenConfirmSeats = state.canOpenConfirmSeats,
+                    confirmSendState = state.confirmSendState,
+                    confirmError = state.confirmError,
+                    onOpenConfirmSeatsDialog = onOpenConfirmSeatsDialog,
+                    onCheckPendingConfirmResult = onCheckPendingConfirmResult,
+                )
+            }
 
             // Trip capacity & customer contact
             StaffDetailCard(title = "Chuyến xe, Sức chứa & Liên hệ khách") {

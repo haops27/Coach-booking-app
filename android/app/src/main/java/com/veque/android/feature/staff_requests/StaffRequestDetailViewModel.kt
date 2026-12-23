@@ -8,6 +8,7 @@ import com.veque.android.core.network.AppError
 import com.veque.android.core.operation.OperationCoordinator
 import com.veque.android.core.operation.OperationOutcome
 import com.veque.android.core.operation.SendState
+import com.veque.android.core.ui.VeQueFormatters
 import com.veque.android.feature.booking.PendingOperationMatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
+import java.util.Optional
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -67,6 +69,12 @@ data class StaffRequestDetailUiState(
     val actionError: String? = null,
     val pendingOperation: PendingOperationEntity? = null,
     val reviewDialog: ReviewDialogState = ReviewDialogState(),
+    val showConfirmSeatsDialog: Boolean = false,
+    val confirmSendState: SendState = SendState.NOT_SENT,
+    val confirmError: String? = null,
+    val confirmErrorCode: String? = null,
+    val pendingConfirmOperation: PendingOperationEntity? = null,
+    val notifyRefreshStaffRequestsEvent: Boolean = false,
 ) {
     val canOpenReview: Boolean
         get() {
@@ -84,7 +92,20 @@ data class StaffRequestDetailUiState(
                 d.status in QUOTABLE_STATUSES &&
                 hasAcceptedReviewForCurrentRevision &&
                 sendState != SendState.SENDING &&
-                sendState != SendState.UNKNOWN
+                sendState != SendState.UNKNOWN &&
+                confirmSendState != SendState.SENDING &&
+                confirmSendState != SendState.UNKNOWN
+        }
+
+    val canOpenConfirmSeats: Boolean
+        get() {
+            val d = detail ?: return false
+            return d.myPermissions.canConfirmSeats &&
+                d.status == "WAITING_CONFIRMATION" &&
+                d.currentQuote != null &&
+                sendState != SendState.SENDING &&
+                confirmSendState != SendState.SENDING &&
+                confirmSendState != SendState.UNKNOWN
         }
 
     val hasAcceptedReviewForCurrentRevision: Boolean
@@ -105,22 +126,27 @@ class StaffRequestDetailViewModel internal constructor(
     private val requestGateway: StaffRequestGateway,
     private val listPendingOps: suspend () -> List<PendingOperationEntity>,
     private val reconcilePendingOp: suspend (PendingOperationEntity) -> OperationOutcome<StaffBookingDetailDto?>,
+    private val seatConfirmGateway: StaffSeatConfirmGateway? = null,
 ) : ViewModel() {
 
     @Inject
     constructor(
         requestGateway: StaffRequestGateway,
         operationLookup: StaffOperationLookup,
+        seatConfirmGateway: Optional<StaffSeatConfirmGateway>,
     ) : this(
         requestGateway = requestGateway,
         listPendingOps = operationLookup::listPendingOperations,
         reconcilePendingOp = operationLookup::reconcileStaffDetail,
+        seatConfirmGateway = seatConfirmGateway.orElse(null),
     )
 
     private val _state = MutableStateFlow(StaffRequestDetailUiState())
     val state: StateFlow<StaffRequestDetailUiState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
+    private var reviewJob: Job? = null
+    private var confirmJob: Job? = null
 
     fun load(bookingId: String, preserveActionError: Boolean = false) {
         if (bookingId.isBlank()) return
@@ -132,11 +158,18 @@ class StaffRequestDetailViewModel internal constructor(
                 error = null,
                 permissionRevoked = false,
                 actionError = if (preserveActionError) it.actionError else null,
+                confirmError = if (preserveActionError) it.confirmError else null,
+                confirmErrorCode = if (preserveActionError) it.confirmErrorCode else null,
             )
         }
         loadJob = viewModelScope.launch {
             val pending = listPendingOps().firstOrNull {
                 it.operationType == OP_REVIEW_BOOKING &&
+                    it.sendState == SendState.UNKNOWN.name &&
+                    PendingOperationMatcher.matchesBookingId(it, bookingId)
+            }
+            val pendingConfirm = (seatConfirmGateway?.listPendingOperations() ?: listPendingOps()).firstOrNull {
+                it.operationType == OP_CONFIRM_BOOKING_SEATS &&
                     it.sendState == SendState.UNKNOWN.name &&
                     PendingOperationMatcher.matchesBookingId(it, bookingId)
             }
@@ -147,6 +180,12 @@ class StaffRequestDetailViewModel internal constructor(
                         preserveActionError && cur.actionError != null -> SendState.FAILED
                         else -> SendState.NOT_SENT
                     }
+                    val nextConfirmSendState = when {
+                        pendingConfirm != null -> SendState.UNKNOWN
+                        preserveActionError && cur.confirmError != null -> SendState.FAILED
+                        cur.confirmSendState == SendState.SYNCED -> SendState.SYNCED
+                        else -> SendState.NOT_SENT
+                    }
                     cur.copy(
                         loading = false,
                         detail = result.data,
@@ -154,6 +193,8 @@ class StaffRequestDetailViewModel internal constructor(
                         permissionRevoked = false,
                         pendingOperation = pending,
                         sendState = nextSendState,
+                        pendingConfirmOperation = pendingConfirm,
+                        confirmSendState = nextConfirmSendState,
                     )
                 }
                 is ApiResult.Failure -> {
@@ -165,6 +206,9 @@ class StaffRequestDetailViewModel internal constructor(
                             permissionRevoked = isForbidden,
                             error = result.error.message,
                             pendingOperation = if (isForbidden) null else pending,
+                            pendingConfirmOperation = if (isForbidden) null else pendingConfirm,
+                            showConfirmSeatsDialog = if (isForbidden) false else it.showConfirmSeatsDialog,
+                            reviewDialog = if (isForbidden) ReviewDialogState(visible = false) else it.reviewDialog,
                         )
                     }
                 }
@@ -180,7 +224,16 @@ class StaffRequestDetailViewModel internal constructor(
 
     fun clearForSessionChange() {
         loadJob?.cancel()
+        reviewJob?.cancel()
+        confirmJob?.cancel()
+        loadJob = null
+        reviewJob = null
+        confirmJob = null
         _state.value = StaffRequestDetailUiState()
+    }
+
+    fun consumeRefreshStaffRequestsEvent() {
+        _state.update { it.copy(notifyRefreshStaffRequestsEvent = false) }
     }
 
     fun openReviewDialog() {
@@ -412,7 +465,8 @@ class StaffRequestDetailViewModel internal constructor(
                 reviewDialog = it.reviewDialog.copy(submitError = null),
             )
         }
-        viewModelScope.launch {
+        reviewJob?.cancel()
+        reviewJob = viewModelScope.launch {
             when (val outcome = requestGateway.submitReview(detail.bookingId, request)) {
                 is OperationOutcome.Succeeded -> _state.update {
                     it.copy(
@@ -567,8 +621,237 @@ class StaffRequestDetailViewModel internal constructor(
         }
     }
 
+    fun openConfirmSeatsDialog() {
+        if (!_state.value.canOpenConfirmSeats) return
+        _state.update {
+            it.copy(
+                showConfirmSeatsDialog = true,
+                confirmError = null,
+                confirmErrorCode = null,
+            )
+        }
+    }
+
+    fun dismissConfirmSeatsDialog() {
+        _state.update { it.copy(showConfirmSeatsDialog = false) }
+    }
+
+    fun confirmSeats() {
+        val cur = _state.value
+        val detail = cur.detail ?: return
+        val quote = detail.currentQuote ?: return
+        if (!cur.canOpenConfirmSeats) return
+
+        val gw = seatConfirmGateway
+        if (gw == null) {
+            _state.update {
+                it.copy(
+                    showConfirmSeatsDialog = false,
+                    confirmSendState = SendState.FAILED,
+                    confirmError = "Dịch vụ xác nhận chỗ chưa được cấu hình.",
+                )
+            }
+            return
+        }
+
+        val request = ConfirmSeatsRequest(
+            expectedRevisionId = detail.currentRevision.revisionId,
+            expectedQuoteId = quote.quoteId,
+            expectedRowVersion = detail.rowVersion,
+        )
+
+        _state.update {
+            it.copy(
+                showConfirmSeatsDialog = false,
+                confirmSendState = SendState.SENDING,
+                confirmError = null,
+                confirmErrorCode = null,
+            )
+        }
+
+        confirmJob?.cancel()
+        confirmJob = viewModelScope.launch {
+            when (val outcome = gw.confirmBookingSeats(detail.bookingId, request)) {
+                is OperationOutcome.Succeeded -> {
+                    _state.update {
+                        it.copy(
+                            detail = outcome.data,
+                            confirmSendState = SendState.SYNCED,
+                            pendingConfirmOperation = null,
+                            confirmError = null,
+                            confirmErrorCode = null,
+                            notifyRefreshStaffRequestsEvent = true,
+                        )
+                    }
+                    load(detail.bookingId)
+                }
+                is OperationOutcome.UnknownOutcome -> {
+                    val saved = gw.listPendingOperations()
+                        .firstOrNull { it.clientKey == outcome.clientKey }
+                        ?: PendingOperationEntity(
+                            ownerAuthSubject = "",
+                            clientKey = outcome.clientKey,
+                            operationType = OP_CONFIRM_BOOKING_SEATS,
+                            payloadHash = "",
+                            payloadJson = PendingOperationMatcher.bookingPayloadJson(detail.bookingId),
+                            sendState = SendState.UNKNOWN.name,
+                            lastAttemptAt = System.currentTimeMillis(),
+                        )
+                    _state.update {
+                        it.copy(
+                            confirmSendState = SendState.UNKNOWN,
+                            pendingConfirmOperation = saved,
+                            confirmError = outcome.message,
+                            showConfirmSeatsDialog = false,
+                        )
+                    }
+                }
+                is OperationOutcome.Failed -> {
+                    when (val err = outcome.error) {
+                        is AppError.Forbidden -> _state.update {
+                            it.copy(
+                                detail = null,
+                                permissionRevoked = true,
+                                error = err.message,
+                                confirmSendState = SendState.FAILED,
+                                showConfirmSeatsDialog = false,
+                                reviewDialog = ReviewDialogState(visible = false),
+                                pendingOperation = null,
+                                pendingConfirmOperation = null,
+                            )
+                        }
+                        is AppError.VersionConflict -> {
+                            _state.update {
+                                it.copy(
+                                    confirmSendState = SendState.FAILED,
+                                    confirmError = err.message,
+                                    confirmErrorCode = err.code,
+                                    actionError = err.message,
+                                )
+                            }
+                            if (err.code == "VERSION_CONFLICT") {
+                                load(detail.bookingId, preserveActionError = true)
+                            }
+                        }
+                        is AppError.BusinessRule -> {
+                            val formatted = formatConfirmBusinessError(err, detail.moneySummary.netFundsVnd)
+                            _state.update {
+                                it.copy(
+                                    confirmSendState = SendState.FAILED,
+                                    confirmError = formatted,
+                                    confirmErrorCode = err.code,
+                                )
+                            }
+                        }
+                        else -> _state.update {
+                            it.copy(
+                                confirmSendState = SendState.FAILED,
+                                confirmError = err.message,
+                                confirmErrorCode = null,
+                            )
+                        }
+                    }
+                }
+                OperationOutcome.StaleSession -> _state.update {
+                    it.copy(confirmSendState = SendState.NOT_SENT)
+                }
+            }
+        }
+    }
+
+    fun checkPendingConfirmResult() {
+        val cur = _state.value
+        val pending = cur.pendingConfirmOperation ?: return
+        val gw = seatConfirmGateway ?: return
+        if (cur.confirmSendState == SendState.SENDING) return
+
+        _state.update {
+            it.copy(
+                confirmSendState = SendState.SENDING,
+                confirmError = null,
+                confirmErrorCode = null,
+            )
+        }
+
+        confirmJob?.cancel()
+        confirmJob = viewModelScope.launch {
+            when (val outcome = gw.reconcilePendingOperation(pending)) {
+                is OperationOutcome.Succeeded -> {
+                    val confirmedDetail = outcome.data
+                    if (confirmedDetail != null) {
+                        _state.update {
+                            it.copy(
+                                detail = confirmedDetail,
+                                confirmSendState = SendState.SYNCED,
+                                pendingConfirmOperation = null,
+                                confirmError = null,
+                                confirmErrorCode = null,
+                                notifyRefreshStaffRequestsEvent = true,
+                            )
+                        }
+                        load(confirmedDetail.bookingId)
+                    } else {
+                        _state.update {
+                            it.copy(
+                                confirmSendState = SendState.NOT_SENT,
+                                pendingConfirmOperation = null,
+                                confirmError = "Máy chủ chưa ghi nhận thao tác xác nhận chỗ trước đó. Bạn có thể kiểm tra lại và thực hiện lại.",
+                            )
+                        }
+                    }
+                }
+                is OperationOutcome.UnknownOutcome -> _state.update {
+                    it.copy(confirmSendState = SendState.UNKNOWN, confirmError = outcome.message)
+                }
+                is OperationOutcome.Failed -> {
+                    if (outcome.error is AppError.Forbidden) {
+                        _state.update {
+                            it.copy(
+                                detail = null,
+                                permissionRevoked = true,
+                                error = outcome.error.message,
+                                confirmSendState = SendState.FAILED,
+                                pendingOperation = null,
+                                pendingConfirmOperation = null,
+                                showConfirmSeatsDialog = false,
+                                reviewDialog = ReviewDialogState(visible = false),
+                            )
+                        }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                confirmSendState = SendState.FAILED,
+                                pendingConfirmOperation = null,
+                                confirmError = outcome.error.message,
+                            )
+                        }
+                    }
+                }
+                OperationOutcome.StaleSession -> _state.update {
+                    it.copy(confirmSendState = SendState.NOT_SENT)
+                }
+            }
+        }
+    }
+
+    private fun formatConfirmBusinessError(error: AppError.BusinessRule, netFundsVnd: Long): String =
+        when (error.code) {
+            "INSUFFICIENT_CAPACITY" -> if (netFundsVnd > 0L) {
+                "Chuyến đã hết chỗ trống (${error.message}). Khoản tiền đã thu hợp lệ (${VeQueFormatters.formatVnd(netFundsVnd)}) vẫn được giữ nguyên trên sổ tiền để xử lý đổi chuyến hoặc hoàn tiền (Phase 6)."
+            } else {
+                "Chuyến đã hết chỗ trống (${error.message}). Không thể phân bổ thêm chỗ."
+            }
+            "PREPAY_NOT_MET" -> "Chưa đủ số tiền trả trước hợp lệ (${error.message}). Khai báo tự nhập của khách không tự cộng vào tiền thực nhận."
+            "LUGGAGE_NOT_ACCEPTED" -> "Hành lý chưa được chấp nhận đủ 100% (${error.message}). Vui lòng kiểm tra lại kết quả duyệt hành lý."
+            "QUOTE_NOT_ACCEPTED" -> "Khách chưa đồng ý báo giá hiện hành (${error.message})."
+            "TRIP_NOT_OPEN" -> "Chuyến hiện không ở trạng thái mở bán (${error.message})."
+            "BOOKING_NOT_CONFIRMABLE" -> "Đơn hiện không đủ điều kiện xác nhận chỗ (${error.message})."
+            else -> error.message
+        }
+
     companion object {
         const val OP_REVIEW_BOOKING = "REVIEW_BOOKING"
+        const val OP_CONFIRM_BOOKING_SEATS = "CONFIRM_BOOKING_SEATS"
         private val VALID_OVERALL_DECISIONS = setOf("ACCEPTED", "NEEDS_EDIT", "REJECTED")
         private val VALID_LUGGAGE_DECISIONS = setOf("ACCEPTED", "PARTIAL", "REJECTED")
         private val LUGGAGE_FIELD_REGEX = Regex("""^luggageDecisions\[(\d+)]\.(.+)$""")
