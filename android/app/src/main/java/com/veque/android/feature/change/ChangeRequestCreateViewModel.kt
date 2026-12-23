@@ -140,6 +140,16 @@ class ChangeRequestCreateViewModel internal constructor(
 
                     _state.update { current ->
                         val activeDate = current.candidateDateIso.ifBlank { baseDateIso }
+                        val nextSendState = when {
+                            pending != null -> SendState.UNKNOWN
+                            current.sendState == SendState.UNKNOWN || current.sendState == SendState.FAILED -> SendState.NOT_SENT
+                            else -> current.sendState
+                        }
+                        val nextSubmitError = when {
+                            pending != null -> null
+                            nextSendState == SendState.NOT_SENT -> null
+                            else -> current.submitError
+                        }
                         current.copy(
                             bookingId = bookingId,
                             loading = false,
@@ -150,7 +160,8 @@ class ChangeRequestCreateViewModel internal constructor(
                             baseDepartureDateIso = baseDateIso,
                             candidateDateIso = activeDate,
                             pendingOperation = pending,
-                            sendState = if (pending != null) SendState.UNKNOWN else current.sendState,
+                            sendState = nextSendState,
+                            submitError = nextSubmitError,
                         )
                     }
                     if (_state.value.selectedKind == ChangeRequestCreateUiState.KIND_CHANGE) {

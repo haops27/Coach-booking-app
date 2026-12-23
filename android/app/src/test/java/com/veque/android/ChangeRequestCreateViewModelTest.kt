@@ -262,6 +262,50 @@ class ChangeRequestCreateViewModelTest {
         assertNull(wiped.createdChangeRequest)
     }
 
+    @Test
+    fun reloadResetsUnknownAndFailedSendStateWhenNoPendingOperationRemains() = runTest {
+        val bookingGw = FakeBookingGateway()
+        val tripGw = FakeRescheduleTripGateway()
+        val changeGw = FakeChangeGateway()
+        val vm = ChangeRequestCreateViewModel(bookingGw, tripGw, changeGw)
+
+        vm.load(FakeBookingGateway.BOOKING_ID_CONFIRMED)
+        advanceUntilIdle()
+
+        // 1. Trigger UNKNOWN without persisting a pending operation -> reload must reset UNKNOWN -> NOT_SENT
+        changeGw.nextCreateOutcome = OperationOutcome.UnknownOutcome(
+            clientKey = "ephemeral-unknown-key",
+            operationType = ChangeRequestCreateUiState.OP_CREATE_CHANGE_REQUEST,
+            message = "Mất mạng sau khi gửi.",
+        )
+        vm.onReasonChange("Gia đình thay đổi lịch về quê dịp Tết.")
+        assertTrue(vm.submit())
+        advanceUntilIdle()
+        assertEquals(SendState.UNKNOWN, vm.state.value.sendState)
+
+        // Pending list is empty -> retryLoad() clears stale UNKNOWN
+        vm.retryLoad()
+        advanceUntilIdle()
+        assertEquals(SendState.NOT_SENT, vm.state.value.sendState)
+        assertNull(vm.state.value.pendingOperation)
+        assertNull(vm.state.value.submitError)
+
+        // 2. Trigger FAILED -> retryLoad() resets FAILED -> NOT_SENT and clears submitError
+        changeGw.nextCreateOutcome = OperationOutcome.Failed(
+            AppError.ServerFailure("Máy chủ tạm bận."),
+            "fail-key-1",
+        )
+        assertTrue(vm.submit())
+        advanceUntilIdle()
+        assertEquals(SendState.FAILED, vm.state.value.sendState)
+        assertNotNull(vm.state.value.submitError)
+
+        vm.retryLoad()
+        advanceUntilIdle()
+        assertEquals(SendState.NOT_SENT, vm.state.value.sendState)
+        assertNull(vm.state.value.submitError)
+    }
+
     private class FakeRescheduleTripGateway : TripGateway {
         override suspend fun getLocations(): Pair<ApiResult<CachedTripData<List<LocationDto>>>, AppError?> {
             val items = listOf(

@@ -312,10 +312,12 @@ private fun ChangeRequestCard(
                 request.proposals.forEach { proposal ->
                     val isLatest = latestProposal?.proposalId == proposal.proposalId
                     val canRespond = state.canRespondToProposal(request, proposal)
+                    val canAccept = state.canAcceptProposal(request, proposal)
                     ProposalItemCard(
                         proposal = proposal,
                         isLatest = isLatest,
                         canRespond = canRespond,
+                        canAccept = canAccept,
                         requestStatus = request.status,
                         onAccept = {
                             onOpenRespondDialog(
@@ -354,6 +356,7 @@ private fun ProposalItemCard(
     proposal: ChangeProposalDto,
     isLatest: Boolean,
     canRespond: Boolean,
+    canAccept: Boolean,
     requestStatus: String,
     onAccept: () -> Unit,
     onReject: () -> Unit,
@@ -441,12 +444,18 @@ private fun ProposalItemCard(
 
             if (canRespond) {
                 HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
-                Button(
-                    onClick = onAccept,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Đồng ý phương án")
+                if (canAccept) {
+                    Button(
+                        onClick = onAccept,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Text("Đồng ý phương án")
+                    }
+                } else {
+                    InfoBanner(
+                        message = "Bạn đã đồng ý phương án này. Đang chờ nhà xe chốt xử lý cuối cùng.",
+                    )
                 }
                 OutlinedButton(
                     onClick = onReject,

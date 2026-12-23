@@ -66,6 +66,11 @@ data class ChangeRequestDetailUiState(
             sendState != SendState.UNKNOWN
     }
 
+    fun canAcceptProposal(
+        request: ChangeRequestDetailDto,
+        proposal: ChangeProposalDto,
+    ): Boolean = canRespondToProposal(request, proposal) && proposal.acceptedAt == null
+
     companion object {
         const val ACTION_ACCEPT = "ACCEPT"
         const val ACTION_REJECT = "REJECT"
@@ -143,6 +148,17 @@ class ChangeRequestDetailViewModel internal constructor(
 
                     val fetchedAt = VeQueFormatters.parseIsoInstant(response.fetchedAt)
                     _state.update { current ->
+                        val nextSendState = when {
+                            pending != null -> SendState.UNKNOWN
+                            current.sendState == SendState.UNKNOWN -> SendState.NOT_SENT
+                            !preserveActionError && current.sendState == SendState.FAILED -> SendState.NOT_SENT
+                            else -> current.sendState
+                        }
+                        val nextActionError = when {
+                            pending != null -> null
+                            preserveActionError -> current.actionError
+                            else -> null
+                        }
                         current.copy(
                             bookingId = bookingId,
                             loading = false,
@@ -153,8 +169,8 @@ class ChangeRequestDetailViewModel internal constructor(
                             fetchedAt = fetchedAt ?: current.fetchedAt,
                             error = null,
                             pendingOperation = pending,
-                            sendState = if (pending != null) SendState.UNKNOWN else current.sendState,
-                            actionError = if (preserveActionError) current.actionError else null,
+                            sendState = nextSendState,
+                            actionError = nextActionError,
                         )
                     }
                 }
@@ -191,6 +207,7 @@ class ChangeRequestDetailViewModel internal constructor(
         val req = current.items.firstOrNull { it.changeRequestId == changeRequestId } ?: return
         val prop = req.proposals.firstOrNull { it.proposalId == proposalId } ?: return
         if (!current.canRespondToProposal(req, prop)) return
+        if (action == ChangeRequestDetailUiState.ACTION_ACCEPT && !current.canAcceptProposal(req, prop)) return
 
         _state.update {
             it.copy(
@@ -260,6 +277,9 @@ class ChangeRequestDetailViewModel internal constructor(
         val requestItem = current.items.firstOrNull { it.changeRequestId == changeRequestId } ?: return false
         val proposal = requestItem.proposals.firstOrNull { it.proposalId == proposalId } ?: return false
         if (!current.canRespondToProposal(requestItem, proposal)) return false
+        if (action == ChangeRequestDetailUiState.ACTION_ACCEPT && !current.canAcceptProposal(requestItem, proposal)) {
+            return false
+        }
 
         val gw = changeGateway ?: return false
         val generation = sessionGeneration

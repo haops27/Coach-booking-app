@@ -258,4 +258,112 @@ class ChangeRequestDetailViewModelTest {
         assertFalse(wiped.isResponding)
         assertNull(wiped.pendingOperation)
     }
+
+    @Test
+    fun refreshResetsUnknownAndFailedSendStateWhenNoPendingOperationRemains() = runTest {
+        val gw = FakeChangeGateway()
+        val prop = ChangeProposalDto(
+            proposalId = "prop-1",
+            changeRequestId = "cr-1",
+            versionNo = 1,
+            cancellationFeeVnd = 100_000L,
+            refundEstimateVnd = 300_000L,
+            terms = "Điều khoản",
+            createdAt = "2026-12-23T11:00:00Z",
+        )
+        gw.requestsByBookingId["booking-1"] = mutableListOf(
+            FakeChangeGateway.sampleDetail("cr-1", "booking-1", status = "WAITING_CUSTOMER")
+                .copy(rowVersion = 2, proposals = listOf(prop)),
+        )
+
+        val vm = ChangeRequestDetailViewModel(gw)
+        vm.load("booking-1")
+        advanceUntilIdle()
+
+        // 1. UNKNOWN without remaining pending op -> refresh resets UNKNOWN -> NOT_SENT
+        gw.nextRespondOutcome = OperationOutcome.UnknownOutcome(
+            clientKey = "ephemeral-unknown-resp",
+            operationType = ChangeRequestDetailUiState.OP_RESPOND_CHANGE_PROPOSAL,
+            message = "Mất mạng sau khi gửi.",
+        )
+        assertTrue(vm.respondToProposal("cr-1", "prop-1", ChangeRequestDetailUiState.ACTION_ACCEPT))
+        advanceUntilIdle()
+        assertEquals(SendState.UNKNOWN, vm.state.value.sendState)
+
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(SendState.NOT_SENT, vm.state.value.sendState)
+        assertNull(vm.state.value.pendingOperation)
+        assertNull(vm.state.value.actionError)
+
+        // 2. FAILED -> refresh (preserveActionError = false) resets FAILED -> NOT_SENT & clears actionError
+        gw.nextRespondOutcome = OperationOutcome.Failed(
+            AppError.ServerFailure("Máy chủ tạm bận."),
+            "fail-resp-1",
+        )
+        assertTrue(vm.respondToProposal("cr-1", "prop-1", ChangeRequestDetailUiState.ACTION_ACCEPT))
+        advanceUntilIdle()
+        assertEquals(SendState.FAILED, vm.state.value.sendState)
+        assertNotNull(vm.state.value.actionError)
+
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(SendState.NOT_SENT, vm.state.value.sendState)
+        assertNull(vm.state.value.actionError)
+    }
+
+    @Test
+    fun blocksRepeatAcceptWhenProposalAlreadyAcceptedWhileAllowingRejectAndWithdraw() = runTest {
+        val gw = FakeChangeGateway()
+        val alreadyAcceptedProposal = ChangeProposalDto(
+            proposalId = "prop-2",
+            changeRequestId = "cr-1",
+            versionNo = 2,
+            cancellationFeeVnd = 100_000L,
+            refundEstimateVnd = 300_000L,
+            terms = "Giữ phí 100.000 đ",
+            acceptedAt = "2026-12-23T12:15:00Z",
+            createdAt = "2026-12-23T11:00:00Z",
+        )
+        val item = FakeChangeGateway.sampleDetail(
+            changeRequestId = "cr-1",
+            bookingId = "booking-1",
+            status = "WAITING_CUSTOMER",
+        ).copy(rowVersion = 3, proposals = listOf(alreadyAcceptedProposal))
+        gw.requestsByBookingId["booking-1"] = mutableListOf(item)
+
+        val vm = ChangeRequestDetailViewModel(gw)
+        vm.load("booking-1")
+        advanceUntilIdle()
+
+        val loaded = vm.state.value.items.single()
+        assertTrue(vm.state.value.canRespondToProposal(loaded, alreadyAcceptedProposal))
+        assertFalse(vm.state.value.canAcceptProposal(loaded, alreadyAcceptedProposal))
+
+        // Repeat ACCEPT is blocked both in dialog opener and direct respondToProposal
+        vm.openRespondDialog("cr-1", "prop-2", 2, ChangeRequestDetailUiState.ACTION_ACCEPT)
+        assertNull(vm.state.value.respondDialog)
+        assertFalse(vm.respondToProposal("cr-1", "prop-2", ChangeRequestDetailUiState.ACTION_ACCEPT))
+        assertTrue(gw.respondedRequests.isEmpty())
+
+        // REJECT still opens dialog and submits normally
+        vm.openRespondDialog("cr-1", "prop-2", 2, ChangeRequestDetailUiState.ACTION_REJECT)
+        assertNotNull(vm.state.value.respondDialog)
+        vm.dismissRespondDialog()
+
+        assertTrue(vm.respondToProposal("cr-1", "prop-2", ChangeRequestDetailUiState.ACTION_REJECT, "Xin lập lại"))
+        advanceUntilIdle()
+        assertEquals(1, gw.respondedRequests.size)
+        assertEquals(ChangeRequestDetailUiState.ACTION_REJECT, gw.respondedRequests.single().third.action)
+
+        // Reset back to WAITING_CUSTOMER + acceptedAt != null and verify WITHDRAW also works
+        gw.requestsByBookingId["booking-1"] = mutableListOf(item.copy(rowVersion = 4))
+        vm.load("booking-1")
+        advanceUntilIdle()
+
+        assertTrue(vm.respondToProposal("cr-1", "prop-2", ChangeRequestDetailUiState.ACTION_WITHDRAW))
+        advanceUntilIdle()
+        assertEquals(2, gw.respondedRequests.size)
+        assertEquals(ChangeRequestDetailUiState.ACTION_WITHDRAW, gw.respondedRequests.last().third.action)
+    }
 }

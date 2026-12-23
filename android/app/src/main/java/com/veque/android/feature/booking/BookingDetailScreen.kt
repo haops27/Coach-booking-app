@@ -350,6 +350,21 @@ fun BookingDetailScreen(
                 )
             }
 
+            // 1e. Shortcut to view resolved change/cancel history for zero-refund CANCELLED bookings
+            if (detail.status == "CANCELLED" &&
+                detail.refundSummary == null &&
+                detail.activeChangeRequest == null &&
+                detail.trip.tripStatus == "OPEN"
+            ) {
+                OutlinedButton(
+                    onClick = { onOpenChangeRequestDetail(detail.bookingId) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Text("Xem lịch sử đổi / hủy")
+                }
+            }
+
             // 2. Trip, stops & passengers
             DetailCard(title = "Hành trình, Điểm đón / trả & Hành khách") {
                 Text(
