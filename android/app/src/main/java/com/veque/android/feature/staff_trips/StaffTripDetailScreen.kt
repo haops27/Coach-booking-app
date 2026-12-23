@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,7 +56,31 @@ fun StaffTripDetailScreen(
     onCloseTripReasonChange: (String) -> Unit = {},
     onConfirmCloseTrip: () -> Unit = {},
     onCheckPendingStatusResult: () -> Unit = {},
+    onOpenCancelTrip: () -> Unit = {},
+    onProceedCancelStep2: () -> Unit = {},
+    onBackCancelStep1: () -> Unit = {},
+    onDismissCancelTrip: () -> Unit = {},
+    onCancelTripReasonChange: (String) -> Unit = {},
+    onConfirmCancelTrip: () -> Unit = {},
+    onCheckPendingCancelResult: () -> Unit = {},
+    onDismissCancelSummary: () -> Unit = {},
+    onOpenStaffChanges: () -> Unit = {},
+    onOpenStaffRefunds: () -> Unit = {},
 ) {
+    if (state.cancelDialog.visible && state.trip != null) {
+        CancelTripDialog(
+            tripCode = state.trip.code,
+            confirmedSeats = state.trip.confirmedSeats,
+            state = state.cancelDialog,
+            sendState = state.cancelSendState,
+            onDismiss = onDismissCancelTrip,
+            onProceedStep2 = onProceedCancelStep2,
+            onBackStep1 = onBackCancelStep1,
+            onReasonChange = onCancelTripReasonChange,
+            onConfirmCancel = onConfirmCancelTrip,
+            onCheckPendingResult = onCheckPendingCancelResult,
+        )
+    }
     if (state.showCloseTripDialog && state.trip != null) {
         AlertDialog(
             onDismissRequest = onDismissCloseTripDialog,
@@ -165,6 +190,25 @@ fun StaffTripDetailScreen(
                             sendState = state.statusSendState,
                             errorMessage = state.statusActionError,
                             onCheckResult = if (state.statusSendState == SendState.UNKNOWN) onCheckPendingStatusResult else null,
+                        )
+                    }
+
+                    if (!state.cancelDialog.visible &&
+                        (state.cancelSendState != SendState.NOT_SENT || state.pendingCancelOperation != null)
+                    ) {
+                        SendStateBanner(
+                            sendState = state.cancelSendState,
+                            errorMessage = state.cancelActionError,
+                            onCheckResult = if (state.cancelSendState == SendState.UNKNOWN) onCheckPendingCancelResult else null,
+                        )
+                    }
+
+                    state.cancelSummary?.let { summary ->
+                        CancelTripSummaryCard(
+                            summary = summary,
+                            onOpenChanges = onOpenStaffChanges,
+                            onOpenRefunds = onOpenStaffRefunds,
+                            onDismiss = onDismissCancelSummary,
                         )
                     }
 
@@ -304,9 +348,19 @@ fun StaffTripDetailScreen(
                             }
                         }
 
-                        InfoBanner("Lưu ý: Chức năng hủy chuyến sẽ được mở ở giai đoạn sau cùng quy trình đổi và hoàn tiền.")
+                        if (trip.status in StaffTripDetailUiState.CANCELLABLE_TRIP_STATUSES) {
+                            OutlinedButton(
+                                onClick = onOpenCancelTrip,
+                                enabled = state.canCancelTrip,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            ) {
+                                Text("Hủy chuyến")
+                            }
+                        }
                     } else {
-                        WarningBanner("Tài khoản chưa được cấp quyền quản lý chuyến. Các nút sửa, công bố và đóng bán đã được khóa.")
+                        WarningBanner("Tài khoản chưa được cấp quyền quản lý chuyến. Các nút sửa, công bố, đóng bán và hủy chuyến đã được khóa.")
                     }
 
                     Text(

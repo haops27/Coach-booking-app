@@ -23,6 +23,8 @@ class FakeStaffTripManagementGateway : StaffTripManagementGateway, StaffTripGate
     val updatedRequests: MutableList<Pair<String, UpdateStaffTripRequest>> = mutableListOf()
     val publishedPolicyRequests: MutableList<Pair<String, PublishTripPolicyRequest>> = mutableListOf()
     val statusChangeRequests: MutableList<Pair<String, ChangeTripStatusRequest>> = mutableListOf()
+    val cancelTripRequests: MutableList<Pair<String, CancelTripRequest>> = mutableListOf()
+    val reconciledCancelKeys: MutableList<String> = mutableListOf()
 
     var metadataProvider: suspend () -> ApiResult<StaffRoutesMetadataResponse> = {
         ApiResult.Success(defaultMetadata())
@@ -81,6 +83,41 @@ class FakeStaffTripManagementGateway : StaffTripManagementGateway, StaffTripGate
         pendingOperations.removeAll { it.clientKey == pending.clientKey }
         OperationOutcome.Succeeded(defaultTripDetail(tripId = "reconciled-trip-1"), pending.clientKey)
     }
+    var cancelTripHandler: suspend (String, CancelTripRequest) -> OperationOutcome<CancelTripResponse> = { id, req ->
+        OperationOutcome.Succeeded(
+            CancelTripResponse(
+                tripId = id,
+                tripCode = "DEMO-TRIP-1",
+                status = "CANCELLED",
+                rowVersion = req.expectedRowVersion + 1,
+                affectedBookingCount = 3,
+                releasedSeatCount = 6,
+                createdOperatorCancelCount = 3,
+                createdRefundObligationCount = 2,
+                totalAuthorizedRefundVnd = 800_000L,
+                cancelledAt = "2026-12-23T12:05:00Z",
+            ),
+            "cancel-key-1",
+        )
+    }
+    var reconcileCancelHandler: suspend (PendingOperationEntity) -> OperationOutcome<CancelTripResponse?> = { pending ->
+        pendingOperations.removeAll { it.clientKey == pending.clientKey }
+        OperationOutcome.Succeeded(
+            CancelTripResponse(
+                tripId = "trip-1",
+                tripCode = "DEMO-TRIP-1",
+                status = "CANCELLED",
+                rowVersion = 2,
+                affectedBookingCount = 2,
+                releasedSeatCount = 4,
+                createdOperatorCancelCount = 2,
+                createdRefundObligationCount = 1,
+                totalAuthorizedRefundVnd = 300_000L,
+                cancelledAt = "2026-12-23T12:05:00Z",
+            ),
+            pending.clientKey,
+        )
+    }
 
     fun seedUnknownOperation(clientKey: String, operationType: String, tripId: String? = null) {
         pendingOperations.add(
@@ -134,6 +171,21 @@ class FakeStaffTripManagementGateway : StaffTripManagementGateway, StaffTripGate
     ): OperationOutcome<StaffTripDetailDto> {
         statusChangeRequests.add(tripId to request)
         return changeStatusHandler(tripId, request)
+    }
+
+    override suspend fun cancelTrip(
+        tripId: String,
+        request: CancelTripRequest,
+    ): OperationOutcome<CancelTripResponse> {
+        cancelTripRequests.add(tripId to request)
+        return cancelTripHandler(tripId, request)
+    }
+
+    override suspend fun reconcileCancelTripOperation(
+        pending: PendingOperationEntity,
+    ): OperationOutcome<CancelTripResponse?> {
+        reconciledCancelKeys.add(pending.clientKey)
+        return reconcileCancelHandler(pending)
     }
 
     override suspend fun listTrips(status: String?): ApiResult<StaffTripsResponse> = listTripsProvider(status)

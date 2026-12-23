@@ -29,6 +29,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -51,6 +56,12 @@ import com.veque.android.core.ui.VeQueThemeTokens
 import com.veque.android.core.ui.WarningBanner
 import com.veque.android.feature.auth.StaffPermissionsDto
 import com.veque.android.feature.booking.MoneySummaryDto
+
+enum class StaffFinanceSection(val label: String) {
+    RECEIPTS("Thu tiền"),
+    CHANGES("Đổi / Hủy"),
+    REFUNDS("Hoàn tiền"),
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -77,7 +88,33 @@ fun StaffFinanceScreen(
     onCheckPendingReviewResult: () -> Unit,
     onSwitchToCustomerMode: () -> Unit,
     bottomBar: @Composable () -> Unit,
+    initialSection: StaffFinanceSection = StaffFinanceSection.RECEIPTS,
+    requestedSection: StaffFinanceSection? = null,
+    onConsumeRequestedSection: () -> Unit = {},
+    onOpenChangeRequests: () -> Unit = {},
+    refundState: StaffRefundUiState = StaffRefundUiState(),
+    onRefreshRefunds: () -> Unit = {},
+    onSelectRefundTrip: (String?) -> Unit = {},
+    onSelectRefundStatus: (String?) -> Unit = {},
+    onResetRefundFilters: () -> Unit = {},
+    onOpenRecordRefund: (StaffRefundObligationItemDto) -> Unit = {},
+    onDismissRecordRefund: () -> Unit = {},
+    onRefundAmountChange: (String) -> Unit = {},
+    onRefundMethodChange: (String) -> Unit = {},
+    onRefundRecipientNameChange: (String) -> Unit = {},
+    onRefundRecipientAccountChange: (String) -> Unit = {},
+    onRefundReferenceChange: (String) -> Unit = {},
+    onRefundPaidAtChange: (String) -> Unit = {},
+    onSubmitRecordRefund: () -> Unit = {},
+    onCheckPendingRefundResult: () -> Unit = {},
 ) {
+    var activeSection by rememberSaveable { mutableStateOf(initialSection) }
+    LaunchedEffect(requestedSection) {
+        if (requestedSection != null) {
+            activeSection = requestedSection
+            onConsumeRequestedSection()
+        }
+    }
     RecordReceiptDialog(
         state = state.receiptDialog,
         onDismiss = onDismissReceiptDialog,
@@ -105,8 +142,13 @@ fun StaffFinanceScreen(
             TopAppBar(
                 title = { Text("Tài chính & Đối soát") },
                 actions = {
-                    if (!state.permissionRevoked) {
-                        TextButton(onClick = onRefresh, modifier = Modifier.heightIn(min = 48.dp)) {
+                    if (!state.permissionRevoked && activeSection != StaffFinanceSection.CHANGES) {
+                        TextButton(
+                            onClick = {
+                                if (activeSection == StaffFinanceSection.REFUNDS) onRefreshRefunds() else onRefresh()
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
                             Text("Tải lại")
                         }
                     }
@@ -149,6 +191,77 @@ fun StaffFinanceScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Phase 4: 3 clear finance & after-sales sections (N05 · N09 · N10)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                StaffFinanceSection.entries.forEach { section ->
+                    FilterChip(
+                        selected = activeSection == section,
+                        onClick = { activeSection = section },
+                        label = { Text(section.label) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
+                }
+            }
+
+            when (activeSection) {
+                StaffFinanceSection.CHANGES -> {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, VeQueThemeTokens.semantic.borderDefault),
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                text = "Hàng đợi đề nghị đổi chuyến / hủy đơn",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                text = "Xem toàn bộ đề nghị đổi chuyến, hủy đơn từ khách và hồ sơ hủy chuyến từ nhà xe để lập phương án hoặc chốt xử lý nguyên tử.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Button(
+                                onClick = onOpenChangeRequests,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(10.dp),
+                            ) {
+                                Text("Mở hàng đợi đổi / hủy")
+                            }
+                        }
+                    }
+                }
+
+                StaffFinanceSection.REFUNDS -> {
+                    StaffRefundListContent(
+                        state = refundState,
+                        onRefresh = onRefreshRefunds,
+                        onSelectTrip = onSelectRefundTrip,
+                        onSelectStatus = onSelectRefundStatus,
+                        onResetFilters = onResetRefundFilters,
+                        onOpenRecordRefund = onOpenRecordRefund,
+                        onDismissRecordRefund = onDismissRecordRefund,
+                        onRefundAmountChange = onRefundAmountChange,
+                        onRefundMethodChange = onRefundMethodChange,
+                        onRefundRecipientNameChange = onRefundRecipientNameChange,
+                        onRefundRecipientAccountChange = onRefundRecipientAccountChange,
+                        onRefundReferenceChange = onRefundReferenceChange,
+                        onRefundPaidAtChange = onRefundPaidAtChange,
+                        onSubmitRecordRefund = onSubmitRecordRefund,
+                        onCheckPendingResult = onCheckPendingRefundResult,
+                        onSwitchToCustomerMode = onSwitchToCustomerMode,
+                    )
+                }
+
+                StaffFinanceSection.RECEIPTS -> {
             if (state.isOffline) {
                 OfflineFreshnessBanner(fetchedAt = VeQueFormatters.parseIsoInstant(state.fetchedAt))
             } else if (state.fetchedAt != null) {
@@ -266,6 +379,8 @@ fun StaffFinanceScreen(
                             onOpenReview = { onOpenReviewClaimDialog(claim) },
                         )
                     }
+                }
+            }
                 }
             }
         }
@@ -543,6 +658,41 @@ private fun StaffFinanceScreenPreview() {
             onCheckPendingReviewResult = {},
             onSwitchToCustomerMode = {},
             bottomBar = {},
+            refundState = previewStaffRefundState(),
+        )
+    }
+}
+
+@Preview(name = "StaffFinanceScreen RefundsTab 100%", widthDp = 360, fontScale = 1.0f, showBackground = true)
+@Preview(name = "StaffFinanceScreen RefundsTab 150%", widthDp = 360, fontScale = 1.5f, showBackground = true)
+@Composable
+private fun StaffFinanceScreenRefundsPreview() {
+    VeQueTheme {
+        StaffFinanceScreen(
+            state = StaffFinanceUiState(),
+            onSelectTrip = {},
+            onSelectStatus = {},
+            onResetFilters = {},
+            onRefresh = {},
+            onOpenBookingDetail = {},
+            onOpenReceiptForClaim = {},
+            onDismissReceiptDialog = {},
+            onReceiptAmountChange = {},
+            onReceiptMethodChange = {},
+            onReceiptReferenceChange = {},
+            onReceiptReceivedAtChange = {},
+            onSubmitRecordReceipt = {},
+            onCheckPendingReceiptResult = {},
+            onOpenReviewClaimDialog = {},
+            onDismissReviewClaimDialog = {},
+            onReviewDecisionChange = {},
+            onReviewNoteChange = {},
+            onSubmitReviewClaim = {},
+            onCheckPendingReviewResult = {},
+            onSwitchToCustomerMode = {},
+            bottomBar = {},
+            initialSection = StaffFinanceSection.REFUNDS,
+            refundState = previewStaffRefundState(),
         )
     }
 }
