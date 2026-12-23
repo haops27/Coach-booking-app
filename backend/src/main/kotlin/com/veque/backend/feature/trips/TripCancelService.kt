@@ -57,7 +57,10 @@ class TripCancelService(
         val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) {
             ChangeProjection.findActiveUserId(it, authSubject)
         }
-        val normalizedPayload = json.encodeToJsonElement(request.copy(reason = reason))
+        val normalizedPayload = buildJsonObject {
+            put("tripId", tripId.toString())
+            put("body", json.encodeToJsonElement(request.copy(reason = reason)))
+        }
 
         val element = operations.execute(
             actor = actorId,

@@ -7,6 +7,7 @@ import com.veque.backend.core.db.TransactionRunner
 import com.veque.backend.core.operation.ApiException
 import com.veque.backend.core.operation.OperationService
 import com.veque.backend.feature.auth.toDto
+import com.veque.backend.feature.bookings.BookingProjection
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -53,9 +54,15 @@ class RescheduleResolutionService(
         val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) {
             ChangeProjection.findActiveUserId(it, authSubject)
         }
-        val normalizedPayload = json.encodeToJsonElement(
-            request.copy(proposalId = proposalId.toString(), reason = reason)
-        )
+        val normalizedPayload = buildJsonObject {
+            put("changeRequestId", changeRequestId.toString())
+            put(
+                "body",
+                json.encodeToJsonElement(
+                    request.copy(proposalId = proposalId.toString(), reason = reason)
+                ),
+            )
+        }
 
         val element = operations.execute(
             actor = actorId,
@@ -264,12 +271,18 @@ class RescheduleResolutionService(
                     throw ApiException("INSUFFICIENT_RECEIPT_BALANCE", "Số dư nguồn biên nhận không đủ để chuyển tiền đổi chuyến.", 409)
                 }
 
-                // 5. Verify replacement booking prepayment condition after transfer
+                // 5. Verify replacement booking prepayment condition after transfer using shared N07 rule
                 val newNetFundsAfter = newNetFundsBefore + transferAmount
-                if ((rep.prepayRequired || rep.quotePrepayVnd > 0L) && newNetFundsAfter < rep.quotePrepayVnd) {
+                val paymentMet = BookingProjection.isPaymentConditionMet(
+                    requiredPrepayVnd = rep.quotePrepayVnd,
+                    prepayRequired = rep.prepayRequired,
+                    allowCashOnBoard = rep.allowCashOnBoard,
+                    netFundsVnd = newNetFundsAfter,
+                )
+                if (!paymentMet) {
                     throw ApiException(
                         "PREPAY_NOT_MET",
-                        "Đơn thay thế chưa đủ tiền trả trước sau khi chuyển ($newNetFundsAfter đ / cần ${rep.quotePrepayVnd} đ). Chỗ cũ và tiền cũ được giữ nguyên.",
+                        "Đơn thay thế chưa đạt điều kiện thanh toán trước sau khi chuyển ($newNetFundsAfter đ / yêu cầu trả trước: ${rep.quotePrepayVnd} đ). Chỗ cũ và tiền cũ được giữ nguyên.",
                         409,
                     )
                 }

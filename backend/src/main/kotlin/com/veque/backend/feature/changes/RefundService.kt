@@ -134,14 +134,20 @@ class RefundService(
         val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) {
             ChangeProjection.findActiveUserId(it, authSubject)
         }
-        val normalizedPayload = json.encodeToJsonElement(
-            request.copy(
-                method = method,
-                referenceText = refNormalized,
-                recipientName = recipientName,
-                recipientAccount = recipientAccount,
+        val normalizedPayload = buildJsonObject {
+            put("obligationId", obligationId.toString())
+            put(
+                "body",
+                json.encodeToJsonElement(
+                    request.copy(
+                        method = method,
+                        referenceText = refNormalized,
+                        recipientName = recipientName,
+                        recipientAccount = recipientAccount,
+                    )
+                ),
             )
-        )
+        }
 
         val element = operations.execute(
             actor = actorId,

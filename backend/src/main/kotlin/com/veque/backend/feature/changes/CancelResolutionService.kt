@@ -48,9 +48,15 @@ class CancelResolutionService(
         val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) {
             ChangeProjection.findActiveUserId(it, authSubject)
         }
-        val normalizedPayload = json.encodeToJsonElement(
-            request.copy(proposalId = proposalId?.toString(), reason = reason)
-        )
+        val normalizedPayload = buildJsonObject {
+            put("changeRequestId", changeRequestId.toString())
+            put(
+                "body",
+                json.encodeToJsonElement(
+                    request.copy(proposalId = proposalId?.toString(), reason = reason)
+                ),
+            )
+        }
 
         val element = operations.execute(
             actor = actorId,
@@ -85,7 +91,14 @@ class CancelResolutionService(
                 if (fresh.kind !in setOf("CANCEL", "OPERATOR_CANCEL")) {
                     throw ApiException("CHANGE_REQUEST_NOT_ACTIONABLE", "Loại đề nghị không phải hủy đơn.", 409)
                 }
-                if (fresh.status !in setOf("PENDING", "WAITING_CUSTOMER")) {
+                if (fresh.kind == "CANCEL" && fresh.status != "WAITING_CUSTOMER") {
+                    throw ApiException(
+                        "CHANGE_REQUEST_NOT_ACTIONABLE",
+                        "Đề nghị hủy không ở trạng thái chờ khách đồng ý (hiện tại: ${fresh.status}).",
+                        409,
+                    )
+                }
+                if (fresh.kind == "OPERATOR_CANCEL" && fresh.status !in setOf("PENDING", "WAITING_CUSTOMER")) {
                     throw ApiException("CHANGE_REQUEST_NOT_ACTIONABLE", "Đề nghị đã được xử lý hoặc đã rút.", 409)
                 }
 
@@ -121,19 +134,30 @@ class CancelResolutionService(
                     }
                     retainedFeeVnd = latestProp.fee
                     acceptedProposalId = latestProp.id
-                } else if (proposalId != null) {
-                    val propFee = conn.prepareStatement(
-                        "SELECT cancellation_fee_vnd FROM change_proposals WHERE id = ? AND change_request_id = ?"
-                    ).use { stmt ->
-                        stmt.setObject(1, proposalId)
-                        stmt.setObject(2, changeRequestId)
-                        stmt.executeQuery().use { row ->
-                            if (!row.next()) throw ApiException("PROPOSAL_NOT_ACCEPTED", "Không tìm thấy phương án hợp lệ.", 409)
-                            row.getLong("cancellation_fee_vnd")
+                } else {
+                    // OPERATOR_CANCEL strictly enforces 100% refund (retainedFeeVnd = 0L)
+                    if (proposalId != null) {
+                        val propFee = conn.prepareStatement(
+                            "SELECT cancellation_fee_vnd FROM change_proposals WHERE id = ? AND change_request_id = ?"
+                        ).use { stmt ->
+                            stmt.setObject(1, proposalId)
+                            stmt.setObject(2, changeRequestId)
+                            stmt.executeQuery().use { row ->
+                                if (!row.next()) throw ApiException("PROPOSAL_NOT_ACCEPTED", "Không tìm thấy phương án hợp lệ.", 409)
+                                row.getLong("cancellation_fee_vnd")
+                            }
                         }
+                        if (propFee > 0L) {
+                            throw ApiException(
+                                "VALIDATION_ERROR",
+                                "Chuyến bị nhà xe hủy áp dụng chính sách hoàn 100%, không được áp dụng phương án có phí hủy.",
+                                422,
+                                mapOf("proposalId" to "Phương án OPERATOR_CANCEL không được có phí hủy."),
+                            )
+                        }
+                        acceptedProposalId = proposalId
                     }
-                    retainedFeeVnd = propFee
-                    acceptedProposalId = proposalId
+                    retainedFeeVnd = 0L
                 }
 
                 // Release ACTIVE seat allocation at most once

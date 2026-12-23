@@ -327,8 +327,8 @@ internal object ChangeProjection {
                 ORDER BY cp.version_no DESC
                 LIMIT 1
             ) p ON true
-            WHERE cr.booking_id = ?
-            ORDER BY CASE WHEN cr.status IN ('PENDING', 'WAITING_CUSTOMER') THEN 0 ELSE 1 END, cr.created_at DESC
+            WHERE cr.booking_id = ? AND cr.status IN ('PENDING', 'WAITING_CUSTOMER')
+            ORDER BY cr.created_at DESC
             LIMIT 1
             """.trimIndent()
         ).use { stmt ->
@@ -570,7 +570,7 @@ internal object ChangeProjection {
                    br.seat_count,
                    COALESCE((SELECT SUM(sa.seat_count) FROM seat_allocations sa WHERE sa.trip_id = t.id AND sa.status IN ('ACTIVE','CONSUMED')), 0)::int AS used_seats,
                    q.revision_id AS quote_revision_id, q.status AS quote_status, q.total_vnd, q.prepay_vnd,
-                   tp.prepay_required,
+                   tp.prepay_required, tp.allow_cash_on_board,
                    EXISTS (SELECT 1 FROM quote_acceptances qa WHERE qa.quote_id = q.id AND qa.accepted_by = b.owner_id) AS quote_accepted
             FROM bookings b
             JOIN trips t ON t.id = b.trip_id
@@ -599,6 +599,7 @@ internal object ChangeProjection {
                     quoteTotalVnd = rs.getLong("total_vnd"),
                     quotePrepayVnd = rs.getLong("prepay_vnd"),
                     prepayRequired = rs.getBoolean("prepay_required"),
+                    allowCashOnBoard = rs.getBoolean("allow_cash_on_board"),
                     quoteAccepted = rs.getBoolean("quote_accepted"),
                     seatCount = rs.getInt("seat_count"),
                     sellableCapacity = rs.getInt("sellable_capacity"),
@@ -636,6 +637,7 @@ internal object ChangeProjection {
             quoteTotalVnd = row.quoteTotalVnd,
             quotePrepayVnd = row.quotePrepayVnd,
             prepayRequired = row.prepayRequired,
+            allowCashOnBoard = row.allowCashOnBoard,
         )
     }
 
@@ -652,6 +654,7 @@ internal object ChangeProjection {
         val quoteTotalVnd: Long,
         val quotePrepayVnd: Long,
         val prepayRequired: Boolean,
+        val allowCashOnBoard: Boolean,
         val quoteAccepted: Boolean,
         val seatCount: Int,
         val sellableCapacity: Int,
@@ -668,5 +671,6 @@ internal object ChangeProjection {
         val quoteTotalVnd: Long,
         val quotePrepayVnd: Long,
         val prepayRequired: Boolean,
+        val allowCashOnBoard: Boolean,
     )
 }

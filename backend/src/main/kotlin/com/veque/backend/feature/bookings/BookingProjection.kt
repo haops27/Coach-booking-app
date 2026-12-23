@@ -721,6 +721,19 @@ object BookingProjection {
         }
     }
 
+    /** Shared N07 payment eligibility check used by both direct seat confirmation and atomic reschedule. */
+    fun isPaymentConditionMet(
+        requiredPrepayVnd: Long,
+        prepayRequired: Boolean,
+        allowCashOnBoard: Boolean,
+        netFundsVnd: Long,
+    ): Boolean = when {
+        requiredPrepayVnd > 0L -> netFundsVnd >= requiredPrepayVnd
+        prepayRequired -> netFundsVnd >= requiredPrepayVnd && netFundsVnd > 0L
+        allowCashOnBoard -> true
+        else -> netFundsVnd > 0L
+    }
+
     fun computeQuoteStatus(
         bookingStatus: String,
         currentQuote: QuoteDto?,

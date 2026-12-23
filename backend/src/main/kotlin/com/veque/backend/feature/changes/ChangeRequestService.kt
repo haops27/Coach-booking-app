@@ -57,9 +57,15 @@ class ChangeRequestService(
         val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) {
             ChangeProjection.findActiveUserId(it, authSubject)
         }
-        val normalizedPayload = json.encodeToJsonElement(
-            request.copy(kind = kind, reason = reason, requestedTripId = requestedTripId?.toString())
-        )
+        val normalizedPayload = buildJsonObject {
+            put("bookingId", bookingId.toString())
+            put(
+                "body",
+                json.encodeToJsonElement(
+                    request.copy(kind = kind, reason = reason, requestedTripId = requestedTripId?.toString())
+                ),
+            )
+        }
 
         val element = operations.execute(
             actor = actorId,
@@ -201,7 +207,11 @@ class ChangeRequestService(
         val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) {
             ChangeProjection.findActiveUserId(it, authSubject)
         }
-        val normalizedPayload = json.encodeToJsonElement(request.copy(action = action, note = note))
+        val normalizedPayload = buildJsonObject {
+            put("changeRequestId", changeRequestId.toString())
+            put("proposalId", proposalId.toString())
+            put("body", json.encodeToJsonElement(request.copy(action = action, note = note)))
+        }
 
         val element = operations.execute(
             actor = actorId,
@@ -274,6 +284,12 @@ class ChangeRequestService(
                     }
                     "REJECT" -> {
                         conn.prepareStatement(
+                            "UPDATE change_proposals SET accepted_by = NULL, accepted_at = NULL WHERE id = ?"
+                        ).use { stmt ->
+                            stmt.setObject(1, proposalId)
+                            stmt.executeUpdate()
+                        }
+                        conn.prepareStatement(
                             "UPDATE change_requests SET status = 'PENDING', row_version = row_version + 1 WHERE id = ?"
                         ).use { stmt ->
                             stmt.setObject(1, changeRequestId)
@@ -281,6 +297,12 @@ class ChangeRequestService(
                         }
                     }
                     "WITHDRAW" -> {
+                        conn.prepareStatement(
+                            "UPDATE change_proposals SET accepted_by = NULL, accepted_at = NULL WHERE id = ?"
+                        ).use { stmt ->
+                            stmt.setObject(1, proposalId)
+                            stmt.executeUpdate()
+                        }
                         conn.prepareStatement(
                             "UPDATE change_requests SET status = 'WITHDRAWN', resolved_by = ?, resolved_at = CURRENT_TIMESTAMP, row_version = row_version + 1 WHERE id = ?"
                         ).use { stmt ->
@@ -499,13 +521,19 @@ class ChangeRequestService(
         val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) {
             ChangeProjection.findActiveUserId(it, authSubject)
         }
-        val normalizedPayload = json.encodeToJsonElement(
-            request.copy(
-                terms = terms,
-                replacementBookingId = replacementBookingId?.toString(),
-                replacementQuoteId = replacementQuoteId?.toString(),
+        val normalizedPayload = buildJsonObject {
+            put("changeRequestId", changeRequestId.toString())
+            put(
+                "body",
+                json.encodeToJsonElement(
+                    request.copy(
+                        terms = terms,
+                        replacementBookingId = replacementBookingId?.toString(),
+                        replacementQuoteId = replacementQuoteId?.toString(),
+                    )
+                ),
             )
-        )
+        }
 
         val element = operations.execute(
             actor = actorId,
@@ -535,6 +563,14 @@ class ChangeRequestService(
                 }
                 if (fresh.status !in setOf("PENDING", "WAITING_CUSTOMER")) {
                     throw ApiException("CHANGE_REQUEST_NOT_ACTIONABLE", "Đề nghị hiện không cho phép lập phương án mới.", 409)
+                }
+                if (fresh.kind == "OPERATOR_CANCEL" && request.cancellationFeeVnd > 0L) {
+                    throw ApiException(
+                        "VALIDATION_ERROR",
+                        "Chuyến bị nhà xe hủy áp dụng chính sách hoàn 100%, không được thu phí hủy.",
+                        422,
+                        mapOf("cancellationFeeVnd" to "Phải bằng 0 đối với OPERATOR_CANCEL."),
+                    )
                 }
 
                 val (_, oldNetFunds) = ChangeProjection.loadBookingDueAndNetFunds(conn, fresh.bookingId)
@@ -637,7 +673,10 @@ class ChangeRequestService(
         val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) {
             ChangeProjection.findActiveUserId(it, authSubject)
         }
-        val normalizedPayload = json.encodeToJsonElement(request.copy(reason = reason))
+        val normalizedPayload = buildJsonObject {
+            put("changeRequestId", changeRequestId.toString())
+            put("body", json.encodeToJsonElement(request.copy(reason = reason)))
+        }
 
         val element = operations.execute(
             actor = actorId,
