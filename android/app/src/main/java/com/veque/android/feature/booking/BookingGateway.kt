@@ -37,4 +37,10 @@ interface BookingGateway {
         bookingId: String,
         request: QuoteResponseRequest,
     ): OperationOutcome<BookingDetailDto>
+
+    suspend fun cancelBooking(
+        bookingId: String,
+        request: CancelBookingRequest,
+    ): OperationOutcome<BookingDetailDto> =
+        throw UnsupportedOperationException("cancelBooking is not implemented")
 }

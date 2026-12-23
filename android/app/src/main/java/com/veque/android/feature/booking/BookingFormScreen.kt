@@ -133,7 +133,7 @@ fun BookingFormScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 CircularProgressIndicator()
-                Text("Đang tải thông tin chuyến và chính sách…", style = MaterialTheme.typography.bodyMedium)
+                Text("Đang tải thông tin chuyến…", style = MaterialTheme.typography.bodyMedium)
             }
             return@Scaffold
         }
@@ -185,7 +185,7 @@ fun BookingFormScreen(
 
             if (state.showEditInvalidationWarning) {
                 WarningBanner(
-                    "Sửa yêu cầu sẽ hủy báo giá cũ và chờ nhà xe duyệt lại. Yêu cầu sẽ tạo phiên bản mới trước khi xác nhận chỗ.",
+                    "Sửa yêu cầu sẽ tạo phiên bản mới và chờ nhà xe duyệt lại trước khi xác nhận chỗ.",
                 )
             }
 
@@ -274,7 +274,7 @@ private fun Step1Content(
         )
         state.baseFareVnd?.let { fare ->
             Text(
-                text = "Giá cơ sở: ${VeQueFormatters.formatVnd(fare)} / chỗ (chưa gồm phụ phí và hành lý)",
+                text = "Giá vé công khai: ${VeQueFormatters.formatVnd(fare)} / người",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
             )

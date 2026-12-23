@@ -159,20 +159,6 @@ fun TripDetailScreen(
                     }
                 }
 
-                val cancelRules = trip.policy.changeCancelRules.trim()
-                if (cancelRules.isNotBlank()) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Quy định chuyến", style = MaterialTheme.typography.titleMedium)
-                            Text("• Hủy chuyến: $cancelRules", style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-
                 val isTripOpen = trip.status == "OPEN"
                 Button(
                     onClick = onRequestBookingClick,

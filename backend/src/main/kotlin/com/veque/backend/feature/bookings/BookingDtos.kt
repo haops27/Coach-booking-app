@@ -82,6 +82,12 @@ data class QuoteResponseRequest(
 )
 
 @Serializable
+data class CancelBookingRequest(
+    val expectedRowVersion: Int,
+    val reason: String,
+)
+
+@Serializable
 data class BookingTripSnapshotDto(
     val tripId: String,
     val code: String,

@@ -20,8 +20,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,6 +35,8 @@ import com.veque.android.core.ui.BadgeTone
 import com.veque.android.core.ui.EmptyState
 import com.veque.android.core.ui.ErrorBanner
 import com.veque.android.core.ui.StatusBadge
+import com.veque.android.core.ui.VeQueBottomNavBar
+import com.veque.android.core.ui.VeQueBottomNavItem
 import com.veque.android.core.ui.VeQueFormatters
 
 private enum class StaffTripFilter(val apiValue: String?, val label: String) {
@@ -294,26 +294,28 @@ fun StaffBottomBar(
     onSelectFinance: () -> Unit = {},
     onSelectAccount: () -> Unit,
 ) {
-    NavigationBar {
-        NavigationBarItem(
-            selected = selectedTab == StaffTab.TRIPS,
-            onClick = onSelectTrips,
-            icon = { Text("🚌") },
-            label = { Text("Chuyến xe") },
-        )
-        NavigationBarItem(
-            selected = selectedTab == StaffTab.REQUESTS,
-            onClick = onSelectRequests,
-            icon = { Text("📋") },
-            label = { Text("Yêu cầu") },
-        )
-        NavigationBarItem(
-            selected = selectedTab == StaffTab.ACCOUNT,
-            onClick = onSelectAccount,
-            icon = { Text("👤") },
-            label = { Text("Tài khoản") },
-        )
-    }
+    VeQueBottomNavBar(
+        items = listOf(
+            VeQueBottomNavItem(
+                symbol = "🚌",
+                label = "Chuyến xe",
+                selected = selectedTab == StaffTab.TRIPS,
+                onClick = onSelectTrips,
+            ),
+            VeQueBottomNavItem(
+                symbol = "📋",
+                label = "Yêu cầu",
+                selected = selectedTab == StaffTab.REQUESTS,
+                onClick = onSelectRequests,
+            ),
+            VeQueBottomNavItem(
+                symbol = "👤",
+                label = "Tài khoản",
+                selected = selectedTab == StaffTab.ACCOUNT,
+                onClick = onSelectAccount,
+            ),
+        ),
+    )
 }
 
 internal fun tripStatusLabel(status: String): String = when (status) {

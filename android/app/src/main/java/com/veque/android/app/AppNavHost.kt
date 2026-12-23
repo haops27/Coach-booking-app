@@ -300,9 +300,13 @@ fun AppNavHost() {
                 onBackToStep1 = vm::backToEditStep,
                 onSubmit = vm::submit,
                 onCheckPendingResult = vm::checkPendingResult,
-                onNavigateToBooking = { event ->
-                    navController.navigate(bookingDetailRoute(event.bookingId)) {
-                        popUpTo(ROUTE_BOOKING_NEW_PATTERN) { inclusive = true }
+                onNavigateToBooking = {
+                    runCatching { navController.getBackStackEntry(ROUTE_MY_BOOKINGS) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_BOOKINGS, true)
+                    navController.navigate(ROUTE_MY_BOOKINGS) {
+                        popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
                         launchSingleTop = true
                     }
                 },
@@ -409,6 +413,11 @@ fun AppNavHost() {
                 onCheckPendingPaymentClaim = vm::checkPendingPaymentClaim,
                 onCreateChangeRequest = { id -> navController.navigate(bookingChangeNewRoute(id)) },
                 onOpenChangeRequestDetail = { id -> navController.navigate(bookingChangeDetailRoute(id)) },
+                onOpenCancelDialog = vm::openCancelDialog,
+                onDismissCancelDialog = vm::dismissCancelDialog,
+                onCancelReasonChange = vm::onCancelReasonChange,
+                onSubmitCancelBooking = { vm.submitCancelBooking() },
+                onCheckPendingCancelResult = vm::checkPendingCancelResult,
             )
         }
 

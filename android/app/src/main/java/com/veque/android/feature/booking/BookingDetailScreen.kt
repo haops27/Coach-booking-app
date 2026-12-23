@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -87,8 +88,62 @@ fun BookingDetailScreen(
     onCheckPendingPaymentClaim: () -> Unit = {},
     onCreateChangeRequest: (String) -> Unit = {},
     onOpenChangeRequestDetail: (String) -> Unit = {},
+    onOpenCancelDialog: () -> Unit = {},
+    onDismissCancelDialog: () -> Unit = {},
+    onCancelReasonChange: (String) -> Unit = {},
+    onSubmitCancelBooking: () -> Unit = {},
+    onCheckPendingCancelResult: () -> Unit = {},
 ) {
     val detail = state.detail
+
+    if (state.showCancelDialog && detail != null) {
+        AlertDialog(
+            onDismissRequest = onDismissCancelDialog,
+            title = { Text("Hủy đặt chỗ ${detail.code}?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    state.cancelError?.let { ErrorBanner(it) }
+                    Text(
+                        text = if (detail.status == "CONFIRMED") {
+                            "Chỗ đã xác nhận của bạn sẽ được giải phóng ngay sau khi hủy."
+                        } else {
+                            "Yêu cầu đặt chỗ đang chờ duyệt sẽ bị hủy."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    VeQueTextField(
+                        value = state.cancelReason,
+                        onValueChange = onCancelReasonChange,
+                        label = "Lý do hủy",
+                        errorText = state.cancelReasonError,
+                        singleLine = false,
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = onSubmitCancelBooking,
+                    enabled = state.cancelSendState != SendState.SENDING,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(if (state.cancelSendState == SendState.SENDING) "Đang hủy…" else "Xác nhận hủy")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = onDismissCancelDialog,
+                    enabled = state.cancelSendState != SendState.SENDING,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text("Đóng")
+                }
+            },
+        )
+    }
 
     if (state.paymentClaim.isOpen) {
         PaymentClaimDialog(
@@ -262,6 +317,15 @@ fun BookingDetailScreen(
                 )
             }
 
+            if (state.cancelSendState != SendState.NOT_SENT || state.pendingCancelOperation != null) {
+                SendStateBanner(
+                    sendState = state.cancelSendState,
+                    errorMessage = state.cancelError,
+                    onCheckResult = if (state.cancelSendState == SendState.UNKNOWN) onCheckPendingCancelResult else null,
+                    onRetry = null,
+                )
+            }
+
             // 0a. Prominent banner when operator cancelled the trip (OPERATOR_CANCEL / SD16)
             if (detail.trip.tripStatus == "CANCELLED") {
                 Surface(
@@ -409,6 +473,20 @@ fun BookingDetailScreen(
                     shape = RoundedCornerShape(10.dp),
                 ) {
                     Text("Sửa yêu cầu")
+                }
+            }
+
+            if (detail.status in BookingDetailUiState.CANCELLABLE_BOOKING_STATUSES &&
+                detail.trip.tripStatus != "CANCELLED"
+            ) {
+                OutlinedButton(
+                    onClick = onOpenCancelDialog,
+                    enabled = state.canCancelBooking,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text("Hủy đặt chỗ")
                 }
             }
         }

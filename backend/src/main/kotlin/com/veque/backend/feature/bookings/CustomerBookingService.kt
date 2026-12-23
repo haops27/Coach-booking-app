@@ -523,6 +523,154 @@ class CustomerBookingService(
         return json.decodeFromJsonElement(resultJson)
     }
 
+    /**
+     * Direct customer self-cancellation for the simplified booking flow (payments temporarily disabled).
+     * Atomically locks trips -> bookings, releases any ACTIVE seat_allocations at most once,
+     * withdraws any open change_requests, marks booking CANCELLED, and records reason & audit.
+     */
+    fun cancelBooking(
+        authSubject: String,
+        bookingIdRaw: String?,
+        idempotencyKey: UUID,
+        request: CancelBookingRequest,
+    ): BookingDetailDto {
+        val bookingId = parseUuid(bookingIdRaw, "bookingId")
+        val reason = request.reason.trim()
+        val fields = linkedMapOf<String, String>()
+        if (request.expectedRowVersion <= 0) {
+            fields["expectedRowVersion"] = "expectedRowVersion phải lớn hơn 0."
+        }
+        if (reason.length !in 2..300) {
+            fields["reason"] = "Vui lòng nhập lý do hủy (2–300 ký tự)."
+        }
+        if (fields.isNotEmpty()) {
+            throw ApiException("VALIDATION_ERROR", "Vui lòng kiểm tra thông tin hủy đặt chỗ.", 422, fields)
+        }
+
+        val cancellableStatuses = BookingProjection.ACTIVE_STATUSES + "CONFIRMED"
+        val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) { findActiveUserId(it, authSubject) }
+        val payloadJson = json.encodeToJsonElement(request.copy(reason = reason))
+
+        val resultJson = operations.execute(
+            actor = actorId,
+            type = "CUSTOMER_CANCEL_BOOKING",
+            key = idempotencyKey,
+            payload = payloadJson,
+            authorize = { conn -> authorizationPolicy.requireCustomerOwner(conn, actorId, bookingId) },
+            business = { ctx ->
+                val conn = ctx.connection
+                val tripId = conn.prepareStatement("SELECT trip_id FROM bookings WHERE id = ?").use { stmt ->
+                    stmt.setObject(1, bookingId)
+                    stmt.executeQuery().use { row ->
+                        if (!row.next()) throw ApiException("NOT_FOUND", "Không tìm thấy yêu cầu đặt chỗ.", 404)
+                        row.getObject("trip_id", UUID::class.java)
+                    }
+                }
+
+                // Fixed lock order: operation_requests -> trips -> bookings
+                ctx.locks.acquire(trips = listOf(tripId), bookings = listOf(bookingId))
+
+                val header = BookingProjection.loadBookingHeader(conn, bookingId, forUpdate = true)
+                    ?: throw ApiException("NOT_FOUND", "Không tìm thấy yêu cầu đặt chỗ.", 404)
+                if (header.ownerId != actorId) {
+                    throw ApiException("NOT_FOUND", "Không tìm thấy yêu cầu đặt chỗ.", 404)
+                }
+                if (header.rowVersion != request.expectedRowVersion) {
+                    throw ApiException("VERSION_CONFLICT", "Đơn đặt chỗ vừa thay đổi. Vui lòng tải lại trước khi hủy.", 409)
+                }
+                if (header.status !in cancellableStatuses) {
+                    throw ApiException(
+                        "BOOKING_NOT_CANCELLABLE",
+                        "Đơn đặt chỗ không ở trạng thái có thể hủy (hiện tại: ${header.status}).",
+                        409,
+                    )
+                }
+
+                val now = Timestamp.from(clock.instant())
+
+                // Withdraw any open change_requests first to satisfy unique index uq_open_change.
+                conn.prepareStatement(
+                    """
+                    UPDATE change_requests
+                    SET status = 'WITHDRAWN', resolved_by = ?, resolved_at = ?, row_version = row_version + 1
+                    WHERE booking_id = ? AND status IN ('PENDING', 'WAITING_CUSTOMER')
+                    """.trimIndent()
+                ).use { stmt ->
+                    stmt.setObject(1, actorId)
+                    stmt.setTimestamp(2, now)
+                    stmt.setObject(3, bookingId)
+                    stmt.executeUpdate()
+                }
+
+                var releasedSeats = 0
+                conn.prepareStatement(
+                    """
+                    UPDATE seat_allocations
+                    SET status = 'RELEASED', released_at = ?
+                    WHERE booking_id = ? AND status = 'ACTIVE'
+                    RETURNING seat_count
+                    """.trimIndent()
+                ).use { stmt ->
+                    stmt.setTimestamp(1, now)
+                    stmt.setObject(2, bookingId)
+                    stmt.executeQuery().use { row ->
+                        if (row.next()) releasedSeats = row.getInt("seat_count")
+                    }
+                }
+
+                val newVersion = header.rowVersion + 1
+                conn.prepareStatement(
+                    "UPDATE bookings SET status = 'CANCELLED', row_version = ?, updated_at = ? WHERE id = ?"
+                ).use { stmt ->
+                    stmt.setInt(1, newVersion)
+                    stmt.setTimestamp(2, now)
+                    stmt.setObject(3, bookingId)
+                    stmt.executeUpdate()
+                }
+
+                // Record cancellation reason in change_requests (no refund_obligations while payments are disabled).
+                conn.prepareStatement(
+                    """
+                    INSERT INTO change_requests(id, booking_id, requested_by, kind, reason, status, resolved_by, resolved_at, row_version)
+                    VALUES (?, ?, ?, 'CANCEL', ?, 'ACCEPTED', ?, ?, 1)
+                    """.trimIndent()
+                ).use { stmt ->
+                    stmt.setObject(1, UUID.randomUUID())
+                    stmt.setObject(2, bookingId)
+                    stmt.setObject(3, actorId)
+                    stmt.setString(4, reason)
+                    stmt.setObject(5, actorId)
+                    stmt.setTimestamp(6, now)
+                    stmt.executeUpdate()
+                }
+
+                AuditWriter.write(
+                    connection = conn,
+                    actor = actorId,
+                    operation = ctx.id,
+                    action = "CUSTOMER_CANCEL_BOOKING",
+                    entityType = "bookings",
+                    entity = bookingId,
+                    before = buildJsonObject {
+                        put("status", header.status)
+                        put("rowVersion", header.rowVersion)
+                    },
+                    after = buildJsonObject {
+                        put("status", "CANCELLED")
+                        put("rowVersion", newVersion)
+                        put("releasedSeats", releasedSeats)
+                        put("reason", reason)
+                    },
+                )
+
+                json.encodeToJsonElement(
+                    BookingProjection.loadBookingDetail(conn, bookingId, clock, includeDraftQuotes = false)
+                )
+            },
+        )
+        return json.decodeFromJsonElement(resultJson)
+    }
+
     private data class OpenTripInfo(val tripId: UUID, val policyId: UUID)
     private data class StopInfo(val id: UUID, val sequenceNo: Int, val name: String, val addressText: String, val canPickup: Boolean, val canDropoff: Boolean)
     private data class ValidatedRevisionInput(

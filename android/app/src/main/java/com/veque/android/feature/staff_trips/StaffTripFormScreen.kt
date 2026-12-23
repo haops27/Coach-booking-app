@@ -101,7 +101,7 @@ fun StaffTripFormScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(if (state.isEditMode) "Sửa chuyến & Chính sách" else "Tạo chuyến mới")
+                    Text(if (state.isEditMode) "Sửa chuyến" else "Tạo chuyến mới")
                 },
                 navigationIcon = {
                     TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -442,35 +442,6 @@ fun StaffTripFormScreen(
                         loadingLabel = "Đang cập nhật chuyến…",
                         enabled = state.canSubmit,
                         onClick = onSubmitUpdateTrip,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-
-            // Section 3: Cancellation policy (simplified — luggage/child/payment rules hidden)
-            val policyHeading = if (state.isEditMode) {
-                val nextVer = (state.policyVersionNo ?: 1) + 1
-                "3. Quy định hủy chuyến (v$nextVer)"
-            } else {
-                "3. Quy định hủy chuyến"
-            }
-            TripFormSectionCard(title = policyHeading) {
-                VeQueTextField(
-                    value = state.changeCancelRules,
-                    onValueChange = onChangeCancelRulesChange,
-                    label = "Quy tắc hủy chuyến",
-                    singleLine = false,
-                    errorText = state.fieldErrors["policy.changeCancelRules"],
-                    enabled = inputsEnabled,
-                )
-
-                if (state.isEditMode) {
-                    LoadingButton(
-                        label = "Cập nhật quy định v${(state.policyVersionNo ?: 1) + 1}",
-                        loading = state.sendState == SendState.SENDING,
-                        loadingLabel = "Đang lưu quy định…",
-                        enabled = state.canSubmit,
-                        onClick = onSubmitPublishPolicy,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
