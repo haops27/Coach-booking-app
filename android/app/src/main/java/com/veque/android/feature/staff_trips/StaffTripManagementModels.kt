@@ -86,6 +86,26 @@ data class PublishTripPolicyRequest(
 @Serializable
 data class ChangeTripStatusRequest(
     val expectedRowVersion: Int,
-    val targetStatus: String, // OPEN | CLOSED (CANCELLED reserved for Phase 6)
+    val targetStatus: String, // OPEN | CLOSED (CANCELLED uses POST /staff/trips/{tripId}/cancel)
     val reason: String? = null,
+)
+
+@Serializable
+data class CancelTripRequest(
+    val expectedRowVersion: Int,
+    val reason: String,
+)
+
+@Serializable
+data class CancelTripResponse(
+    val tripId: String,
+    val tripCode: String,
+    val status: String, // CANCELLED
+    val rowVersion: Int,
+    val affectedBookingCount: Int,
+    val releasedSeatCount: Int,
+    val createdOperatorCancelCount: Int,
+    val createdRefundObligationCount: Int,
+    val totalAuthorizedRefundVnd: Long,
+    val cancelledAt: String,
 )

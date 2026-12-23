@@ -2,6 +2,7 @@ package com.veque.android.feature.staff_trips
 
 import com.veque.android.core.local.PendingOperationEntity
 import com.veque.android.core.network.ApiResult
+import com.veque.android.core.network.AppError
 import com.veque.android.core.operation.OperationOutcome
 
 /**
@@ -37,4 +38,16 @@ interface StaffTripManagementGateway {
         tripId: String,
         request: ChangeTripStatusRequest,
     ): OperationOutcome<StaffTripDetailDto>
+
+    /**
+     * Phase 4 (N01 / SD16 / AT12): operator cancels a trip atomically.
+     * Default implementation keeps Phase 3 fakes/repositories compiling until Chặng 4.2 wiring.
+     */
+    suspend fun cancelTrip(
+        tripId: String,
+        request: CancelTripRequest,
+    ): OperationOutcome<CancelTripResponse> = OperationOutcome.Failed(
+        AppError.ServerFailure("Chức năng hủy chuyến chưa được kết nối (Chặng 4.2)."),
+        "",
+    )
 }

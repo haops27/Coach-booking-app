@@ -1,5 +1,7 @@
 package com.veque.android.feature.booking
 
+import com.veque.android.feature.change.ChangeRequestSummaryDto
+import com.veque.android.feature.change.RefundSummaryDto
 import com.veque.android.feature.payments.PaymentClaimDto
 import com.veque.android.feature.payments.PaymentReceiptDto
 import com.veque.android.feature.trips.TripStopDto
@@ -201,6 +203,9 @@ data class BookingDetailDto(
     val confirmedAt: String? = null,
     val paymentClaims: List<PaymentClaimDto> = emptyList(),
     val paymentReceipts: List<PaymentReceiptDto> = emptyList(),
+    val activeChangeRequest: ChangeRequestSummaryDto? = null,
+    val refundSummary: RefundSummaryDto? = null,
+    val tripCancellationReason: String? = null,
 )
 
 /** Local draft payload saved in Room local_drafts per ownerAuthSubject (FR07). */
