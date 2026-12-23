@@ -1232,11 +1232,11 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
   ```
 - **Thứ tự khóa & 5 bước nguyên tử trong 1 PostgreSQL transaction:**
   `operation_requests` → `change_requests FOR UPDATE` → `trips FOR UPDATE` → `bookings FOR UPDATE` → `seat_allocations FOR UPDATE`.
-  1. Kiểm tra `row_version == expectedRowVersion`, `kind` ∈ `CANCEL | OPERATOR_CANCEL`, `status` ∈ `PENDING | WAITING_CUSTOMER`. Nếu `kind == 'CANCEL'`, bắt buộc `proposalId` là phương án mới nhất đã được chủ đơn `ACCEPT` (`409 PROPOSAL_NOT_ACCEPTED`).
-  2. Nếu có `seat_allocations(status = 'ACTIVE')` → chuyển sang `RELEASED`, `released_at = NOW()` (giải phóng đúng 1 lần).
-  3. Cập nhật `bookings.status = 'CANCELLED'`, `change_requests.status = 'ACCEPTED'`, `accepted_proposal_id`, `resolved_by`, `resolved_at`, tăng `row_version` cả hai bảng.
-  4. Ghi `charge_entries(kind = 'CANCEL_ADJUSTMENT', delta_vnd = retained_fee - current_due)` đưa `due_vnd` về đúng `retained_fee` (`>= 0`; với `OPERATOR_CANCEL` không có proposal thì `retained_fee = 0`).
-  5. Nếu `net_funds > retained_fee`: tạo `refund_obligations(authorized_vnd = net_funds - retained_fee, status = 'OPEN')`. **Không tạo `refund_payments` (`BR09`).** Ghi `audit_events`.
+  1. Kiểm tra `row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), `kind` ∈ `CANCEL | OPERATOR_CANCEL` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`), `status` ∈ `PENDING | WAITING_CUSTOMER` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`). Nếu `kind == 'CANCEL'`, bắt buộc `proposalId` là phương án mới nhất đã được chủ đơn `ACCEPT` (`409 PROPOSAL_NOT_ACCEPTED`).
+  2. Nếu có `seat_allocations(status = 'ACTIVE')` → chuyển sang `RELEASED`, `released_at = NOW()` (giải phóng đúng 1 lần; nếu đơn đã `CANCELLED` từ `cancelTrip` thì không giải phóng lại).
+  3. Cập nhật `bookings.status = 'CANCELLED'` (nếu chưa hủy), `change_requests.status = 'ACCEPTED'`, `accepted_proposal_id`, `resolved_by`, `resolved_at`, tăng `row_version` của các bản ghi được cập nhật.
+  4. Tính `delta_vnd = retained_fee - current_due` (`retained_fee >= 0`; với `OPERATOR_CANCEL` không có proposal thì `retained_fee = 0`). Nếu `delta_vnd != 0`, ghi `charge_entries(kind = 'CANCEL_ADJUSTMENT', delta_vnd)`.
+  5. Nếu đã tồn tại `refund_obligations` gắn `change_request_id` (ví dụ do `cancelTrip` tạo sẵn trước đó) → **tái sử dụng bản ghi hiện có, tuyệt đối không chèn mới** để tránh vi phạm `UNIQUE(change_request_id)`. Ngược lại, nếu `net_funds > retained_fee`: tạo `refund_obligations(authorized_vnd = net_funds - retained_fee, status = 'OPEN')`. **Không tạo `refund_payments` (`BR09`).** Ghi `audit_events`.
 - **200 OK:** `StaffChangeRequestDetailDto`.
 
 ### 19.2. `POST /staff/change-requests/{changeRequestId}/resolve-reschedule` (`SD14`, `AT12`, `R04`)
@@ -1254,10 +1254,10 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
 - **Thứ tự khóa tăng dần chống deadlock:**
   `operation_requests` → `change_requests FOR UPDATE` → **2 `trips` theo `id ASC`** → **2 `bookings` theo `id ASC`** → các `payment_receipts` nguồn theo `id ASC` → `refund_obligations` liên quan.
 - **Bất biến nguyên tử (bất kỳ bước nào lỗi → `ROLLBACK` toàn bộ, chỗ cũ & tiền cũ còn nguyên):**
-  1. `proposalId` là `version_no` mới nhất đã được chủ đơn `ACCEPT` (`409 PROPOSAL_NOT_ACCEPTED`), có `replacementBookingId` & `replacementQuoteId` cùng `owner_id`, cùng `operator_id` (`409 CROSS_OPERATOR_RESCHEDULE_NOT_ALLOWED`).
+  1. Kiểm tra trong transaction sau khi khóa `change_requests FOR UPDATE`: `row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), **`kind == 'CHANGE'`** (`409 CHANGE_REQUEST_NOT_ACTIONABLE`), và **`status == 'WAITING_CUSTOMER'`** (`409 CHANGE_REQUEST_NOT_ACTIONABLE` — chặn `WITHDRAWN`, `REJECTED`, `ACCEPTED`, `PENDING` kể cả khi bản ghi `change_proposals` cũ vẫn còn dấu `accepted_at`). Tiếp theo kiểm tra `proposalId` là `version_no` mới nhất của đề nghị này đã được chủ đơn `ACCEPT` (`409 PROPOSAL_NOT_ACCEPTED`), có `replacementBookingId` & `replacementQuoteId` cùng `owner_id`, cùng `operator_id` (`409 CROSS_OPERATOR_RESCHEDULE_NOT_ALLOWED`).
   2. Kiểm tra điều kiện `N07` cho đơn thay thế (trừ phần tiền đang chuyển sang): chuyến mới `OPEN`, đơn mới `WAITING_CONFIRMATION`, hành lý `ACCEPTED` 100%, quote đã đồng ý, đủ sức chứa (`409 INSUFFICIENT_CAPACITY`).
   3. Ghi `charge_entries(kind = 'CHANGE_ADJUSTMENT')` đưa `due_old` về đúng `cancellation_fee_vnd`.
-  4. Tính `transferable = MAX(net_funds_old - retained_fee - reserved_open_refunds, 0)` theo từng `receipt_id` còn số dư dương; `transfer_amount = MIN(transferable, new_due_vnd)`.
+  4. Tính phần tiền có thể chuyển từ đơn cũ `transferable = MAX(net_funds_old - retained_fee - reserved_open_refunds, 0)` theo từng `receipt_id` còn số dư dương, và **chỉ chuyển tối đa phần còn thiếu trên đơn mới**: `new_remaining_vnd = MAX(new_due_vnd - new_net_funds_vnd, 0)`, **`transfer_amount = MIN(transferable, new_remaining_vnd)`** *(ví dụ: đơn mới giá `1.000.000đ` đã nhận `600.000đ` → `new_remaining_vnd = 400.000đ`; nếu `transferable = 900.000đ` thì chỉ chuyển `400.000đ`, còn lại `500.000đ` giữ ở đơn cũ để lập nghĩa vụ hoàn ở bước 8)*.
   5. Chuyển tiền bằng **cặp bút toán `fund_postings` cân bằng** trên cùng `movement_key`, cùng `receipt_id`, cùng `change_request_id`: `TRANSFER_OUT (-x)` ở đơn cũ và `TRANSFER_IN (+x)` ở đơn mới (**không tạo `payment_receipts` mới**).
   6. Kiểm tra điều kiện trả trước của đơn mới sau chuyển tiền (`409 PREPAY_NOT_MET` nếu thiếu).
   7. Giải phóng `seat_allocations` đơn cũ (`ACTIVE → RELEASED`) và chèn `seat_allocations(ACTIVE, confirmation_code mới)` cho đơn mới; đơn cũ → `CANCELLED`, đơn mới → `CONFIRMED`, `change_requests` → `ACCEPTED`.
@@ -1319,7 +1319,7 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
     - Cập nhật `bookings.status = 'CANCELLED'`, `row_version + 1`.
     - Ghi `charge_entries(kind = 'CANCEL_ADJUSTMENT')` đưa `due_vnd = 0`.
     - Tạo `change_requests(kind = 'OPERATOR_CANCEL', status = 'PENDING', reason = request.reason)`.
-    - Nếu `net_funds_vnd > 0`: tạo `refund_obligations(authorized_vnd = net_funds_vnd, status = 'OPEN', reason = 'Nhà xe hủy chuyến: ' + reason)`. **Không tạo `refund_payments`.**
+    - Nếu `net_funds_vnd > 0`: tạo sẵn `refund_obligations(authorized_vnd = net_funds_vnd, status = 'OPEN', reason = 'Nhà xe hủy chuyến: ' + reason)` gắn `change_request_id` vừa tạo (khi nhân viên gọi `resolve-cancel` sau đó để đóng đề nghị `OPERATOR_CANCEL`, hệ thống **tái sử dụng** nghĩa vụ hoàn đã tạo này theo §19.1 bước 5, không tạo bản ghi thứ hai). **Không tạo `refund_payments`.**
   - Ghi `audit_events`.
 - **200 OK (`CancelTripResponse`):**
   ```json
