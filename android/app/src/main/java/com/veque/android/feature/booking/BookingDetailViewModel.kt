@@ -169,9 +169,19 @@ class BookingDetailViewModel internal constructor(
                         preserveActionError && cur.actionError != null -> SendState.FAILED
                         else -> SendState.NOT_SENT
                     }
+                    val nextClaimSendState = when {
+                        pendingClaimOp != null -> SendState.UNKNOWN
+                        cur.paymentClaim.sendState == SendState.UNKNOWN -> SendState.NOT_SENT
+                        else -> cur.paymentClaim.sendState
+                    }
                     val nextPaymentClaim = cur.paymentClaim.copy(
                         pendingOperation = pendingClaimOp,
-                        sendState = if (pendingClaimOp != null) SendState.UNKNOWN else cur.paymentClaim.sendState,
+                        sendState = nextClaimSendState,
+                        submitError = if (pendingClaimOp == null && cur.paymentClaim.sendState == SendState.UNKNOWN) {
+                            null
+                        } else {
+                            cur.paymentClaim.submitError
+                        },
                     )
                     cur.copy(
                         loading = false,
@@ -185,6 +195,11 @@ class BookingDetailViewModel internal constructor(
                     )
                 }
                 is ApiResult.Failure -> _state.update { cur ->
+                    val nextClaimSendState = when {
+                        pendingClaimOp != null -> SendState.UNKNOWN
+                        cur.paymentClaim.sendState == SendState.UNKNOWN -> SendState.NOT_SENT
+                        else -> cur.paymentClaim.sendState
+                    }
                     cur.copy(
                         loading = false,
                         error = result.error.message,
@@ -192,7 +207,12 @@ class BookingDetailViewModel internal constructor(
                         pendingOperation = pendingQuoteOp,
                         paymentClaim = cur.paymentClaim.copy(
                             pendingOperation = pendingClaimOp,
-                            sendState = if (pendingClaimOp != null) SendState.UNKNOWN else cur.paymentClaim.sendState,
+                            sendState = nextClaimSendState,
+                            submitError = if (pendingClaimOp == null && cur.paymentClaim.sendState == SendState.UNKNOWN) {
+                                null
+                            } else {
+                                cur.paymentClaim.submitError
+                            },
                         ),
                     )
                 }
@@ -487,13 +507,40 @@ class BookingDetailViewModel internal constructor(
                     }
                 }
                 is OperationOutcome.Failed -> {
-                    _state.update {
-                        it.copy(
-                            paymentClaim = it.paymentClaim.copy(
-                                sendState = SendState.FAILED,
-                                submitError = outcome.error.message,
-                            ),
-                        )
+                    val err = outcome.error
+                    if (err is AppError.Validation) {
+                        val claimedVndErr = err.fields["claimedVnd"]
+                        val claimedPaidAtErr = err.fields["claimedPaidAt"]
+                        val referenceTextErr = err.fields["referenceText"]
+                        val unmapped = err.fields
+                            .filterKeys { it !in setOf("claimedVnd", "claimedPaidAt", "referenceText") }
+                            .values
+                            .filter { it.isNotBlank() }
+                        val generalMsg = when {
+                            unmapped.isNotEmpty() -> unmapped.joinToString("\n")
+                            claimedVndErr == null && claimedPaidAtErr == null && referenceTextErr == null -> err.message
+                            else -> null
+                        }
+                        _state.update {
+                            it.copy(
+                                paymentClaim = it.paymentClaim.copy(
+                                    sendState = SendState.FAILED,
+                                    claimedVndError = claimedVndErr,
+                                    claimedPaidAtError = claimedPaidAtErr,
+                                    referenceTextError = referenceTextErr,
+                                    submitError = generalMsg,
+                                ),
+                            )
+                        }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                paymentClaim = it.paymentClaim.copy(
+                                    sendState = SendState.FAILED,
+                                    submitError = err.message,
+                                ),
+                            )
+                        }
                     }
                 }
                 OperationOutcome.StaleSession -> {

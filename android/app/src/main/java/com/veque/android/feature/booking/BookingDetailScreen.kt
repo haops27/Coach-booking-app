@@ -551,16 +551,16 @@ private fun DetailCard(
     }
 }
 
-private fun resolveRemainingMoneyLabel(
+internal fun resolveRemainingMoneyLabel(
     detail: BookingDetailDto,
     payments: BookingPaymentsDto?,
 ): String {
     val quoteAllowsCash = (detail.currentQuote?.termsSnapshot?.get("paymentMethods") as? JsonArray)
         ?.any { (it as? JsonPrimitive)?.contentOrNull == "CASH" } == true
-    val allowCash = payments?.allowCashOnBoard == true || quoteAllowsCash
+    val allowCash = payments?.allowCashOnBoard ?: quoteAllowsCash
     val prepayZero = detail.currentQuote?.prepayVnd == 0L || payments?.prepayVnd == 0L
     val remaining = detail.moneySummary.remainingVnd.coerceAtLeast(0L)
-    return if (remaining > 0L && (detail.status == "CONFIRMED" || (allowCash && prepayZero))) {
+    return if (remaining > 0L && allowCash && (detail.status == "CONFIRMED" || prepayZero)) {
         "Còn phải trả khi lên xe"
     } else {
         "Còn phải trả"

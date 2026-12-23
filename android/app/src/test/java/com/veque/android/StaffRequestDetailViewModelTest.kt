@@ -19,6 +19,7 @@ import com.veque.android.feature.staff_requests.CreateQuoteRequest
 import com.veque.android.feature.staff_requests.FakeStaffSeatConfirmGateway
 import com.veque.android.feature.staff_requests.StaffBookingDetailDto
 import com.veque.android.feature.staff_requests.StaffBookingsResponse
+import com.veque.android.feature.staff_requests.StaffRequestDetailUiState
 import com.veque.android.feature.staff_requests.StaffRequestDetailViewModel
 import com.veque.android.feature.staff_requests.StaffRequestGateway
 import com.veque.android.feature.staff_requests.SubmitReviewRequest
@@ -634,5 +635,21 @@ class StaffRequestDetailViewModelTest {
         assertFalse(vm.state.value.showConfirmSeatsDialog)
         assertEquals(SendState.NOT_SENT, vm.state.value.confirmSendState)
         assertNull(vm.state.value.pendingConfirmOperation)
+    }
+
+    @Test
+    fun canOpenQuoteIsFalseWhenConfirmSendStateIsSendingOrUnknown() {
+        val acceptedReview = BookingReviewDto("rv-1", 1, "rev-1", "ACCEPTED", null, emptyList(), "2026-12-22T03:10:00Z")
+        val detail = confirmableDetail().copy(latestReview = acceptedReview)
+
+        val baseState = StaffRequestDetailUiState(
+            bookingId = detail.bookingId,
+            detail = detail,
+            sendState = SendState.NOT_SENT,
+            confirmSendState = SendState.NOT_SENT,
+        )
+        assertTrue(baseState.canOpenQuote)
+        assertFalse(baseState.copy(confirmSendState = SendState.SENDING).canOpenQuote)
+        assertFalse(baseState.copy(confirmSendState = SendState.UNKNOWN).canOpenQuote)
     }
 }

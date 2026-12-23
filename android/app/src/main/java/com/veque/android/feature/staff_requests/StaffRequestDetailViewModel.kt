@@ -92,7 +92,9 @@ data class StaffRequestDetailUiState(
                 d.status in QUOTABLE_STATUSES &&
                 hasAcceptedReviewForCurrentRevision &&
                 sendState != SendState.SENDING &&
-                sendState != SendState.UNKNOWN
+                sendState != SendState.UNKNOWN &&
+                confirmSendState != SendState.SENDING &&
+                confirmSendState != SendState.UNKNOWN
         }
 
     val canOpenConfirmSeats: Boolean

@@ -1,13 +1,19 @@
 package com.veque.android
 
+import com.veque.android.core.network.ApiResult
 import com.veque.android.core.network.AppError
 import com.veque.android.core.operation.OperationOutcome
 import com.veque.android.core.operation.SendState
 import com.veque.android.feature.booking.BookingDetailViewModel
 import com.veque.android.feature.booking.FakeBookingGateway
+import com.veque.android.feature.booking.MoneySummaryDto
+import com.veque.android.feature.booking.resolveRemainingMoneyLabel
 import com.veque.android.feature.payments.FakePaymentGateway
 import com.veque.android.feature.payments.PaymentClaimValidator
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -219,5 +225,117 @@ class PaymentClaimViewModelTest {
         val (isoOk, errOk) = PaymentClaimValidator.parseVnInputToUtcIso("22/12/2026 22:30", fixedNow)
         assertEquals("2026-12-22T15:30:00Z", isoOk)
         assertNull(errOk)
+    }
+
+    @Test
+    fun resolveRemainingMoneyLabelUsesCashOnBoardOnlyWhenAllowCashIsTrue() = runTest {
+        val bookingGw = FakeBookingGateway()
+        val baseConfirmed = (bookingGw.getBookingDetail(FakeBookingGateway.BOOKING_ID_CONFIRMED).first as ApiResult.Success)
+            .data.data.copy(
+                status = "CONFIRMED",
+                moneySummary = MoneySummaryDto(
+                    dueVnd = 200_000L,
+                    netFundsVnd = 100_000L,
+                    remainingVnd = 100_000L,
+                    excessVnd = 0L,
+                    pendingClaimVnd = 0L,
+                ),
+            )
+
+        // AT03: CONFIRMED + allowCashOnBoard = true -> "Còn phải trả khi lên xe"
+        val cashAllowedPayments = FakePaymentGateway.defaultBankAllowedPayments(baseConfirmed.bookingId)
+            .copy(allowCashOnBoard = true, prepayVnd = 0L)
+        assertEquals(
+            "Còn phải trả khi lên xe",
+            resolveRemainingMoneyLabel(baseConfirmed, cashAllowedPayments),
+        )
+
+        // AT04: CONFIRMED + allowCashOnBoard = false (bank transfer only) -> "Còn phải trả"
+        val bankOnlyQuote = baseConfirmed.currentQuote?.copy(
+            termsSnapshot = JsonObject(
+                mapOf("paymentMethods" to JsonArray(listOf(JsonPrimitive("BANK_TRANSFER")))),
+            ),
+        )
+        val bankOnlyDetail = baseConfirmed.copy(currentQuote = bankOnlyQuote)
+        val bankOnlyPayments = FakePaymentGateway.defaultBankAllowedPayments(baseConfirmed.bookingId)
+            .copy(allowCashOnBoard = false, allowBankTransfer = true, prepayVnd = 100_000L)
+        assertEquals(
+            "Còn phải trả",
+            resolveRemainingMoneyLabel(bankOnlyDetail, bankOnlyPayments),
+        )
+        // Also when payments is not loaded yet and quote has only BANK_TRANSFER
+        assertEquals(
+            "Còn phải trả",
+            resolveRemainingMoneyLabel(bankOnlyDetail, null),
+        )
+    }
+
+    @Test
+    fun submitPaymentClaimMapsServerValidationFieldsInlineAndPreservesFormData() = runTest {
+        val bookingGw = FakeBookingGateway()
+        val paymentGw = FakePaymentGateway()
+        val vm = BookingDetailViewModel(bookingGw, paymentGw) { fixedNow }
+
+        vm.load(FakeBookingGateway.BOOKING_ID_WAITING_CONFIRM)
+        advanceUntilIdle()
+        vm.openPaymentClaimDialog()
+        advanceUntilIdle()
+
+        vm.onPaymentClaimAmountChange("150000")
+        vm.onPaymentClaimPaidAtChange("22/12/2026 22:30")
+        vm.onPaymentClaimReferenceChange("VCB 221226 REF 001")
+
+        paymentGw.nextCreateOutcome = OperationOutcome.Failed(
+            error = AppError.Validation(
+                message = "Dữ liệu khai báo không hợp lệ.",
+                fields = mapOf(
+                    "claimedVnd" to "Số tiền vượt hạn mức cho phép.",
+                    "claimedPaidAt" to "Thời điểm chuyển không hợp lệ trên máy chủ.",
+                    "referenceText" to "Mã tham chiếu chứa ký tự không hợp lệ.",
+                    "bookingId" to "Đơn không hỗ trợ thao tác này.",
+                ),
+            ),
+            clientKey = "val-key-1",
+        )
+
+        assertTrue(vm.submitPaymentClaim())
+        advanceUntilIdle()
+
+        val claim = vm.state.value.paymentClaim
+        assertEquals(SendState.FAILED, claim.sendState)
+        assertEquals("Số tiền vượt hạn mức cho phép.", claim.claimedVndError)
+        assertEquals("Thời điểm chuyển không hợp lệ trên máy chủ.", claim.claimedPaidAtError)
+        assertEquals("Mã tham chiếu chứa ký tự không hợp lệ.", claim.referenceTextError)
+        assertEquals("Đơn không hỗ trợ thao tác này.", claim.submitError)
+        // Form data must remain intact
+        assertEquals("150000", claim.claimedVndInput)
+        assertEquals("22/12/2026 22:30", claim.claimedPaidAtVnInput)
+        assertEquals("VCB 221226 REF 001", claim.referenceText)
+    }
+
+    @Test
+    fun loadResetsStaleUnknownPaymentClaimStateWhenPendingOpIsCleared() = runTest {
+        val bookingGw = FakeBookingGateway()
+        val paymentGw = FakePaymentGateway()
+        val unknownKey = "93000000-0000-4000-8000-000000000105"
+        paymentGw.seedUnknownClaimOperation(
+            clientKey = unknownKey,
+            bookingId = FakeBookingGateway.BOOKING_ID_WAITING_CONFIRM,
+        )
+
+        val vm = BookingDetailViewModel(bookingGw, paymentGw) { fixedNow }
+        vm.load(FakeBookingGateway.BOOKING_ID_WAITING_CONFIRM)
+        advanceUntilIdle()
+        assertEquals(SendState.UNKNOWN, vm.state.value.paymentClaim.sendState)
+        assertNotNull(vm.state.value.paymentClaim.pendingOperation)
+
+        // Simulate pending op reconciled elsewhere and removed from Room
+        paymentGw.pendingOperations.clear()
+        vm.refresh()
+        advanceUntilIdle()
+
+        assertEquals(SendState.NOT_SENT, vm.state.value.paymentClaim.sendState)
+        assertNull(vm.state.value.paymentClaim.pendingOperation)
+        assertNull(vm.state.value.paymentClaim.submitError)
     }
 }
