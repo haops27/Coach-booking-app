@@ -81,7 +81,6 @@ fun StaffChangeDetailScreen(
     onRejectReasonChange: (String) -> Unit,
     onSubmitReject: () -> Unit,
     onCheckPendingResult: () -> Unit,
-    onSwitchToCustomerMode: () -> Unit = {},
 ) {
     if (state.proposalDialog.visible) {
         CreateProposalDialog(
@@ -225,13 +224,6 @@ fun StaffChangeDetailScreen(
                 ErrorBanner(
                     message = state.error ?: "Bạn không còn quyền truy cập hoặc xử lý đề nghị đổi/hủy này.",
                 )
-                OutlinedButton(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Về chế độ hành khách")
-                }
                 return@Scaffold
             }
 

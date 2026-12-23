@@ -44,11 +44,11 @@ fun ProfileScreen(
     onPhoneChange: (String) -> Unit,
     onSave: () -> Unit,
     onSwitchToStaff: () -> Unit,
-    onOpenHealthCheck: () -> Unit,
     onRequestLogout: () -> Unit,
     onDismissLogout: () -> Unit,
     onConfirmLogout: () -> Unit,
     onLoggedOut: () -> Unit,
+    showSwitchToStaffButton: Boolean = true,
 ) {
     LaunchedEffect(state.loggedOut) {
         if (state.loggedOut) onLoggedOut()
@@ -210,12 +210,14 @@ fun ProfileScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Button(
-                            onClick = onSwitchToStaff,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text("Chuyển sang giao diện Nhà xe")
+                        if (showSwitchToStaffButton) {
+                            Button(
+                                onClick = onSwitchToStaff,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(10.dp),
+                            ) {
+                                Text("Chuyển sang giao diện Nhà xe")
+                            }
                         }
                     }
                 }
@@ -229,14 +231,6 @@ fun ProfileScreen(
             ) {
                 Text("Thử tải lại hồ sơ")
             }
-        }
-
-        OutlinedButton(
-            onClick = onOpenHealthCheck,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            shape = RoundedCornerShape(10.dp),
-        ) {
-            Text("Kiểm tra kết nối máy chủ (/health)")
         }
 
         Button(

@@ -57,7 +57,6 @@ fun StaffRequestDetailScreen(
     state: StaffRequestDetailUiState,
     onBack: () -> Unit,
     onRefresh: () -> Unit,
-    onSwitchToCustomerMode: () -> Unit,
     onOpenReviewDialog: () -> Unit,
     onDismissReviewDialog: () -> Unit,
     onSelectOverallDecision: (String) -> Unit,
@@ -144,15 +143,8 @@ fun StaffRequestDetailScreen(
                 )
                 EmptyState(
                     title = "Không có quyền xem yêu cầu này",
-                    description = "Dữ liệu chi tiết đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe hoặc chuyển về chế độ Hành khách.",
+                    description = "Dữ liệu chi tiết đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe.",
                 )
-                Button(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Chuyển về chế độ Hành khách")
-                }
             }
             return@Scaffold
         }
@@ -578,7 +570,6 @@ private fun StaffRequestDetailScreenPreview() {
             ),
             onBack = {},
             onRefresh = {},
-            onSwitchToCustomerMode = {},
             onOpenReviewDialog = {},
             onDismissReviewDialog = {},
             onSelectOverallDecision = {},

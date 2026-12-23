@@ -99,6 +99,16 @@ fun bookingChangeDetailRoute(bookingId: String): String = "bookings/${Uri.encode
 fun loginRoute(redirect: String? = null): String =
     if (redirect.isNullOrBlank()) "auth/login?redirect=" else "auth/login?redirect=${Uri.encode(redirect)}"
 
+internal fun resolvePostLoginRoute(isStaff: Boolean, redirect: String?): String =
+    if (isStaff) ROUTE_STAFF_GRAPH else (redirect?.takeIf { it.isNotBlank() } ?: ROUTE_ACCOUNT)
+
+internal fun isRouteAllowedForStaff(route: String?): Boolean {
+    if (route == null) return true
+    return route == ROUTE_STAFF_GRAPH ||
+        route.startsWith("staff/") ||
+        route == ROUTE_FOUNDATION
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppNavHost() {
@@ -108,7 +118,17 @@ fun AppNavHost() {
     val sessionObserver: SessionHeaderViewModel = hiltViewModel()
     val principal by sessionObserver.principal.collectAsStateWithLifecycle()
     val profile by sessionObserver.profile.collectAsStateWithLifecycle()
+    val isStaffSession = principal != null && !profile?.staffAssignments.isNullOrEmpty()
     var lastRegisteredEmail by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(isStaffSession, currentRoute) {
+        if (isStaffSession && !isRouteAllowedForStaff(currentRoute)) {
+            navController.navigate(ROUTE_STAFF_GRAPH) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
 
     val navigateTab: (CustomerTab) -> Unit = { tab ->
         if (tab == CustomerTab.TRIPS) {
@@ -151,7 +171,6 @@ fun AppNavHost() {
                     onQuickLogin = { navController.navigate(loginRoute(ROUTE_ACCOUNT)) },
                     onQuickRegister = { navController.navigate(ROUTE_REGISTER) },
                     onSwitchToStaff = { navController.navigate(ROUTE_STAFF_GRAPH) },
-                    onOpenHealthCheck = { navController.navigate(ROUTE_FOUNDATION) },
                     modifier = Modifier.padding(padding),
                 )
             }
@@ -529,13 +548,6 @@ fun AppNavHost() {
                         ) {
                             Text("Đăng ký tài khoản khách")
                         }
-                        OutlinedButton(
-                            onClick = { navController.navigate(ROUTE_FOUNDATION) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text("Kiểm tra kết nối máy chủ (/health)")
-                        }
                     }
                 } else {
                     val vm: ProfileViewModel = hiltViewModel()
@@ -551,7 +563,6 @@ fun AppNavHost() {
                             onPhoneChange = vm::onPhoneChange,
                             onSave = vm::saveProfile,
                             onSwitchToStaff = { navController.navigate(ROUTE_STAFF_GRAPH) },
-                            onOpenHealthCheck = { navController.navigate(ROUTE_FOUNDATION) },
                             onRequestLogout = vm::requestLogout,
                             onDismissLogout = vm::dismissLogoutDialog,
                             onConfirmLogout = vm::confirmLogout,
@@ -582,13 +593,23 @@ fun AppNavHost() {
                 onSubmit = vm::submit,
                 onNavigateRegister = { navController.navigate(ROUTE_REGISTER) },
                 onBack = { navController.popBackStack() },
-                onLoginSuccess = {
+                onLoginSuccess = { isStaff ->
                     lastRegisteredEmail = null
                     vm.consumeSuccess()
-                    val target = redirect ?: ROUTE_ACCOUNT
-                    navController.navigate(target) {
-                        popUpTo(ROUTE_LOGIN_PATTERN) { inclusive = true }
-                        launchSingleTop = true
+                    val target = resolvePostLoginRoute(isStaff = isStaff, redirect = redirect)
+                    if (isStaff) {
+                        val activeRoute = navController.currentDestination?.route
+                        if (activeRoute != ROUTE_STAFF_GRAPH && activeRoute?.startsWith("staff/") != true) {
+                            navController.navigate(target) {
+                                popUpTo(0) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    } else {
+                        navController.navigate(target) {
+                            popUpTo(ROUTE_LOGIN_PATTERN) { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
                 },
             )
@@ -619,16 +640,10 @@ fun AppNavHost() {
 
         staffNavGraph(
             navController = navController,
-            onSwitchToCustomerMode = {
-                val popped = navController.popBackStack(ROUTE_TRIPS_SEARCH, false)
-                if (!popped) {
-                    navController.navigate(ROUTE_TRIPS_SEARCH) {
-                        popUpTo(0) { inclusive = true }
-                    }
+            onLoggedOut = {
+                navController.navigate(ROUTE_TRIPS_SEARCH) {
+                    popUpTo(0) { inclusive = true }
                 }
-            },
-            onOpenAccount = {
-                navController.navigate(ROUTE_ACCOUNT) { launchSingleTop = true }
             },
         )
 

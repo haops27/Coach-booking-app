@@ -63,7 +63,6 @@ fun StaffRequestListScreen(
     onResetFilters: () -> Unit,
     onRefresh: () -> Unit,
     onOpenDetail: (String) -> Unit,
-    onSwitchToCustomerMode: () -> Unit,
     bottomBar: @Composable () -> Unit,
 ) {
     var tripMenuExpanded by remember { mutableStateOf(false) }
@@ -101,15 +100,8 @@ fun StaffRequestListScreen(
                 )
                 EmptyState(
                     title = "Không có quyền truy cập khu vực Nhà xe",
-                    description = "Dữ liệu yêu cầu phía nhà xe đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe hoặc chuyển về chế độ Hành khách.",
+                    description = "Dữ liệu yêu cầu phía nhà xe đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe.",
                 )
-                Button(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Chuyển về chế độ Hành khách")
-                }
                 return@Column
             }
 
@@ -457,7 +449,6 @@ private fun StaffRequestListScreenPreview() {
             onResetFilters = {},
             onRefresh = {},
             onOpenDetail = {},
-            onSwitchToCustomerMode = {},
             bottomBar = {},
         )
     }

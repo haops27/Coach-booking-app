@@ -27,7 +27,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -58,7 +57,6 @@ fun StaffTripListScreen(
     onRefresh: () -> Unit,
     onOpenTrip: (String) -> Unit,
     onCreateTrip: () -> Unit = {},
-    onSwitchToCustomerMode: () -> Unit,
     onOpenAccount: () -> Unit,
     onOpenRequestsPlaceholder: () -> Unit,
     onOpenFinancePlaceholder: () -> Unit,
@@ -67,14 +65,6 @@ fun StaffTripListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Nhà xe · Chuyến xe") },
-                actions = {
-                    TextButton(
-                        onClick = onSwitchToCustomerMode,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text("Về khách")
-                    }
-                },
             )
         },
         bottomBar = {
@@ -122,14 +112,6 @@ fun StaffTripListScreen(
                             shape = RoundedCornerShape(10.dp),
                         ) {
                             Text("Thử lại")
-                        }
-                    } else {
-                        Button(
-                            onClick = onSwitchToCustomerMode,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text("Quay về chế độ Hành khách")
                         }
                     }
                 }

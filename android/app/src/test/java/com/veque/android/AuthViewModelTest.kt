@@ -17,6 +17,8 @@ import com.veque.android.feature.auth.LogoutUseCase
 import com.veque.android.feature.auth.ProfileViewModel
 import com.veque.android.feature.auth.RegisterResponse
 import com.veque.android.feature.auth.RegisterViewModel
+import com.veque.android.feature.auth.StaffAssignmentDto
+import com.veque.android.feature.auth.StaffPermissionsDto
 import com.veque.android.feature.auth.UserProfileDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -168,13 +170,17 @@ class AuthViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun sampleProfile(version: Int = 1) = UserProfileDto(
+    private fun sampleProfile(
+        version: Int = 1,
+        staffAssignments: List<StaffAssignmentDto> = emptyList(),
+    ) = UserProfileDto(
         userId = "u1",
         authSubject = "subject-1",
         email = "customer1@example.test",
         displayName = "Khách A",
         phone = "0912345678",
         rowVersion = version,
+        staffAssignments = staffAssignments,
     )
 
     @Test
@@ -191,9 +197,43 @@ class AuthViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.state.value.succeeded)
+        assertFalse(vm.state.value.isStaffAccount)
         assertEquals("", vm.state.value.password)
         assertEquals("subject-1", session.currentPrincipal.value?.authSubject)
         assertEquals("customer1@example.test", gateway.currentProfile.value?.email)
+    }
+
+    @Test
+    fun loginSuccessMarksStaffAccountWhenAssignmentsPresent() = runTest {
+        val session = SessionStore()
+        val gateway = FakeAuthGateway(session)
+        val staffAssignment = StaffAssignmentDto(
+            staffId = "s1",
+            operatorId = "op-a",
+            operatorName = "Nhà xe A",
+            scope = "ALL_TRIPS",
+            permissions = StaffPermissionsDto(canManageTrips = true),
+        )
+        gateway.nextLoginResult = ApiResult.Success(
+            LoginResponse(
+                accessToken = "tok-staff",
+                expiresAt = "2027-01-01T00:00:00Z",
+                user = sampleProfile(staffAssignments = listOf(staffAssignment)),
+            )
+        )
+        val vm = LoginViewModel(gateway)
+        vm.onEmailChange("staff@example.test")
+        vm.onPasswordChange("SecretPass123!")
+        vm.submit()
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.succeeded)
+        assertTrue(vm.state.value.isStaffAccount)
+        assertEquals("", vm.state.value.password)
+
+        vm.consumeSuccess()
+        assertFalse(vm.state.value.succeeded)
+        assertFalse(vm.state.value.isStaffAccount)
     }
 
     @Test
