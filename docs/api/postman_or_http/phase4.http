@@ -69,7 +69,7 @@ Idempotency-Key: {{$guid}}
 Content-Type: application/json
 
 {
-  "expectedRowVersion": 2,
+  "expectedRowVersion": 3,
   "proposalId": "{{proposalId}}",
   "reason": "Chốt hủy theo phương án khách đã đồng ý."
 }
@@ -81,7 +81,7 @@ Idempotency-Key: {{$guid}}
 Content-Type: application/json
 
 {
-  "expectedRowVersion": 2,
+  "expectedRowVersion": 3,
   "proposalId": "{{proposalId}}",
   "reason": "Chốt đổi sang chuyến thay thế."
 }

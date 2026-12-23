@@ -39,6 +39,7 @@ fun Route.publicTripRoutes(publicTripService: PublicTripService) {
 fun Route.staffTripRoutes(
     staffTripService: StaffTripService,
     managementService: StaffTripManagementService,
+    tripCancelService: TripCancelService,
 ) {
     authenticate("jwt") {
         get("/staff/routes") {
@@ -97,6 +98,15 @@ fun Route.staffTripRoutes(
             val key = call.requireIdempotencyKey()
             val request = call.receive<ChangeTripStatusRequest>()
             val result = withContext(Dispatchers.IO) { managementService.changeTripStatus(authSubject, tripId, key, request) }
+            call.respond(HttpStatusCode.OK, result)
+        }
+
+        post("/staff/trips/{tripId}/cancel") {
+            val authSubject = call.requireAuthSubject()
+            val tripId = call.parameters["tripId"]
+            val key = call.requireIdempotencyKey()
+            val request = call.receive<CancelTripRequest>()
+            val result = withContext(Dispatchers.IO) { tripCancelService.cancelTrip(authSubject, tripId, key, request) }
             call.respond(HttpStatusCode.OK, result)
         }
     }

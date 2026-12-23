@@ -13,6 +13,11 @@ import com.veque.backend.feature.auth.ProfileService
 import com.veque.backend.feature.auth.authRoutes
 import com.veque.backend.feature.bookings.CustomerBookingService
 import com.veque.backend.feature.bookings.customerBookingRoutes
+import com.veque.backend.feature.changes.CancelResolutionService
+import com.veque.backend.feature.changes.ChangeRequestService
+import com.veque.backend.feature.changes.RefundService
+import com.veque.backend.feature.changes.RescheduleResolutionService
+import com.veque.backend.feature.changes.changeRoutes
 import com.veque.backend.feature.payments.PaymentService
 import com.veque.backend.feature.payments.paymentRoutes
 import com.veque.backend.feature.staffreview.SeatConfirmationService
@@ -21,6 +26,7 @@ import com.veque.backend.feature.staffreview.staffReviewRoutes
 import com.veque.backend.feature.trips.PublicTripService
 import com.veque.backend.feature.trips.StaffTripManagementService
 import com.veque.backend.feature.trips.StaffTripService
+import com.veque.backend.feature.trips.TripCancelService
 import com.veque.backend.feature.trips.publicTripRoutes
 import com.veque.backend.feature.trips.staffTripRoutes
 
@@ -75,11 +81,16 @@ fun Application.module(source: DataSource, security: SecurityConfig, clock: Cloc
     val publicTripService = PublicTripService(transactions = transactions, clock = clock)
     val staffTripService = StaffTripService(transactions = transactions, authorizationPolicy = authorizationPolicy, clock = clock)
     val staffTripManagementService = StaffTripManagementService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
+    val tripCancelService = TripCancelService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
     val operationLookupService = OperationLookupService(transactions = transactions, authorizationPolicy = authorizationPolicy)
     val customerBookingService = CustomerBookingService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
     val staffReviewService = StaffReviewService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
     val seatConfirmationService = SeatConfirmationService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
     val paymentService = PaymentService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
+    val changeRequestService = ChangeRequestService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
+    val cancelResolutionService = CancelResolutionService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
+    val rescheduleResolutionService = RescheduleResolutionService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
+    val refundService = RefundService(transactions = transactions, operations = operations, authorizationPolicy = authorizationPolicy, clock = clock)
 
     install(ContentNegotiation) { json(kotlinx.serialization.json.Json { encodeDefaults = true; ignoreUnknownKeys = true }) }
     install(StatusPages) {
@@ -134,10 +145,11 @@ fun Application.module(source: DataSource, security: SecurityConfig, clock: Cloc
         }
         authRoutes(authService, profileService)
         publicTripRoutes(publicTripService)
-        staffTripRoutes(staffTripService, staffTripManagementService)
+        staffTripRoutes(staffTripService, staffTripManagementService, tripCancelService)
         operationRoutes(operationLookupService)
         customerBookingRoutes(customerBookingService)
         staffReviewRoutes(staffReviewService, seatConfirmationService)
         paymentRoutes(paymentService)
+        changeRoutes(changeRequestService, cancelResolutionService, rescheduleResolutionService, refundService)
     }
 }

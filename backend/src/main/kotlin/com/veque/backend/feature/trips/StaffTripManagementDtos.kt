@@ -88,3 +88,23 @@ data class ChangeTripStatusRequest(
     val targetStatus: String,
     val reason: String? = null,
 )
+
+@Serializable
+data class CancelTripRequest(
+    val expectedRowVersion: Int,
+    val reason: String,
+)
+
+@Serializable
+data class CancelTripResponse(
+    val tripId: String,
+    val tripCode: String,
+    val status: String,
+    val rowVersion: Int,
+    val affectedBookingCount: Int,
+    val releasedSeatCount: Int,
+    val createdOperatorCancelCount: Int,
+    val createdRefundObligationCount: Int,
+    val totalAuthorizedRefundVnd: Long,
+    val cancelledAt: String,
+)

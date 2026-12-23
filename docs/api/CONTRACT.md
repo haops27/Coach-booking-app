@@ -996,7 +996,7 @@ Dev A code song song toàn bộ UI + ViewModel bằng `FakeBookingGateway` / `Fa
   - `amountVnd > 0L`; `method` ∈ `BANK_TRANSFER | CASH`; `referenceText` trim `2..120` ký tự → chuẩn hóa `dedupeReference = referenceText.trim().uppercase().replace(Regex("\\s+"), " ")`; `receivedAt` ISO-8601 UTC hợp lệ.
   - Khóa `bookings FOR UPDATE` (và `payment_claims FOR UPDATE` nếu `claimId != null`).
   - Nếu `claimId != null`: kiểm tra claim thuộc đúng `bookingId`, chưa `MATCHED` (`409 CLAIM_ALREADY_MATCHED`) và chưa `REJECTED` (`409 CLAIM_NOT_REVIEWABLE`); nếu `method` từ claim chuyển khoản thì khuyến nghị `BANK_TRANSFER`.
-  - **Không chặn thu tiền khi đơn `CANCELLED` hoặc chuyến hết chỗ (`SD10`):** nếu giao dịch ngân hàng/tiền mặt thực sự đã xảy ra, vẫn cho phép ghi nhận vào sổ (`netFundsVnd` / `excessVnd`) để theo dõi hoàn/đổi, **không tự đổi `bookings.status` sang `CONFIRMED`**.
+  - **Không chặn thu tiền khi đơn `CANCELLED` hoặc chuyến hết chỗ (`SD10`):** nếu giao dịch ngân hàng/tiền mặt thực sự đã xảy ra, vẫn cho phép ghi nhận vào sổ (`netFundsVnd` / `excessVnd`) để theo dõi hoàn/đổi, **không tự đổi `bookings.status` sang `CONFIRMED`**. Riêng khi đơn đã `CANCELLED`, hệ thống tự động đối soát phần tiền dư chưa được phủ bởi các `refund_obligations(OPEN)`: nếu còn nghĩa vụ `OPEN` thì cộng tăng `authorized_vnd` (ghi `audit_events` `RECONCILE_REFUND_OBLIGATION`); nếu không còn nghĩa vụ `OPEN` (ví dụ nghĩa vụ cũ đã `CLOSED` sau khi đề nghị kết thúc) thì mở nghĩa vụ hoàn bổ sung `OPEN` (`change_request_id = NULL`). **Không bao giờ tự tạo `refund_payments` (`BR09`).**
   - Chèn `payment_receipts` (bắt SQLSTATE `23505`: trùng `(operator_id, method, dedupe_reference)` → `409 DUPLICATE_PAYMENT_REFERENCE`; trùng `claim_id` → `409 CLAIM_ALREADY_MATCHED`).
   - Chèn đúng 1 dòng `fund_postings(receipt_id, booking_id, delta_vnd = +amountVnd, kind = 'ALLOCATE', created_by = actorId)`.
   - Nếu `claimId != null`: cập nhật `payment_claims SET status = 'MATCHED'`.
@@ -1152,7 +1152,9 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
 
 ### 18.2. `GET /bookings/{bookingId}/change-requests` (`U13` lịch sử & theo dõi hoàn tiền)
 - **Auth:** JWT (chủ sở hữu đơn; sai chủ → `404 NOT_FOUND`).
-- **200 OK (`CustomerChangeRequestsResponse`):** `{ fetchedAt, items: List<ChangeRequestDetailDto> }` (gồm toàn bộ `proposals` sắp `versionNo DESC`, thông tin đơn thay thế nếu có, `refundObligation` tách riêng `authorizedVnd` / `refundedVnd` / `refundRemainingVnd` / `status`, và danh sách `refundPayments`).
+- **200 OK (`CustomerChangeRequestsResponse`):** `{ fetchedAt, items: List<ChangeRequestDetailDto>, refundObligations: List<RefundSummaryDto>, refundPayments: List<RefundPaymentDto> }`.
+  - `refundObligations` & `refundPayments` ở cấp response luôn bao gồm **toàn bộ** nghĩa vụ hoàn tiền của đơn (kể cả nghĩa vụ bổ sung `change_request_id = NULL` từ khoản thu đến muộn sau khi nghĩa vụ cũ đã `CLOSED`) và toàn bộ lịch sử chi hoàn tương ứng.
+  - Trên đề nghị đã chốt hủy mới nhất (hoặc `OPERATOR_CANCEL` gần nhất), `item.refundObligation` ưu tiên nghĩa vụ đang `OPEN` (khớp với `BookingDetailDto.refundSummary`) và `item.refundPayments` gộp đầy đủ các lần chi hoàn của cả nghĩa vụ gốc lẫn nghĩa vụ bổ sung.
 
 ### 18.3. `POST /change-requests/{changeRequestId}/proposals/{proposalId}/respond` (`U13`, `R05`)
 - **Auth:** JWT (chủ sở hữu đơn gốc; sai chủ → `404 NOT_FOUND`).
@@ -1169,9 +1171,9 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
 - **Validation & xử lý:**
   - `action` ∈ `ACCEPT | REJECT | WITHDRAW`; `note` tùy chọn tối đa `300` ký tự.
   - `change_requests.row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), `status == 'WAITING_CUSTOMER'` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`), và `proposalId` phải là `version_no` mới nhất.
-  - `ACCEPT`: ghi `accepted_by = actorId`, `accepted_at = NOW()` trên `change_proposals` (giữ `change_requests.status = 'WAITING_CUSTOMER'`, đánh dấu `isLatestProposalAccepted = true` chờ nhân viên chốt nguyên tử `resolve-cancel` / `resolve-reschedule`).
-  - `REJECT`: chuyển `change_requests.status = 'PENDING'`, `row_version + 1` để nhà xe lập phương án phiên bản mới.
-  - `WITHDRAW`: chuyển `change_requests.status = 'WITHDRAWN'`, `row_version + 1` (khách rút đề nghị, giữ nguyên đơn/chỗ/tiền).
+  - `ACCEPT`: ghi `accepted_by = actorId`, `accepted_at = NOW()` trên `change_proposals`, tăng `change_requests.row_version + 1` (giữ `status = 'WAITING_CUSTOMER'`, đánh dấu `isLatestProposalAccepted = true` chờ nhân viên chốt nguyên tử `resolve-cancel` / `resolve-reschedule`).
+  - `REJECT`: xóa dấu đồng ý `accepted_by = NULL`, `accepted_at = NULL` trên phương án, chuyển `change_requests.status = 'PENDING'`, `row_version + 1` để nhà xe lập phương án phiên bản mới.
+  - `WITHDRAW`: xóa dấu đồng ý `accepted_by = NULL`, `accepted_at = NULL` trên phương án, chuyển `change_requests.status = 'WITHDRAWN'`, `row_version + 1` (khách rút đề nghị, giữ nguyên đơn/chỗ/tiền).
 - **200 OK:** `ChangeRequestDetailDto`.
 
 ### 18.4. `GET /staff/change-requests?tripId=&status=&kind=` (`N09`)
@@ -1199,7 +1201,7 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
   ```
 - **Validation & bất biến:**
   - `change_requests.row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), `status` ∈ `PENDING | WAITING_CUSTOMER` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`).
-  - `cancellationFeeVnd >= 0L`; `terms` trim `5..1000` ký tự.
+  - `cancellationFeeVnd >= 0L`; với `kind == 'OPERATOR_CANCEL'` bắt buộc `cancellationFeeVnd == 0L` (`422 VALIDATION_ERROR` nếu `> 0`, vì nhà xe hủy chuyến áp dụng hoàn 100%); `terms` trim `5..1000` ký tự.
   - Nếu `kind == 'CHANGE'`: bắt buộc cặp `(replacementBookingId, replacementQuoteId)` khác `null` (`409 REPLACEMENT_BOOKING_INVALID` nếu thiếu/sai); đơn thay thế phải cùng `owner_id`, cùng `operator_id` (`409 CROSS_OPERATOR_RESCHEDULE_NOT_ALLOWED` nếu khác nhà xe), đang `WAITING_CONFIRMATION`, có `replacementQuoteId` `OFFERED` đã được khách `ACCEPT` và 100% hành lý `ACCEPTED`.
   - Nếu `kind == 'CANCEL' | 'OPERATOR_CANCEL'`: `replacementBookingId` và `replacementQuoteId` phải là `null`.
   - Backend tự tính `refundEstimateVnd` nhất quán từ `netFundsVnd`, `cancellationFeeVnd`, và `replacementQuote.totalVnd` (nếu đổi chuyến).
@@ -1225,18 +1227,20 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
 - **Request (`ResolveCancelRequest`):**
   ```json
   {
-    "expectedRowVersion": 2,
+    "expectedRowVersion": 3,
     "proposalId": "<uuid-latest-accepted-proposal-or-null-for-OPERATOR_CANCEL>",
     "reason": "Chốt hủy theo phương án khách đã đồng ý."
   }
   ```
 - **Thứ tự khóa & 5 bước nguyên tử trong 1 PostgreSQL transaction:**
   `operation_requests` → `change_requests FOR UPDATE` → `trips FOR UPDATE` → `bookings FOR UPDATE` → `seat_allocations FOR UPDATE`.
-  1. Kiểm tra `row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), `kind` ∈ `CANCEL | OPERATOR_CANCEL` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`), `status` ∈ `PENDING | WAITING_CUSTOMER` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`). Nếu `kind == 'CANCEL'`, bắt buộc `proposalId` là phương án mới nhất đã được chủ đơn `ACCEPT` (`409 PROPOSAL_NOT_ACCEPTED`).
+  1. Kiểm tra `row_version == expectedRowVersion` (`409 VERSION_CONFLICT`), `kind` ∈ `CANCEL | OPERATOR_CANCEL` (`409 CHANGE_REQUEST_NOT_ACTIONABLE`). Nếu `kind == 'CANCEL'`, bắt buộc `status == 'WAITING_CUSTOMER'` (`409 CHANGE_REQUEST_NOT_ACTIONABLE` nếu ở `PENDING`/đã kết thúc) và `proposalId` là phương án mới nhất có dấu đồng ý hợp lệ của chủ đơn (`409 PROPOSAL_NOT_ACCEPTED`). Nếu `kind == 'OPERATOR_CANCEL'`, cho phép `status` ∈ `PENDING | WAITING_CUSTOMER` và **cố định `retained_fee = 0`** (chặn mọi phương án có `cancellationFeeVnd > 0`).
   2. Nếu có `seat_allocations(status = 'ACTIVE')` → chuyển sang `RELEASED`, `released_at = NOW()` (giải phóng đúng 1 lần; nếu đơn đã `CANCELLED` từ `cancelTrip` thì không giải phóng lại).
   3. Cập nhật `bookings.status = 'CANCELLED'` (nếu chưa hủy), `change_requests.status = 'ACCEPTED'`, `accepted_proposal_id`, `resolved_by`, `resolved_at`, tăng `row_version` của các bản ghi được cập nhật.
-  4. Tính `delta_vnd = retained_fee - current_due` (`retained_fee >= 0`; với `OPERATOR_CANCEL` không có proposal thì `retained_fee = 0`). Nếu `delta_vnd != 0`, ghi `charge_entries(kind = 'CANCEL_ADJUSTMENT', delta_vnd)`.
-  5. Nếu đã tồn tại `refund_obligations` gắn `change_request_id` (ví dụ do `cancelTrip` tạo sẵn trước đó) → **tái sử dụng bản ghi hiện có, tuyệt đối không chèn mới** để tránh vi phạm `UNIQUE(change_request_id)`. Ngược lại, nếu `net_funds > retained_fee`: tạo `refund_obligations(authorized_vnd = net_funds - retained_fee, status = 'OPEN')`. **Không tạo `refund_payments` (`BR09`).** Ghi `audit_events`.
+  4. Tính `delta_vnd = retained_fee - current_due` (`retained_fee >= 0`; với `OPERATOR_CANCEL` luôn cố định `retained_fee = 0`). Nếu `delta_vnd != 0`, ghi `charge_entries(kind = 'CANCEL_ADJUSTMENT', delta_vnd)`.
+  5. Khóa và đối soát toàn bộ `refund_obligations` của đơn theo `id ASC` (có tính số đã hoàn `refunded_vnd` và phần `OPEN` của các nghĩa vụ khác trên cùng đơn để không cộng trùng hay bỏ sót tiền thu muộn):
+     - Nếu chưa tồn tại `refund_obligations` gắn `change_request_id` và `needed = MAX(net_funds - retained_fee - other_open_remaining, 0) > 0`: chèn mới (`status = 'OPEN'`).
+     - Nếu đã tồn tại `refund_obligations` gắn `change_request_id` (ví dụ do `cancelTrip` tạo sẵn trước đó) → **tái sử dụng và đối soát lại `authorized_vnd = refunded_vnd + needed`** (không chèn trùng `UNIQUE(change_request_id)`): tăng/giảm khi còn `OPEN`, mở lại `OPEN` nếu đã `CLOSED` mà vẫn còn `needed > 0`, hoặc đóng `CLOSED`/`VOID` nếu `needed == 0`. Nếu bản ghi cũ là `VOID` mà vẫn còn `needed > 0`, tạo nghĩa vụ bổ sung (`change_request_id = NULL`, `status = 'OPEN'`). **Không tạo `refund_payments` (`BR09`).** Ghi `audit_events`.
 - **200 OK:** `StaffChangeRequestDetailDto`.
 
 ### 19.2. `POST /staff/change-requests/{changeRequestId}/resolve-reschedule` (`SD14`, `AT12`, `R04`)
@@ -1246,7 +1250,7 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
 - **Request (`ResolveRescheduleRequest`):**
   ```json
   {
-    "expectedRowVersion": 2,
+    "expectedRowVersion": 3,
     "proposalId": "<uuid-latest-accepted-proposal>",
     "reason": "Chốt đổi sang chuyến mới theo phương án khách đã đồng ý."
   }
@@ -1340,7 +1344,7 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
 ### 20.4. Mở rộng tương thích ngược trên `BookingDetailDto` & `StaffBookingDetailDto`
 Bổ sung 3 trường tùy chọn (`= null`) không làm gãy bất kỳ test Phase 1–3 nào:
 - `activeChangeRequest: ChangeRequestSummaryDto? = null`
-- `refundSummary: RefundSummaryDto? = null` (`authorizedVnd`, `refundedVnd`, `refundRemainingVnd`, `obligationStatus`)
+- `refundSummary: RefundSummaryDto? = null` (`obligationId`, `authorizedVnd`, `refundedVnd`, `refundRemainingVnd`, `status`, `reason`, `createdAt`)
 - `tripCancellationReason: String? = null`
 
 ---

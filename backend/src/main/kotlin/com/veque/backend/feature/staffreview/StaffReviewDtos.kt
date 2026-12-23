@@ -6,6 +6,8 @@ import com.veque.backend.feature.bookings.BookingRevisionDto
 import com.veque.backend.feature.bookings.BookingTripSnapshotDto
 import com.veque.backend.feature.bookings.MoneySummaryDto
 import com.veque.backend.feature.bookings.QuoteDto
+import com.veque.backend.feature.changes.ChangeRequestSummaryDto
+import com.veque.backend.feature.changes.RefundSummaryDto
 import com.veque.backend.feature.payments.ConfirmationChecklistDto
 import com.veque.backend.feature.payments.PaymentClaimDto
 import com.veque.backend.feature.payments.PaymentReceiptDto
@@ -65,6 +67,9 @@ data class StaffBookingDetailDto(
     val paymentClaims: List<PaymentClaimDto> = emptyList(),
     val paymentReceipts: List<PaymentReceiptDto> = emptyList(),
     val confirmationChecklist: ConfirmationChecklistDto? = null,
+    val activeChangeRequest: ChangeRequestSummaryDto? = null,
+    val refundSummary: RefundSummaryDto? = null,
+    val tripCancellationReason: String? = null,
 )
 
 @Serializable

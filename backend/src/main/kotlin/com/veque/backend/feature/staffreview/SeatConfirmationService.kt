@@ -218,12 +218,12 @@ class SeatConfirmationService(
                     stmt.executeQuery().use { row -> row.next(); row.getLong(1) }
                 }
                 val requiredPrepayVnd = quoteRow.prepayVnd
-                val paymentMet = when {
-                    requiredPrepayVnd > 0L -> netFundsVnd >= requiredPrepayVnd
-                    prepayRequired -> netFundsVnd >= requiredPrepayVnd && netFundsVnd > 0L
-                    allowCashOnBoard -> true
-                    else -> netFundsVnd > 0L
-                }
+                val paymentMet = BookingProjection.isPaymentConditionMet(
+                    requiredPrepayVnd = requiredPrepayVnd,
+                    prepayRequired = prepayRequired,
+                    allowCashOnBoard = allowCashOnBoard,
+                    netFundsVnd = netFundsVnd,
+                )
                 if (!paymentMet) {
                     throw ApiException(
                         "PREPAY_NOT_MET",
