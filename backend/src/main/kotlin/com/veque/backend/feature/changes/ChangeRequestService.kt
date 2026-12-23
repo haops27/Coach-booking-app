@@ -181,6 +181,8 @@ class ChangeRequestService(
             CustomerChangeRequestsResponse(
                 fetchedAt = clock.instant().toString(),
                 items = ids.map { ChangeProjection.buildCustomerDetail(conn, it, clock) },
+                refundObligations = ChangeProjection.loadRefundObligationsForBooking(conn, bookingId),
+                refundPayments = ChangeProjection.loadRefundPaymentsForBooking(conn, bookingId),
             )
         }
     }

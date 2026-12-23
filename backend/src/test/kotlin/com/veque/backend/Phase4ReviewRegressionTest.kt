@@ -12,6 +12,7 @@ import com.veque.backend.feature.bookings.QuoteResponseRequest
 import com.veque.backend.feature.changes.ChangeRequestDetailDto
 import com.veque.backend.feature.changes.CreateChangeProposalRequest
 import com.veque.backend.feature.changes.CreateChangeRequestBody
+import com.veque.backend.feature.changes.CustomerChangeRequestsResponse
 import com.veque.backend.feature.changes.RecordRefundPaymentRequest
 import com.veque.backend.feature.changes.RejectChangeRequestBody
 import com.veque.backend.feature.changes.ResolveCancelRequest
@@ -802,6 +803,25 @@ class Phase4ReviewRegressionTest {
         assertEquals("OPEN", customerDetail.refundSummary?.status)
         assertEquals(100_000L, customerDetail.refundSummary?.refundRemainingVnd)
 
+        // Customer change-requests tracking API MUST also include supplemental OPEN obligation O2 and payments
+        val trackingBeforeSecondRefund = json.decodeFromString<CustomerChangeRequestsResponse>(
+            client.get("/bookings/${waiting.bookingId}/change-requests") {
+                header(HttpHeaders.Authorization, "Bearer $c1Token")
+            }.also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }.bodyAsText()
+        )
+        assertEquals(2, trackingBeforeSecondRefund.refundObligations.size)
+        assertEquals(ob2.obligationId, trackingBeforeSecondRefund.refundObligations.first().obligationId)
+        assertEquals("OPEN", trackingBeforeSecondRefund.refundObligations.first().status)
+        assertEquals(100_000L, trackingBeforeSecondRefund.refundObligations.first().refundRemainingVnd)
+        assertEquals(1, trackingBeforeSecondRefund.refundPayments.size)
+        assertEquals(ob1Id, trackingBeforeSecondRefund.refundPayments.first().obligationId)
+
+        val trackedCrBefore = trackingBeforeSecondRefund.items.first { it.changeRequestId == opCr.changeRequestId }
+        assertEquals(ob2.obligationId, trackedCrBefore.refundObligation?.obligationId)
+        assertEquals("OPEN", trackedCrBefore.refundObligation?.status)
+        assertEquals(100_000L, trackedCrBefore.refundObligation?.refundRemainingVnd)
+        assertEquals(1, trackedCrBefore.refundPayments.size)
+
         // Refunding the supplemental 100,000 VND closes O2 and zeroes netFunds
         val closedOb2 = json.decodeFromString<StaffRefundObligationItemDto>(
             client.post("/staff/refund-obligations/${ob2.obligationId}/payments") {
@@ -813,6 +833,21 @@ class Phase4ReviewRegressionTest {
         )
         assertEquals("CLOSED", closedOb2.status)
         assertEquals(0L, closedOb2.refundRemainingVnd)
+
+        // Customer change-requests tracking API MUST now show BOTH refund payments (O1 and O2)
+        val trackingAfterSecondRefund = json.decodeFromString<CustomerChangeRequestsResponse>(
+            client.get("/bookings/${waiting.bookingId}/change-requests") {
+                header(HttpHeaders.Authorization, "Bearer $c1Token")
+            }.also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }.bodyAsText()
+        )
+        assertEquals(2, trackingAfterSecondRefund.refundObligations.size)
+        assertTrue(trackingAfterSecondRefund.refundObligations.all { it.status == "CLOSED" && it.refundRemainingVnd == 0L })
+        assertEquals(2, trackingAfterSecondRefund.refundPayments.size)
+        assertEquals(setOf(ob1Id, ob2.obligationId), trackingAfterSecondRefund.refundPayments.map { it.obligationId }.toSet())
+
+        val trackedCrAfter = trackingAfterSecondRefund.items.first { it.changeRequestId == opCr.changeRequestId }
+        assertEquals(2, trackedCrAfter.refundPayments.size)
+        assertEquals(setOf(ob1Id, ob2.obligationId), trackedCrAfter.refundPayments.map { it.obligationId }.toSet())
 
         val finalBooking = json.decodeFromString<BookingDetailDto>(
             client.get("/bookings/${waiting.bookingId}") { header(HttpHeaders.Authorization, "Bearer $c1Token") }.bodyAsText()

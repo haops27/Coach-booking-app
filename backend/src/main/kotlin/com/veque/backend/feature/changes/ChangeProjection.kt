@@ -329,6 +329,10 @@ internal object ChangeProjection {
         }
 
     fun loadLatestRefundSummaryForBooking(conn: Connection, bookingId: UUID): RefundSummaryDto? =
+        loadRefundObligationsForBooking(conn, bookingId).firstOrNull()
+
+    fun loadRefundObligationsForBooking(conn: Connection, bookingId: UUID): List<RefundSummaryDto> {
+        val result = mutableListOf<RefundSummaryDto>()
         conn.prepareStatement(
             """
             SELECT ro.id, ro.authorized_vnd, ro.status, ro.reason, ro.created_at,
@@ -336,24 +340,74 @@ internal object ChangeProjection {
             FROM refund_obligations ro
             WHERE ro.booking_id = ?
             ORDER BY CASE WHEN ro.status = 'OPEN' THEN 0 ELSE 1 END, ro.created_at DESC
-            LIMIT 1
             """.trimIndent()
         ).use { stmt ->
             stmt.setObject(1, bookingId)
             stmt.executeQuery().use { row ->
-                if (!row.next()) return null
-                val authorized = row.getLong("authorized_vnd")
-                val refunded = row.getLong("refunded_vnd")
-                RefundSummaryDto(
-                    obligationId = row.getObject("id", UUID::class.java).toString(),
-                    authorizedVnd = authorized,
-                    refundedVnd = refunded,
-                    refundRemainingVnd = maxOf(authorized - refunded, 0L),
-                    status = row.getString("status"),
-                    reason = row.getString("reason"),
-                    createdAt = row.getTimestamp("created_at").toInstant().toString(),
-                )
+                while (row.next()) {
+                    val authorized = row.getLong("authorized_vnd")
+                    val refunded = row.getLong("refunded_vnd")
+                    result += RefundSummaryDto(
+                        obligationId = row.getObject("id", UUID::class.java).toString(),
+                        authorizedVnd = authorized,
+                        refundedVnd = refunded,
+                        refundRemainingVnd = maxOf(authorized - refunded, 0L),
+                        status = row.getString("status"),
+                        reason = row.getString("reason"),
+                        createdAt = row.getTimestamp("created_at").toInstant().toString(),
+                    )
+                }
             }
+        }
+        return result
+    }
+
+    fun loadSupplementalRefundObligationsForBooking(conn: Connection, bookingId: UUID): List<RefundSummaryDto> {
+        val result = mutableListOf<RefundSummaryDto>()
+        conn.prepareStatement(
+            """
+            SELECT ro.id, ro.authorized_vnd, ro.status, ro.reason, ro.created_at,
+                   COALESCE((SELECT SUM(rp.amount_vnd) FROM refund_payments rp WHERE rp.obligation_id = ro.id), 0)::bigint AS refunded_vnd
+            FROM refund_obligations ro
+            WHERE ro.booking_id = ? AND ro.change_request_id IS NULL
+            ORDER BY CASE WHEN ro.status = 'OPEN' THEN 0 ELSE 1 END, ro.created_at DESC
+            """.trimIndent()
+        ).use { stmt ->
+            stmt.setObject(1, bookingId)
+            stmt.executeQuery().use { row ->
+                while (row.next()) {
+                    val authorized = row.getLong("authorized_vnd")
+                    val refunded = row.getLong("refunded_vnd")
+                    result += RefundSummaryDto(
+                        obligationId = row.getObject("id", UUID::class.java).toString(),
+                        authorizedVnd = authorized,
+                        refundedVnd = refunded,
+                        refundRemainingVnd = maxOf(authorized - refunded, 0L),
+                        status = row.getString("status"),
+                        reason = row.getString("reason"),
+                        createdAt = row.getTimestamp("created_at").toInstant().toString(),
+                    )
+                }
+            }
+        }
+        return result
+    }
+
+    private fun findLatestRefundOwnerChangeRequestId(conn: Connection, bookingId: UUID): UUID? =
+        conn.prepareStatement(
+            """
+            SELECT id FROM change_requests
+            WHERE booking_id = ?
+              AND (status = 'ACCEPTED' OR (kind = 'OPERATOR_CANCEL' AND status IN ('PENDING', 'WAITING_CUSTOMER')))
+            ORDER BY CASE WHEN kind IN ('OPERATOR_CANCEL', 'CANCEL') THEN 0 ELSE 1 END,
+                     CASE WHEN status = 'ACCEPTED' THEN 0 ELSE 1 END,
+                     COALESCE(resolved_at, created_at) DESC,
+                     created_at DESC
+            LIMIT 1
+            """.trimIndent()
+        ).use { stmt ->
+            stmt.setObject(1, bookingId)
+            stmt.executeQuery().use { row -> if (row.next()) row.getObject("id", UUID::class.java) else null }
         }
 
     fun loadActiveChangeSummaryForBooking(conn: Connection, bookingId: UUID): ChangeRequestSummaryDto? =
@@ -444,12 +498,94 @@ internal object ChangeProjection {
         return result
     }
 
+    fun loadRefundPaymentsForBooking(conn: Connection, bookingId: UUID): List<RefundPaymentDto> {
+        val result = mutableListOf<RefundPaymentDto>()
+        conn.prepareStatement(
+            """
+            SELECT rp.id, rp.obligation_id, rp.amount_vnd, rp.method, rp.dedupe_reference,
+                   rp.recipient_snapshot, rp.paid_at, rp.created_at
+            FROM refund_payments rp
+            JOIN refund_obligations ro ON ro.id = rp.obligation_id
+            WHERE ro.booking_id = ?
+            ORDER BY rp.paid_at DESC, rp.created_at DESC
+            """.trimIndent()
+        ).use { stmt ->
+            stmt.setObject(1, bookingId)
+            stmt.executeQuery().use { row ->
+                while (row.next()) {
+                    val snapshot = runCatching {
+                        json.parseToJsonElement(row.getString("recipient_snapshot")).jsonObject
+                    }.getOrElse { JsonObject(emptyMap()) }
+                    result += RefundPaymentDto(
+                        refundPaymentId = row.getObject("id", UUID::class.java).toString(),
+                        obligationId = row.getObject("obligation_id", UUID::class.java).toString(),
+                        amountVnd = row.getLong("amount_vnd"),
+                        method = row.getString("method"),
+                        referenceText = row.getString("dedupe_reference"),
+                        recipientSnapshot = snapshot,
+                        paidAt = row.getTimestamp("paid_at").toInstant().toString(),
+                        createdAt = row.getTimestamp("created_at").toInstant().toString(),
+                    )
+                }
+            }
+        }
+        return result
+    }
+
+    private fun loadRefundPaymentsForObligations(conn: Connection, obligationIds: List<UUID>): List<RefundPaymentDto> {
+        if (obligationIds.isEmpty()) return emptyList()
+        val result = mutableListOf<RefundPaymentDto>()
+        val placeholders = obligationIds.joinToString(",") { "?" }
+        conn.prepareStatement(
+            """
+            SELECT id, obligation_id, amount_vnd, method, dedupe_reference, recipient_snapshot, paid_at, created_at
+            FROM refund_payments
+            WHERE obligation_id IN ($placeholders)
+            ORDER BY paid_at DESC, created_at DESC
+            """.trimIndent()
+        ).use { stmt ->
+            obligationIds.forEachIndexed { idx, id -> stmt.setObject(idx + 1, id) }
+            stmt.executeQuery().use { row ->
+                while (row.next()) {
+                    val snapshot = runCatching {
+                        json.parseToJsonElement(row.getString("recipient_snapshot")).jsonObject
+                    }.getOrElse { JsonObject(emptyMap()) }
+                    result += RefundPaymentDto(
+                        refundPaymentId = row.getObject("id", UUID::class.java).toString(),
+                        obligationId = row.getObject("obligation_id", UUID::class.java).toString(),
+                        amountVnd = row.getLong("amount_vnd"),
+                        method = row.getString("method"),
+                        referenceText = row.getString("dedupe_reference"),
+                        recipientSnapshot = snapshot,
+                        paidAt = row.getTimestamp("paid_at").toInstant().toString(),
+                        createdAt = row.getTimestamp("created_at").toInstant().toString(),
+                    )
+                }
+            }
+        }
+        return result
+    }
+
     fun buildCustomerDetail(conn: Connection, changeRequestId: UUID, clock: Clock): ChangeRequestDetailDto {
         val meta = findChangeRequestMeta(conn, changeRequestId)
             ?: throw ApiException("NOT_FOUND", "Không tìm thấy đề nghị đổi/hủy.", 404)
         val proposals = loadProposals(conn, changeRequestId)
-        val obligation = loadRefundObligationByChangeRequest(conn, changeRequestId)
-        val payments = obligation?.let { loadRefundPayments(conn, UUID.fromString(it.obligationId)) }.orEmpty()
+        val primaryObligation = loadRefundObligationByChangeRequest(conn, changeRequestId)
+        val supplementalObligations = if (findLatestRefundOwnerChangeRequestId(conn, meta.bookingId) == changeRequestId) {
+            loadSupplementalRefundObligationsForBooking(conn, meta.bookingId)
+        } else {
+            emptyList()
+        }
+        val combinedObligations = (listOfNotNull(primaryObligation) + supplementalObligations)
+            .sortedWith(
+                compareBy<RefundSummaryDto> { if (it.status == "OPEN") 0 else 1 }
+                    .thenByDescending { it.createdAt }
+            )
+        val obligation = combinedObligations.firstOrNull()
+        val payments = loadRefundPaymentsForObligations(
+            conn,
+            combinedObligations.map { UUID.fromString(it.obligationId) },
+        )
         return ChangeRequestDetailDto(
             changeRequestId = meta.id.toString(),
             bookingId = meta.bookingId.toString(),

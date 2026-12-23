@@ -1152,7 +1152,9 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
 
 ### 18.2. `GET /bookings/{bookingId}/change-requests` (`U13` lịch sử & theo dõi hoàn tiền)
 - **Auth:** JWT (chủ sở hữu đơn; sai chủ → `404 NOT_FOUND`).
-- **200 OK (`CustomerChangeRequestsResponse`):** `{ fetchedAt, items: List<ChangeRequestDetailDto> }` (gồm toàn bộ `proposals` sắp `versionNo DESC`, thông tin đơn thay thế nếu có, `refundObligation` tách riêng `authorizedVnd` / `refundedVnd` / `refundRemainingVnd` / `status`, và danh sách `refundPayments`).
+- **200 OK (`CustomerChangeRequestsResponse`):** `{ fetchedAt, items: List<ChangeRequestDetailDto>, refundObligations: List<RefundSummaryDto>, refundPayments: List<RefundPaymentDto> }`.
+  - `refundObligations` & `refundPayments` ở cấp response luôn bao gồm **toàn bộ** nghĩa vụ hoàn tiền của đơn (kể cả nghĩa vụ bổ sung `change_request_id = NULL` từ khoản thu đến muộn sau khi nghĩa vụ cũ đã `CLOSED`) và toàn bộ lịch sử chi hoàn tương ứng.
+  - Trên đề nghị đã chốt hủy mới nhất (hoặc `OPERATOR_CANCEL` gần nhất), `item.refundObligation` ưu tiên nghĩa vụ đang `OPEN` (khớp với `BookingDetailDto.refundSummary`) và `item.refundPayments` gộp đầy đủ các lần chi hoàn của cả nghĩa vụ gốc lẫn nghĩa vụ bổ sung.
 
 ### 18.3. `POST /change-requests/{changeRequestId}/proposals/{proposalId}/respond` (`U13`, `R05`)
 - **Auth:** JWT (chủ sở hữu đơn gốc; sai chủ → `404 NOT_FOUND`).
