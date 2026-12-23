@@ -12,8 +12,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.veque.android.app.SessionHeaderViewModel
+import com.veque.android.feature.staff_changes.StaffChangeDetailScreen
+import com.veque.android.feature.staff_changes.StaffChangeDetailViewModel
+import com.veque.android.feature.staff_changes.StaffChangeRequestsScreen
+import com.veque.android.feature.staff_changes.StaffChangeRequestsViewModel
 import com.veque.android.feature.staff_finance.StaffFinanceScreen
 import com.veque.android.feature.staff_finance.StaffFinanceViewModel
+import com.veque.android.feature.staff_finance.StaffRefundViewModel
 import com.veque.android.feature.staff_requests.QuoteBuilderScreen
 import com.veque.android.feature.staff_requests.QuoteBuilderViewModel
 import com.veque.android.feature.staff_requests.StaffRequestDetailScreen
@@ -30,11 +35,15 @@ private const val STAFF_REQUESTS_ROUTE = "staff/requests"
 private const val STAFF_REQUEST_DETAIL_PATTERN = "staff/requests/{bookingId}"
 private const val STAFF_REQUEST_QUOTE_PATTERN = "staff/requests/{bookingId}/quote"
 private const val STAFF_FINANCE_ROUTE = "staff/finance"
+private const val STAFF_CHANGES_ROUTE = "staff/changes"
+private const val STAFF_CHANGE_DETAIL_PATTERN = "staff/changes/{changeRequestId}"
 internal const val KEY_REFRESH_STAFF_DETAIL = "refresh_staff_detail"
 internal const val KEY_REFRESH_STAFF_REQUESTS = "refresh_staff_requests"
 internal const val KEY_REFRESH_STAFF_TRIPS = "refresh_staff_trips"
 internal const val KEY_REFRESH_STAFF_TRIP_DETAIL = "refresh_staff_trip_detail"
 internal const val KEY_REFRESH_STAFF_FINANCE = "refresh_staff_finance"
+internal const val KEY_REFRESH_STAFF_CHANGES = "refresh_staff_changes"
+internal const val KEY_REFRESH_STAFF_REFUNDS = "refresh_staff_refunds"
 
 fun NavGraphBuilder.staffNavGraph(
     navController: NavHostController,
@@ -172,6 +181,24 @@ fun NavGraphBuilder.staffNavGraph(
                     vm.consumeRefreshTripsEvent()
                 }
             }
+            LaunchedEffect(state.notifyRefreshAfterCancelEvent) {
+                if (state.notifyRefreshAfterCancelEvent) {
+                    entry.savedStateHandle[KEY_REFRESH_STAFF_TRIP_DETAIL] = true
+                    runCatching { navController.getBackStackEntry(STAFF_TRIPS_ROUTE) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_STAFF_TRIPS, true)
+                    runCatching { navController.getBackStackEntry(STAFF_CHANGES_ROUTE) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_STAFF_CHANGES, true)
+                    runCatching { navController.getBackStackEntry(STAFF_FINANCE_ROUTE) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_STAFF_REFUNDS, true)
+                    vm.consumeRefreshAfterCancelEvent()
+                }
+            }
 
             StaffTripDetailScreen(
                 state = state,
@@ -184,6 +211,20 @@ fun NavGraphBuilder.staffNavGraph(
                 onCloseTripReasonChange = vm::onCloseTripReasonChange,
                 onConfirmCloseTrip = vm::confirmCloseTrip,
                 onCheckPendingStatusResult = vm::checkPendingStatusResult,
+                onOpenCancelTrip = vm::openCancelTripStep1,
+                onProceedCancelStep2 = vm::proceedToCancelTripStep2,
+                onBackCancelStep1 = vm::backToCancelTripStep1,
+                onDismissCancelTrip = vm::dismissCancelTripDialog,
+                onCancelTripReasonChange = vm::onCancelTripReasonChange,
+                onConfirmCancelTrip = { vm.confirmCancelTrip() },
+                onCheckPendingCancelResult = vm::checkPendingCancelResult,
+                onDismissCancelSummary = vm::dismissCancelSummary,
+                onOpenStaffChanges = {
+                    navController.navigate(STAFF_CHANGES_ROUTE) { launchSingleTop = true }
+                },
+                onOpenStaffRefunds = {
+                    navController.navigate(STAFF_FINANCE_ROUTE) { launchSingleTop = true }
+                },
             )
         }
 
@@ -431,14 +472,21 @@ fun NavGraphBuilder.staffNavGraph(
             val principal by sessionObserver.principal.collectAsStateWithLifecycle()
             val vm: StaffFinanceViewModel = hiltViewModel()
             val state by vm.state.collectAsStateWithLifecycle()
+            val refundVm: StaffRefundViewModel = hiltViewModel()
+            val refundState by refundVm.state.collectAsStateWithLifecycle()
             val shouldRefreshFinance by entry.savedStateHandle
                 .getStateFlow(KEY_REFRESH_STAFF_FINANCE, false)
+                .collectAsStateWithLifecycle()
+            val shouldRefreshRefunds by entry.savedStateHandle
+                .getStateFlow(KEY_REFRESH_STAFF_REFUNDS, false)
                 .collectAsStateWithLifecycle()
 
             LaunchedEffect(principal?.authSubject) {
                 vm.clearForSessionChange()
+                refundVm.clearForSessionChange()
                 if (principal != null) {
                     vm.loadInitial()
+                    refundVm.loadInitial()
                 }
             }
             LaunchedEffect(shouldRefreshFinance, principal?.authSubject) {
@@ -446,6 +494,14 @@ fun NavGraphBuilder.staffNavGraph(
                     entry.savedStateHandle[KEY_REFRESH_STAFF_FINANCE] = false
                     if (principal != null) {
                         vm.refresh()
+                    }
+                }
+            }
+            LaunchedEffect(shouldRefreshRefunds, principal?.authSubject) {
+                if (shouldRefreshRefunds) {
+                    entry.savedStateHandle[KEY_REFRESH_STAFF_REFUNDS] = false
+                    if (principal != null) {
+                        refundVm.refresh()
                     }
                 }
             }
@@ -483,6 +539,129 @@ fun NavGraphBuilder.staffNavGraph(
                         onSelectAccount = onOpenAccount,
                     )
                 },
+                onOpenChangeRequests = {
+                    navController.navigate(STAFF_CHANGES_ROUTE) { launchSingleTop = true }
+                },
+                refundState = refundState,
+                onRefreshRefunds = refundVm::refresh,
+                onSelectRefundTrip = refundVm::selectTrip,
+                onSelectRefundStatus = refundVm::selectStatus,
+                onResetRefundFilters = refundVm::resetFilters,
+                onOpenRecordRefund = refundVm::openRecordRefundDialog,
+                onDismissRecordRefund = refundVm::dismissRecordRefundDialog,
+                onRefundAmountChange = refundVm::onAmountChange,
+                onRefundMethodChange = refundVm::onMethodChange,
+                onRefundRecipientNameChange = refundVm::onRecipientNameChange,
+                onRefundRecipientAccountChange = refundVm::onRecipientAccountChange,
+                onRefundReferenceChange = refundVm::onReferenceTextChange,
+                onRefundPaidAtChange = refundVm::onPaidAtChange,
+                onSubmitRecordRefund = { refundVm.submitRecordRefund() },
+                onCheckPendingRefundResult = refundVm::checkPendingResult,
+            )
+        }
+
+        composable(STAFF_CHANGES_ROUTE) { entry ->
+            val sessionObserver: SessionHeaderViewModel = hiltViewModel()
+            val principal by sessionObserver.principal.collectAsStateWithLifecycle()
+            val vm: StaffChangeRequestsViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            val shouldRefreshChanges by entry.savedStateHandle
+                .getStateFlow(KEY_REFRESH_STAFF_CHANGES, false)
+                .collectAsStateWithLifecycle()
+
+            LaunchedEffect(principal?.authSubject) {
+                vm.clearForSessionChange()
+                if (principal != null) {
+                    vm.loadInitial()
+                }
+            }
+            LaunchedEffect(shouldRefreshChanges, principal?.authSubject) {
+                if (shouldRefreshChanges) {
+                    entry.savedStateHandle[KEY_REFRESH_STAFF_CHANGES] = false
+                    if (principal != null) {
+                        vm.refresh()
+                    }
+                }
+            }
+
+            StaffChangeRequestsScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onRefresh = vm::refresh,
+                onSelectTrip = vm::selectTrip,
+                onSelectKind = vm::selectKind,
+                onSelectStatus = vm::selectStatus,
+                onResetFilters = vm::resetFilters,
+                onOpenDetail = { id ->
+                    navController.navigate("staff/changes/${Uri.encode(id)}")
+                },
+                onSwitchToCustomerMode = onSwitchToCustomerMode,
+                bottomBar = {
+                    StaffBottomBar(
+                        selectedTab = StaffTab.FINANCE,
+                        onSelectTrips = { navController.popBackStack(STAFF_TRIPS_ROUTE, false) },
+                        onSelectRequests = { navController.navigate(STAFF_REQUESTS_ROUTE) { launchSingleTop = true } },
+                        onSelectFinance = { navController.navigate(STAFF_FINANCE_ROUTE) { launchSingleTop = true } },
+                        onSelectAccount = onOpenAccount,
+                    )
+                },
+            )
+        }
+
+        composable(
+            route = STAFF_CHANGE_DETAIL_PATTERN,
+            arguments = listOf(navArgument("changeRequestId") { type = NavType.StringType }),
+        ) { entry ->
+            val changeRequestId = entry.arguments?.getString("changeRequestId").orEmpty()
+            val sessionObserver: SessionHeaderViewModel = hiltViewModel()
+            val principal by sessionObserver.principal.collectAsStateWithLifecycle()
+            val vm: StaffChangeDetailViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+
+            LaunchedEffect(changeRequestId, principal?.authSubject) {
+                vm.clearForSessionChange()
+                if (changeRequestId.isNotBlank() && principal != null) {
+                    vm.load(changeRequestId)
+                }
+            }
+            LaunchedEffect(state.notifyRefreshStaffChangesEvent, state.notifyRefreshStaffRefundsEvent) {
+                if (state.notifyRefreshStaffChangesEvent || state.notifyRefreshStaffRefundsEvent) {
+                    runCatching { navController.getBackStackEntry(STAFF_CHANGES_ROUTE) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_STAFF_CHANGES, true)
+                    runCatching { navController.getBackStackEntry(STAFF_FINANCE_ROUTE) }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_STAFF_REFUNDS, true)
+                    vm.consumeRefreshEvents()
+                }
+            }
+
+            StaffChangeDetailScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onRefresh = vm::refresh,
+                onOpenCreateProposal = vm::openCreateProposalDialog,
+                onDismissCreateProposal = vm::dismissCreateProposalDialog,
+                onProposalFeeChange = vm::onProposalFeeChange,
+                onProposalTermsChange = vm::onProposalTermsChange,
+                onSelectReplacementCandidate = vm::onSelectReplacementCandidate,
+                onReplacementBookingIdChange = vm::onReplacementBookingIdChange,
+                onReplacementQuoteIdChange = vm::onReplacementQuoteIdChange,
+                onSubmitCreateProposal = { vm.submitCreateProposal() },
+                onOpenResolveCancel = vm::openResolveCancelDialog,
+                onOpenResolveReschedule = vm::openResolveRescheduleDialog,
+                onDismissResolveDialog = vm::dismissResolveDialog,
+                onResolveReasonChange = vm::onResolveReasonChange,
+                onConfirmResolveCancel = { vm.confirmResolveCancel() },
+                onConfirmResolveReschedule = { vm.confirmResolveReschedule() },
+                onOpenRejectDialog = vm::openRejectDialog,
+                onDismissRejectDialog = vm::dismissRejectDialog,
+                onRejectReasonChange = vm::onRejectReasonChange,
+                onSubmitReject = { vm.submitReject() },
+                onCheckPendingResult = vm::checkPendingResult,
+                onSwitchToCustomerMode = onSwitchToCustomerMode,
             )
         }
     }
