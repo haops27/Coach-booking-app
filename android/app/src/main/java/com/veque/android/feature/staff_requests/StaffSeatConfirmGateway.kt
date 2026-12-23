@@ -1,5 +1,6 @@
 package com.veque.android.feature.staff_requests
 
+import com.veque.android.core.local.PendingOperationEntity
 import com.veque.android.core.operation.OperationOutcome
 
 /**
@@ -9,6 +10,12 @@ import com.veque.android.core.operation.OperationOutcome
  * Dev B provides the real Hilt binding in Chặng 3.2 (Phase3DataModule).
  */
 interface StaffSeatConfirmGateway {
+    suspend fun listPendingOperations(): List<PendingOperationEntity>
+
+    suspend fun reconcilePendingOperation(
+        pending: PendingOperationEntity,
+    ): OperationOutcome<StaffBookingDetailDto?>
+
     suspend fun confirmBookingSeats(
         bookingId: String,
         request: ConfirmSeatsRequest,

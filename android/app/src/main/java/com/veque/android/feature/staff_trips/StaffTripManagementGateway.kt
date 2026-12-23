@@ -1,5 +1,6 @@
 package com.veque.android.feature.staff_trips
 
+import com.veque.android.core.local.PendingOperationEntity
 import com.veque.android.core.network.ApiResult
 import com.veque.android.core.operation.OperationOutcome
 
@@ -10,6 +11,12 @@ import com.veque.android.core.operation.OperationOutcome
  * Dev B provides the real Hilt binding in Chặng 3.2 (Phase3DataModule).
  */
 interface StaffTripManagementGateway {
+    suspend fun listPendingOperations(): List<PendingOperationEntity>
+
+    suspend fun reconcilePendingOperation(
+        pending: PendingOperationEntity,
+    ): OperationOutcome<StaffTripDetailDto?>
+
     suspend fun getTripCreationMetadata(): ApiResult<StaffRoutesMetadataResponse>
 
     suspend fun createTrip(
