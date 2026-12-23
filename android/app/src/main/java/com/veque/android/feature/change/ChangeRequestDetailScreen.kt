@@ -3,6 +3,8 @@ package com.veque.android.feature.change
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -228,6 +230,7 @@ fun ChangeRequestDetailScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChangeRequestCard(
     request: ChangeRequestDetailDto,
@@ -237,7 +240,6 @@ private fun ChangeRequestCard(
     val (statusLabel, statusTone) = changeRequestStatusPresentation(request.status)
     val kindLabel = changeRequestKindLabel(request.kind)
     val latestProposal = state.latestProposalFor(request)
-    val stackVertically = LocalDensity.current.fontScale >= 1.3f
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -249,27 +251,17 @@ private fun ChangeRequestCard(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (stackVertically) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Text(
                     text = "$kindLabel · ${request.bookingCode}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 StatusBadge(label = statusLabel, tone = statusTone)
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "$kindLabel · ${request.bookingCode}",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp),
-                    )
-                    StatusBadge(label = statusLabel, tone = statusTone)
-                }
             }
 
             Text(
@@ -356,6 +348,7 @@ private fun ChangeRequestCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProposalItemCard(
     proposal: ChangeProposalDto,
@@ -384,16 +377,15 @@ private fun ProposalItemCard(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     text = "Phương án phiên bản ${proposal.versionNo}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 StatusBadge(label = tagLabel, tone = tagTone)
             }
@@ -476,6 +468,7 @@ private fun ProposalItemCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RefundTrackingCard(
     obligations: List<RefundSummaryDto>,
@@ -513,16 +506,15 @@ fun RefundTrackingCard(
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(
                                 text = if (obligations.size > 1) "Nghĩa vụ hoàn #${idx + 1}" else "Nghĩa vụ hoàn tiền",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f).padding(end = 8.dp),
                             )
                             StatusBadge(label = obLabel, tone = obTone)
                         }
@@ -569,10 +561,10 @@ fun RefundTrackingCard(
                             modifier = Modifier.fillMaxWidth().padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Row(
+                            FlowRow(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Text(
                                     text = "+ ${VeQueFormatters.formatVnd(pay.amountVnd)}",
