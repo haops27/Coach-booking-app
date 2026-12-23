@@ -66,11 +66,11 @@ data class StaffTripFormUiState(
     val baseFareVndInput: String = "",
     val publishImmediately: Boolean = true,
     val stops: List<EditableTripStop> = defaultInitialStops(),
-    val childRules: String = "",
-    val luggageRules: String = "",
-    val changeCancelRules: String = "",
+    val childRules: String = "Mỗi hành khách tương ứng 1 chỗ ngồi.",
+    val luggageRules: String = "Không áp dụng duyệt hành lý riêng.",
+    val changeCancelRules: String = "Liên hệ nhà xe khi cần hỗ trợ hủy chuyến.",
     val allowCashOnBoard: Boolean = true,
-    val allowBankTransfer: Boolean = true,
+    val allowBankTransfer: Boolean = false,
     val prepayRequired: Boolean = false,
     val payeeName: String = "",
     val payeeAccount: String = "",
@@ -750,25 +750,12 @@ class StaffTripFormViewModel internal constructor(
         cur: StaffTripFormUiState,
         errors: MutableMap<String, String>,
     ): TripPolicyInputDto? {
-        val child = cur.childRules.trim()
-        val luggage = cur.luggageRules.trim()
-        val changeCancel = cur.changeCancelRules.trim()
+        val child = cur.childRules.trim().ifBlank { "Mỗi hành khách tương ứng 1 chỗ ngồi." }
+        val luggage = cur.luggageRules.trim().ifBlank { "Không áp dụng duyệt hành lý riêng." }
+        val changeCancel = cur.changeCancelRules.trim().ifBlank { "Liên hệ nhà xe khi cần hỗ trợ hủy chuyến." }
 
-        if (child.length !in 2..1000) {
-            errors["policy.childRules"] = "Quy tắc trẻ em phải từ 2 đến 1000 ký tự."
-        }
-        if (luggage.length !in 2..1000) {
-            errors["policy.luggageRules"] = "Quy tắc hành lý phải từ 2 đến 1000 ký tự."
-        }
         if (changeCancel.length !in 2..1000) {
-            errors["policy.changeCancelRules"] = "Quy tắc đổi/hủy phải từ 2 đến 1000 ký tự."
-        }
-        if (!cur.allowCashOnBoard && !cur.allowBankTransfer) {
-            errors["policy.paymentMethods"] =
-                "Phải bật ít nhất một phương thức thanh toán (tiền mặt khi lên xe hoặc chuyển khoản)."
-        }
-        if (cur.prepayRequired && !cur.allowBankTransfer) {
-            errors["policy.prepayRequired"] = "Yêu cầu trả trước bắt buộc phải cho phép chuyển khoản."
+            errors["policy.changeCancelRules"] = "Quy tắc hủy chuyến phải từ 2 đến 1000 ký tự."
         }
 
         if (errors.isNotEmpty()) return null

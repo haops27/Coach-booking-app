@@ -2,6 +2,7 @@ package com.veque.backend.feature.staffreview
 
 import com.veque.backend.core.auth.requireAuthSubject
 import com.veque.backend.core.auth.requireIdempotencyKey
+import com.veque.backend.core.operation.ApiException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -33,31 +34,25 @@ fun Route.staffReviewRoutes(
             call.respond(HttpStatusCode.OK, result)
         }
 
-        post("/staff/bookings/{bookingId}/reviews") {
+        post("/staff/bookings/{bookingId}/decision") {
             val authSubject = call.requireAuthSubject()
             val bookingId = call.parameters["bookingId"]
             val key = call.requireIdempotencyKey()
-            val request = call.receive<SubmitReviewRequest>()
-            val result = withContext(Dispatchers.IO) { service.submitReview(authSubject, bookingId, key, request) }
+            val request = call.receive<BookingDecisionRequest>()
+            val result = withContext(Dispatchers.IO) { seatConfirmationService.decideBooking(authSubject, bookingId, key, request) }
             call.respond(HttpStatusCode.OK, result)
         }
 
         post("/staff/bookings/{bookingId}/quotes") {
-            val authSubject = call.requireAuthSubject()
-            val bookingId = call.parameters["bookingId"]
-            val key = call.requireIdempotencyKey()
-            val request = call.receive<CreateQuoteRequest>()
-            val result = withContext(Dispatchers.IO) { service.createQuote(authSubject, bookingId, key, request) }
-            call.respond(HttpStatusCode.OK, result)
+            throw ApiException("FEATURE_DISABLED", "Chức năng báo giá phụ thu đang tạm vô hiệu hóa.", 410)
+        }
+
+        post("/staff/bookings/{bookingId}/reviews") {
+            throw ApiException("FEATURE_DISABLED", "Vui lòng sử dụng thao tác Chấp nhận / Từ chối trực tiếp.", 410)
         }
 
         post("/staff/bookings/{bookingId}/confirm") {
-            val authSubject = call.requireAuthSubject()
-            val bookingId = call.parameters["bookingId"]
-            val key = call.requireIdempotencyKey()
-            val request = call.receive<ConfirmSeatsRequest>()
-            val result = withContext(Dispatchers.IO) { seatConfirmationService.confirmBookingSeats(authSubject, bookingId, key, request) }
-            call.respond(HttpStatusCode.OK, result)
+            throw ApiException("FEATURE_DISABLED", "Vui lòng sử dụng thao tác Chấp nhận trực tiếp.", 410)
         }
     }
 }

@@ -43,12 +43,12 @@ data class TripStopInputDto(
 
 @Serializable
 data class TripPolicyInputDto(
-    val childRules: String,
-    val luggageRules: String,
-    val changeCancelRules: String,
-    val allowCashOnBoard: Boolean,
-    val allowBankTransfer: Boolean,
-    val prepayRequired: Boolean,
+    val childRules: String = "Mỗi hành khách tương ứng 1 chỗ ngồi.",
+    val luggageRules: String = "Không áp dụng duyệt hành lý riêng.",
+    val changeCancelRules: String = "Liên hệ nhà xe khi cần hỗ trợ hủy chuyến.",
+    val allowCashOnBoard: Boolean = true,
+    val allowBankTransfer: Boolean = false,
+    val prepayRequired: Boolean = false,
     val payeeSnapshot: JsonObject = JsonObject(emptyMap()),
 )
 

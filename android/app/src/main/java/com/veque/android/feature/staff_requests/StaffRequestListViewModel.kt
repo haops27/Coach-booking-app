@@ -19,10 +19,7 @@ import javax.inject.Inject
 enum class StaffStatusFilter(val label: String, val apiStatus: String?) {
     ALL("Tất cả", null),
     PENDING_REVIEW("Chờ duyệt", "PENDING_REVIEW"),
-    NEEDS_EDIT("Cần sửa", "NEEDS_EDIT"),
-    WAITING_CUSTOMER("Chờ khách đồng ý", "WAITING_CUSTOMER"),
-    WAITING_CONFIRMATION("Chờ xác nhận", "WAITING_CONFIRMATION"),
-    CONFIRMED("Đã xác nhận", "CONFIRMED"),
+    CONFIRMED("Đã chấp nhận", "CONFIRMED"),
     REJECTED_OR_CANCELLED("Từ chối/Hủy", null),
 }
 

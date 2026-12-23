@@ -119,6 +119,7 @@ class StaffReviewService(
                     seatCount = d.currentRevision.seatCount,
                     passengerCount = d.currentRevision.passengers.size,
                     luggagePieceCount = d.currentRevision.luggageItems.sumOf { it.pieceCount },
+                    totalFareVnd = d.totalFareVnd,
                     moneySummary = d.moneySummary,
                     updatedAt = d.currentRevision.submittedAt,
                 )

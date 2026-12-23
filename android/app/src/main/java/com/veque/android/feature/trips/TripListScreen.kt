@@ -132,11 +132,6 @@ private fun TripSummaryCard(
         else -> BadgeTone.SUCCESS
     }
     val seatLabel = if (trip.availableSeats <= 0) "Hết chỗ" else "Còn ${trip.availableSeats} chỗ"
-    val paymentLabel = when {
-        trip.prepayRequired -> "Yêu cầu trả trước"
-        trip.allowCashOnBoard -> "Cho trả khi lên xe"
-        else -> "Chuyển khoản"
-    }
 
     Card(
         modifier = Modifier
@@ -158,7 +153,7 @@ private fun TripSummaryCard(
                 StatusBadge(label = seatLabel, tone = seatTone)
             }
             Text(
-                "${VeQueFormatters.formatIsoDateTimeVn(trip.departureAt)} · $paymentLabel",
+                VeQueFormatters.formatIsoDateTimeVn(trip.departureAt),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -179,7 +174,7 @@ private fun TripSummaryCard(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        trip.fareNote,
+                        "Giá vé công khai / người",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

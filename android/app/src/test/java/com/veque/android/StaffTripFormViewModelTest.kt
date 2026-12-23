@@ -88,14 +88,7 @@ class StaffTripFormViewModelTest {
         vm.toggleStopPickup(secondStopId, false)
         vm.toggleStopDropoff(secondStopId, true)
 
-        // 3. Both allowCashOnBoard and allowBankTransfer false -> blocked
-        vm.onAllowCashOnBoardChange(false)
-        vm.onAllowBankTransferChange(false)
-        assertFalse(vm.submitCreateTrip())
-        assertNotNull(vm.state.value.fieldErrors["policy.paymentMethods"])
-
-        // Fix payment methods -> succeeds with UTC ISO & 3 standard payeeSnapshot keys
-        vm.onAllowBankTransferChange(true)
+        // 3. Submitting valid trip succeeds with UTC ISO and default policy (payment fields temporarily disabled)
         assertTrue(vm.submitCreateTrip())
         advanceUntilIdle()
 

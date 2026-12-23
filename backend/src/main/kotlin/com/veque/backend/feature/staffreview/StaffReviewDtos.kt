@@ -32,6 +32,7 @@ data class StaffBookingSummaryDto(
     val seatCount: Int,
     val passengerCount: Int,
     val luggagePieceCount: Int,
+    val totalFareVnd: Long = 0L,
     val moneySummary: MoneySummaryDto = MoneySummaryDto(),
     val updatedAt: String,
 )
@@ -61,6 +62,7 @@ data class StaffBookingDetailDto(
     val revisionHistory: List<BookingRevisionDto> = emptyList(),
     val reviewHistory: List<BookingReviewDto> = emptyList(),
     val quoteHistory: List<QuoteDto> = emptyList(),
+    val totalFareVnd: Long = 0L,
     val moneySummary: MoneySummaryDto = MoneySummaryDto(),
     val fetchedAt: String,
     val confirmedAt: String? = null,
@@ -111,4 +113,12 @@ data class ConfirmSeatsRequest(
     val expectedRevisionId: String,
     val expectedQuoteId: String,
     val expectedRowVersion: Int,
+)
+
+@Serializable
+data class BookingDecisionRequest(
+    val expectedRevisionId: String,
+    val expectedRowVersion: Int,
+    val decision: String,
+    val reason: String? = null,
 )

@@ -315,6 +315,335 @@ class SeatConfirmationService(
         return json.decodeFromJsonElement(element)
     }
 
+    /**
+     * Direct Accept / Reject decision flow based on published trip base_fare_vnd and seat_count
+     * (ignores luggage items, manual quoting, and payment steps).
+     * Lock ordering inside Serializable TransactionRunner:
+     *   operation_requests -> trips FOR UPDATE -> bookings FOR UPDATE
+     */
+    fun decideBooking(
+        authSubject: String,
+        bookingIdRaw: String?,
+        key: UUID,
+        request: BookingDecisionRequest,
+    ): StaffBookingDetailDto {
+        val bookingId = parseUuid(bookingIdRaw, "bookingId")
+        val expectedRevisionId = parseUuid(request.expectedRevisionId, "expectedRevisionId")
+        val decision = request.decision.trim().uppercase()
+        val reason = request.reason?.trim()?.takeIf { it.isNotEmpty() }
+        val fields = linkedMapOf<String, String>()
+        if (request.expectedRowVersion <= 0) {
+            fields["expectedRowVersion"] = "Phiên bản đơn phải lớn hơn 0."
+        }
+        if (decision !in setOf("ACCEPT", "REJECT")) {
+            fields["decision"] = "Chỉ chấp nhận ACCEPT hoặc REJECT."
+        }
+        if (decision == "REJECT" && (reason == null || reason.length !in 2..500)) {
+            fields["reason"] = "Bắt buộc nhập lý do từ chối (2–500 ký tự)."
+        }
+        if (fields.isNotEmpty()) {
+            throw ApiException("VALIDATION_ERROR", "Vui lòng kiểm tra thông tin xử lý yêu cầu.", 422, fields)
+        }
+
+        val requiredPermission = if (decision == "ACCEPT") StaffPermission.CONFIRM_SEATS else StaffPermission.REVIEW
+        val actorId = transactions.run(Connection.TRANSACTION_READ_COMMITTED) { findActiveUserId(it, authSubject) }
+        val normalizedPayload = json.encodeToJsonElement(
+            request.copy(
+                expectedRevisionId = expectedRevisionId.toString(),
+                decision = decision,
+                reason = reason,
+            )
+        )
+
+        val element = operations.execute(
+            actor = actorId,
+            type = "DECIDE_BOOKING",
+            key = key,
+            payload = normalizedPayload,
+            authorize = { conn ->
+                authorizationPolicy.requireStaffScope(conn, actorId)
+                val tripId = findBookingTripId(conn, bookingId)
+                    ?: throw ApiException("NOT_FOUND", "Không tìm thấy yêu cầu đặt chỗ.", 404)
+                authorizationPolicy.requireStaffScope(
+                    connection = conn,
+                    userId = actorId,
+                    tripId = tripId,
+                    requiredPermission = requiredPermission,
+                )
+            },
+            business = { ctx ->
+                val conn = ctx.connection
+                val tripId = findBookingTripId(conn, bookingId)
+                    ?: throw ApiException("NOT_FOUND", "Không tìm thấy yêu cầu đặt chỗ.", 404)
+
+                // Fixed lock order preventing deadlocks (trips -> bookings) after operation_requests lock.
+                ctx.locks.acquire(trips = listOf(tripId), bookings = listOf(bookingId))
+
+                val assignment = authorizationPolicy.requireStaffScope(
+                    connection = conn,
+                    userId = actorId,
+                    tripId = tripId,
+                    requiredPermission = requiredPermission,
+                ).first()
+
+                val header = BookingProjection.loadBookingHeader(conn, bookingId, forUpdate = true)
+                    ?: throw ApiException("NOT_FOUND", "Không tìm thấy yêu cầu đặt chỗ.", 404)
+
+                if (header.rowVersion != request.expectedRowVersion || header.currentRevisionId != expectedRevisionId) {
+                    throw ApiException(
+                        "VERSION_CONFLICT",
+                        "Yêu cầu vừa thay đổi phiên bản. Vui lòng tải lại trước khi xử lý.",
+                        409,
+                    )
+                }
+
+                if (header.status !in BookingProjection.ACTIVE_STATUSES) {
+                    throw ApiException(
+                        "BOOKING_NOT_ACTIONABLE",
+                        "Yêu cầu không còn ở trạng thái chờ xử lý (hiện tại: ${header.status}).",
+                        409,
+                    )
+                }
+
+                val now = clock.instant()
+                val nextReviewNo = conn.prepareStatement(
+                    "SELECT COALESCE(MAX(review_no), 0) + 1 FROM booking_reviews WHERE revision_id = ?"
+                ).use { stmt ->
+                    stmt.setObject(1, expectedRevisionId)
+                    stmt.executeQuery().use { row -> row.next(); row.getInt(1) }
+                }
+                val reviewId = UUID.randomUUID()
+
+                if (decision == "REJECT") {
+                    conn.prepareStatement(
+                        """
+                        INSERT INTO booking_reviews(id, revision_id, reviewed_by, review_no, decision, reason)
+                        VALUES (?, ?, ?, ?, 'REJECTED', ?)
+                        """.trimIndent()
+                    ).use { stmt ->
+                        stmt.setObject(1, reviewId)
+                        stmt.setObject(2, expectedRevisionId)
+                        stmt.setObject(3, actorId)
+                        stmt.setInt(4, nextReviewNo)
+                        stmt.setString(5, reason)
+                        stmt.executeUpdate()
+                    }
+                    conn.prepareStatement(
+                        "UPDATE bookings SET status = 'REJECTED', row_version = row_version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+                    ).use { stmt ->
+                        stmt.setObject(1, bookingId)
+                        stmt.executeUpdate()
+                    }
+                    AuditWriter.write(
+                        connection = conn,
+                        actor = actorId,
+                        operation = ctx.id,
+                        action = "REJECT_BOOKING",
+                        entityType = "bookings",
+                        entity = bookingId,
+                        before = buildJsonObject {
+                            put("bookingStatus", header.status)
+                            put("rowVersion", header.rowVersion)
+                        },
+                        after = buildJsonObject {
+                            put("bookingStatus", "REJECTED")
+                            put("reason", reason.orEmpty())
+                        },
+                    )
+                } else {
+                    val (tripStatus, sellableCapacity, baseFareVnd) = conn.prepareStatement(
+                        "SELECT status, sellable_capacity, base_fare_vnd FROM trips WHERE id = ?"
+                    ).use { stmt ->
+                        stmt.setObject(1, tripId)
+                        stmt.executeQuery().use { row ->
+                            if (!row.next()) throw ApiException("NOT_FOUND", "Không tìm thấy chuyến xe.", 404)
+                            Triple(
+                                row.getString("status"),
+                                row.getInt("sellable_capacity"),
+                                row.getLong("base_fare_vnd"),
+                            )
+                        }
+                    }
+                    if (tripStatus != "OPEN") {
+                        throw ApiException("TRIP_NOT_OPEN", "Chuyến xe không còn mở bán (trạng thái: $tripStatus).", 409)
+                    }
+
+                    val alreadyAllocated = conn.prepareStatement(
+                        "SELECT 1 FROM seat_allocations WHERE booking_id = ?"
+                    ).use { stmt ->
+                        stmt.setObject(1, bookingId)
+                        stmt.executeQuery().use { it.next() }
+                    }
+                    if (alreadyAllocated) {
+                        throw ApiException("BOOKING_NOT_CONFIRMABLE", "Đơn này đã được xác nhận chỗ trước đó.", 409)
+                    }
+
+                    val requestedSeats = conn.prepareStatement(
+                        "SELECT seat_count FROM booking_revisions WHERE id = ?"
+                    ).use { stmt ->
+                        stmt.setObject(1, expectedRevisionId)
+                        stmt.executeQuery().use { row ->
+                            if (!row.next()) throw ApiException("NOT_FOUND", "Không tìm thấy phiên bản yêu cầu.", 404)
+                            row.getInt("seat_count")
+                        }
+                    }
+
+                    val usedSeats = conn.prepareStatement(
+                        "SELECT COALESCE(SUM(seat_count), 0)::int FROM seat_allocations WHERE trip_id = ? AND status IN ('ACTIVE', 'CONSUMED')"
+                    ).use { stmt ->
+                        stmt.setObject(1, tripId)
+                        stmt.executeQuery().use { row -> row.next(); row.getInt(1) }
+                    }
+                    if (usedSeats + requestedSeats > sellableCapacity) {
+                        throw ApiException(
+                            "INSUFFICIENT_CAPACITY",
+                            "Chuyến xe không còn đủ chỗ (cần $requestedSeats chỗ, còn trống ${maxOf(sellableCapacity - usedSeats, 0)} chỗ).",
+                            409,
+                        )
+                    }
+
+                    val totalFareVnd = baseFareVnd * requestedSeats
+
+                    // Record ACCEPTED review (luggage intentionally ignored in direct booking flow).
+                    conn.prepareStatement(
+                        """
+                        INSERT INTO booking_reviews(id, revision_id, reviewed_by, review_no, decision, reason)
+                        VALUES (?, ?, ?, ?, 'ACCEPTED', ?)
+                        """.trimIndent()
+                    ).use { stmt ->
+                        stmt.setObject(1, reviewId)
+                        stmt.setObject(2, expectedRevisionId)
+                        stmt.setObject(3, actorId)
+                        stmt.setInt(4, nextReviewNo)
+                        stmt.setString(5, reason)
+                        stmt.executeUpdate()
+                    }
+
+                    // Record fixed-fare quote snapshot using published base_fare_vnd to preserve V1 FK invariants.
+                    val nextQuoteVersion = conn.prepareStatement(
+                        "SELECT COALESCE(MAX(version_no), 0) + 1 FROM quotes WHERE booking_id = ?"
+                    ).use { stmt ->
+                        stmt.setObject(1, bookingId)
+                        stmt.executeQuery().use { row -> row.next(); row.getInt(1) }
+                    }
+                    val quoteId = UUID.randomUUID()
+                    conn.prepareStatement(
+                        """
+                        INSERT INTO quotes(
+                            id, booking_id, revision_id, review_id, version_no,
+                            total_vnd, prepay_vnd, terms_snapshot, created_by, status, offered_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, 0, ?::jsonb, ?, 'OFFERED', ?)
+                        """.trimIndent()
+                    ).use { stmt ->
+                        stmt.setObject(1, quoteId)
+                        stmt.setObject(2, bookingId)
+                        stmt.setObject(3, expectedRevisionId)
+                        stmt.setObject(4, reviewId)
+                        stmt.setInt(5, nextQuoteVersion)
+                        stmt.setLong(6, totalFareVnd)
+                        stmt.setString(7, """{"directConfirmation":true,"fixedFare":true}""")
+                        stmt.setObject(8, actorId)
+                        stmt.setTimestamp(9, Timestamp.from(now))
+                        stmt.executeUpdate()
+                    }
+                    conn.prepareStatement(
+                        """
+                        INSERT INTO quote_lines(id, quote_id, line_no, kind, description, amount_vnd)
+                        VALUES (?, ?, 1, 'FARE', ?, ?)
+                        """.trimIndent()
+                    ).use { stmt ->
+                        stmt.setObject(1, UUID.randomUUID())
+                        stmt.setObject(2, quoteId)
+                        stmt.setString(3, "Giá vé công khai ($requestedSeats hành khách)")
+                        stmt.setLong(4, totalFareVnd)
+                        stmt.executeUpdate()
+                    }
+                    conn.prepareStatement(
+                        """
+                        INSERT INTO quote_acceptances(id, quote_id, accepted_by, accepted_at)
+                        VALUES (?, ?, ?, ?)
+                        """.trimIndent()
+                    ).use { stmt ->
+                        stmt.setObject(1, UUID.randomUUID())
+                        stmt.setObject(2, quoteId)
+                        stmt.setObject(3, header.ownerId)
+                        stmt.setTimestamp(4, Timestamp.from(now))
+                        stmt.executeUpdate()
+                    }
+
+                    val confirmationCode = generateConfirmationCode(now)
+                    val allocationId = UUID.randomUUID()
+                    try {
+                        conn.prepareStatement(
+                            """
+                            INSERT INTO seat_allocations(
+                                id, booking_id, trip_id, revision_id, quote_id, seat_count,
+                                confirmation_code, status, confirmed_by, confirmed_at
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
+                            """.trimIndent()
+                        ).use { stmt ->
+                            stmt.setObject(1, allocationId)
+                            stmt.setObject(2, bookingId)
+                            stmt.setObject(3, tripId)
+                            stmt.setObject(4, expectedRevisionId)
+                            stmt.setObject(5, quoteId)
+                            stmt.setInt(6, requestedSeats)
+                            stmt.setString(7, confirmationCode)
+                            stmt.setObject(8, actorId)
+                            stmt.setTimestamp(9, Timestamp.from(now))
+                            stmt.executeUpdate()
+                        }
+                    } catch (ex: SQLException) {
+                        if (ex.message?.contains("Trip capacity exceeded", ignoreCase = true) == true) {
+                            throw ApiException(
+                                "INSUFFICIENT_CAPACITY",
+                                "Chuyến xe vừa hết chỗ trống.",
+                                409,
+                            )
+                        }
+                        throw ex
+                    }
+
+                    conn.prepareStatement(
+                        """
+                        UPDATE bookings
+                        SET status = 'CONFIRMED', current_quote_id = ?, row_version = row_version + 1, updated_at = CURRENT_TIMESTAMP
+                        WHERE id = ?
+                        """.trimIndent()
+                    ).use { stmt ->
+                        stmt.setObject(1, quoteId)
+                        stmt.setObject(2, bookingId)
+                        stmt.executeUpdate()
+                    }
+
+                    AuditWriter.write(
+                        connection = conn,
+                        actor = actorId,
+                        operation = ctx.id,
+                        action = "ACCEPT_BOOKING",
+                        entityType = "seat_allocations",
+                        entity = allocationId,
+                        before = buildJsonObject {
+                            put("bookingStatus", header.status)
+                            put("rowVersion", header.rowVersion)
+                        },
+                        after = buildJsonObject {
+                            put("bookingId", bookingId.toString())
+                            put("bookingStatus", "CONFIRMED")
+                            put("confirmationCode", confirmationCode)
+                            put("seatCount", requestedSeats)
+                            put("totalFareVnd", totalFareVnd)
+                        },
+                    )
+                }
+
+                val detail = BookingProjection.buildStaffBookingDetail(conn, bookingId, tripId, assignment.permissions.toDto(), clock)
+                json.encodeToJsonElement(detail)
+            },
+        )
+        return json.decodeFromJsonElement(element)
+    }
+
     private data class QuoteCheckRow(
         val status: String,
         val revisionId: UUID,

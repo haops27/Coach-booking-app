@@ -2,6 +2,7 @@ package com.veque.backend.feature.changes
 
 import com.veque.backend.core.auth.requireAuthSubject
 import com.veque.backend.core.auth.requireIdempotencyKey
+import com.veque.backend.core.operation.ApiException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -117,26 +118,13 @@ fun Route.changeRoutes(
             call.respond(HttpStatusCode.OK, result)
         }
 
-        // Staff Manual Refund endpoints (N10, SD15)
+        // Staff Manual Refund endpoints temporarily disabled while payment flow is disabled.
         get("/staff/refund-obligations") {
-            val authSubject = call.requireAuthSubject()
-            val tripId = call.request.queryParameters["tripId"]
-            val status = call.request.queryParameters["status"]
-            val result = withContext(Dispatchers.IO) {
-                refundService.listRefundObligations(authSubject, tripId, status)
-            }
-            call.respond(HttpStatusCode.OK, result)
+            throw ApiException("FEATURE_DISABLED", "Chức năng thanh toán và hoàn tiền đang tạm vô hiệu hóa.", 410)
         }
 
         post("/staff/refund-obligations/{obligationId}/payments") {
-            val authSubject = call.requireAuthSubject()
-            val obligationId = call.parameters["obligationId"]
-            val key = call.requireIdempotencyKey()
-            val request = call.receive<RecordRefundPaymentRequest>()
-            val result = withContext(Dispatchers.IO) {
-                refundService.recordRefundPayment(authSubject, obligationId, key, request)
-            }
-            call.respond(HttpStatusCode.Created, result)
+            throw ApiException("FEATURE_DISABLED", "Chức năng thanh toán và hoàn tiền đang tạm vô hiệu hóa.", 410)
         }
     }
 }

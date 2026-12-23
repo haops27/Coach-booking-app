@@ -433,6 +433,12 @@ fun NavGraphBuilder.staffNavGraph(
                 onDirectReceiptReceivedAtChange = vm::onDirectReceiptReceivedAtChange,
                 onSubmitDirectReceipt = { vm.submitDirectReceipt() },
                 onCheckPendingDirectReceiptResult = vm::checkPendingDirectReceiptResult,
+                onOpenAcceptDecision = vm::openAcceptDecisionDialog,
+                onOpenRejectDecision = vm::openRejectDecisionDialog,
+                onDismissDecisionDialog = vm::dismissDecisionDialog,
+                onDecisionReasonChange = vm::onDecisionReasonChange,
+                onSubmitDecision = { vm.submitDecision() },
+                onCheckPendingDecisionResult = vm::checkPendingDecisionResult,
             )
         }
 
@@ -557,7 +563,7 @@ fun NavGraphBuilder.staffNavGraph(
                 onCheckPendingReviewResult = vm::checkPendingReviewResult,
                 bottomBar = {
                     StaffBottomBar(
-                        selectedTab = StaffTab.FINANCE,
+                        selectedTab = StaffTab.TRIPS,
                         onSelectTrips = { navController.popBackStack(STAFF_TRIPS_ROUTE, false) },
                         onSelectRequests = { navController.navigate(STAFF_REQUESTS_ROUTE) { launchSingleTop = true } },
                         onSelectFinance = {},
@@ -626,7 +632,7 @@ fun NavGraphBuilder.staffNavGraph(
                 },
                 bottomBar = {
                     StaffBottomBar(
-                        selectedTab = StaffTab.FINANCE,
+                        selectedTab = StaffTab.TRIPS,
                         onSelectTrips = { navController.popBackStack(STAFF_TRIPS_ROUTE, false) },
                         onSelectRequests = { navController.navigate(STAFF_REQUESTS_ROUTE) { launchSingleTop = true } },
                         onSelectFinance = {

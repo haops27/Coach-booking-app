@@ -171,14 +171,6 @@ class BookingFormViewModel @Inject constructor(
                         )
                     }
 
-                    val restoredLuggage = draft?.luggageItems?.map { item ->
-                        EditableLuggageItem(
-                            localId = nextLuggageId++,
-                            pieceCountText = item.pieceCount.toString(),
-                            description = item.description,
-                        )
-                    }.orEmpty()
-
                     val pickupId = draft?.pickupStopId
                         ?.takeIf { id -> stops.any { it.id == id && it.canPickup } }
                         ?: defaultPickup?.id
@@ -209,10 +201,10 @@ class BookingFormViewModel @Inject constructor(
                             selectedDropoffStopId = dropoffId,
                             contactName = initialContactName,
                             contactPhone = initialContactPhone,
-                            seatCount = (draft?.seatCount ?: 1).coerceAtLeast(1),
+                            seatCount = restoredPassengers.size.coerceAtLeast(1),
                             passengers = restoredPassengers,
-                            noLuggage = false,
-                            luggageItems = restoredLuggage,
+                            noLuggage = true,
+                            luggageItems = emptyList(),
                             draftRestoredNotice = draft != null,
                             pendingOperation = pending,
                             sendState = if (pending != null) SendState.UNKNOWN else SendState.NOT_SENT,
@@ -292,7 +284,7 @@ class BookingFormViewModel @Inject constructor(
                             originName = detail.trip.originName,
                             destinationName = detail.trip.destinationName,
                             departureAtIso = detail.trip.departureAt,
-                            baseFareVnd = tripDetail?.baseFareVnd,
+                            baseFareVnd = tripDetail?.baseFareVnd ?: detail.trip.baseFareVnd.takeIf { f -> f > 0L },
                             childRules = tripDetail?.policy?.childRules ?: detail.trip.childRules,
                             luggageRules = tripDetail?.policy?.luggageRules ?: detail.trip.luggageRules,
                             allStops = stops,
@@ -300,10 +292,10 @@ class BookingFormViewModel @Inject constructor(
                             selectedDropoffStopId = rev.dropoffStop.id,
                             contactName = rev.contactName,
                             contactPhone = rev.contactPhone,
-                            seatCount = rev.seatCount.coerceAtLeast(1),
+                            seatCount = passengers.size.coerceAtLeast(1),
                             passengers = passengers,
-                            noLuggage = luggage.isEmpty(),
-                            luggageItems = luggage,
+                            noLuggage = true,
+                            luggageItems = emptyList(),
                             showEditInvalidationWarning = true,
                             pendingOperation = pending,
                             sendState = if (pending != null) SendState.UNKNOWN else SendState.NOT_SENT,
@@ -403,9 +395,11 @@ class BookingFormViewModel @Inject constructor(
 
     fun addPassenger() {
         _state.update { cur ->
+            val updated = cur.passengers + EditablePassenger(localId = nextPassengerId++)
             cur.copy(
-                passengers = cur.passengers + EditablePassenger(localId = nextPassengerId++),
-                fieldErrors = cur.fieldErrors - FIELD_PASSENGERS,
+                passengers = updated,
+                seatCount = updated.size,
+                fieldErrors = cur.fieldErrors - FIELD_PASSENGERS - FIELD_SEAT_COUNT,
             )
         }
         persistDraft()
@@ -414,9 +408,11 @@ class BookingFormViewModel @Inject constructor(
     fun removePassenger(localId: Int) {
         _state.update { cur ->
             if (cur.passengers.size <= 1) return@update cur
+            val updated = cur.passengers.filterNot { it.localId == localId }
             cur.copy(
-                passengers = cur.passengers.filterNot { it.localId == localId },
-                fieldErrors = cur.fieldErrors - passengerFieldKey(localId),
+                passengers = updated,
+                seatCount = updated.size,
+                fieldErrors = cur.fieldErrors - passengerFieldKey(localId) - FIELD_SEAT_COUNT,
             )
         }
         persistDraft()
@@ -547,16 +543,7 @@ class BookingFormViewModel @Inject constructor(
                 isBooker = it.isBooker,
             )
         }
-        val luggageInputs = if (cur.noLuggage) {
-            emptyList()
-        } else {
-            cur.luggageItems.map {
-                LuggageItemInputDto(
-                    pieceCount = it.pieceCountText.toIntOrNull() ?: 1,
-                    description = it.description.trim(),
-                )
-            }
-        }
+        val luggageInputs = emptyList<LuggageItemInputDto>()
 
         _state.update { it.copy(sendState = SendState.SENDING, submitError = null) }
 

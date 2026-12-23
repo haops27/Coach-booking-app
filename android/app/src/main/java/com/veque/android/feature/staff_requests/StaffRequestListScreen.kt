@@ -365,13 +365,18 @@ private fun StaffRequestSummaryCard(
                 }
             }
 
+            val fareLabel = if (item.totalFareVnd > 0L) VeQueFormatters.formatVnd(item.totalFareVnd) else "Giá công khai"
             if (stackVertically) {
                 Text(
-                    text = "${item.seatCount} chỗ · ${item.passengerCount} hành khách · ${item.luggagePieceCount} kiện",
+                    text = "${item.seatCount} hành khách",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                StatusBadge(label = luggagePres.label, tone = luggagePres.tone)
+                Text(
+                    text = fareLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -379,12 +384,16 @@ private fun StaffRequestSummaryCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "${item.seatCount} chỗ · ${item.passengerCount} người · ${item.luggagePieceCount} kiện",
+                        text = "${item.seatCount} hành khách",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f).padding(end = 8.dp),
                     )
-                    StatusBadge(label = luggagePres.label, tone = luggagePres.tone)
+                    Text(
+                        text = fareLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
             }
         }

@@ -284,14 +284,14 @@ private fun StaffTripCard(
     }
 }
 
-enum class StaffTab { TRIPS, REQUESTS, FINANCE, ACCOUNT }
+enum class StaffTab { TRIPS, REQUESTS, ACCOUNT }
 
 @Composable
 fun StaffBottomBar(
     selectedTab: StaffTab,
     onSelectTrips: () -> Unit,
     onSelectRequests: () -> Unit,
-    onSelectFinance: () -> Unit,
+    onSelectFinance: () -> Unit = {},
     onSelectAccount: () -> Unit,
 ) {
     NavigationBar {
@@ -306,12 +306,6 @@ fun StaffBottomBar(
             onClick = onSelectRequests,
             icon = { Text("📋") },
             label = { Text("Yêu cầu") },
-        )
-        NavigationBarItem(
-            selected = selectedTab == StaffTab.FINANCE,
-            onClick = onSelectFinance,
-            icon = { Text("₫") },
-            label = { Text("Tài chính") },
         )
         NavigationBarItem(
             selected = selectedTab == StaffTab.ACCOUNT,
