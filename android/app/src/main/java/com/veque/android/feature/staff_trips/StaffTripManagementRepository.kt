@@ -108,4 +108,31 @@ class StaffTripManagementRepository @Inject constructor(
             },
         )
     }
+
+    override suspend fun cancelTrip(
+        tripId: String,
+        request: CancelTripRequest,
+    ): OperationOutcome<CancelTripResponse> {
+        val payload = json.encodeToJsonElement(request)
+        return coordinator.execute(
+            operationType = "CANCEL_TRIP",
+            payload = payload,
+            targetTripId = tripId,
+            send = { key ->
+                api.post(
+                    path = "/staff/trips/$tripId/cancel",
+                    payload = payload,
+                    authenticated = true,
+                    operationKey = key,
+                )
+            },
+        )
+    }
+
+    override suspend fun reconcileCancelTripOperation(
+        pending: PendingOperationEntity,
+    ): OperationOutcome<CancelTripResponse?> = coordinator.reconcile(
+        pending = pending,
+        decodePayload = { element -> json.decodeFromJsonElement<CancelTripResponse>(element) },
+    )
 }

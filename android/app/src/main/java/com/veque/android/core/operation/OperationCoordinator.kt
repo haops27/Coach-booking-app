@@ -57,12 +57,13 @@ class OperationCoordinator @Inject constructor(
         payload: JsonElement,
         targetBookingId: String? = null,
         targetTripId: String? = null,
+        extraCorrelationFields: Map<String, String> = emptyMap(),
         clientKey: String = UUID.randomUUID().toString(),
         nowMillis: Long = System.currentTimeMillis(),
         send: suspend (key: String) -> ApiResult<T>,
     ): OperationOutcome<T> {
         val payloadHash = ClientPayloadHash.sha256(payload)
-        val storedJson = attachCorrelationIds(payload, targetBookingId, targetTripId).toString()
+        val storedJson = attachCorrelationIds(payload, targetBookingId, targetTripId, extraCorrelationFields).toString()
 
         try {
             localStore.prepareSending(
@@ -200,6 +201,7 @@ class OperationCoordinator @Inject constructor(
         payload: JsonElement,
         targetBookingId: String?,
         targetTripId: String?,
+        extraCorrelationFields: Map<String, String> = emptyMap(),
     ): JsonObject {
         val base = (payload as? JsonObject)?.toMutableMap() ?: mutableMapOf("raw" to payload)
         if (!targetBookingId.isNullOrBlank()) {
@@ -207,6 +209,11 @@ class OperationCoordinator @Inject constructor(
         }
         if (!targetTripId.isNullOrBlank()) {
             base.putIfAbsent("tripId", JsonPrimitive(targetTripId))
+        }
+        extraCorrelationFields.forEach { (k, v) ->
+            if (k.isNotBlank() && v.isNotBlank()) {
+                base.putIfAbsent(k, JsonPrimitive(v))
+            }
         }
         return JsonObject(base)
     }
