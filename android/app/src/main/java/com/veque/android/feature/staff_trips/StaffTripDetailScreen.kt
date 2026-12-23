@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -29,12 +30,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.veque.android.core.operation.SendState
 import com.veque.android.core.ui.BadgeTone
 import com.veque.android.core.ui.EmptyState
 import com.veque.android.core.ui.ErrorBanner
 import com.veque.android.core.ui.InfoBanner
+import com.veque.android.core.ui.LoadingButton
+import com.veque.android.core.ui.SendStateBanner
 import com.veque.android.core.ui.StatusBadge
 import com.veque.android.core.ui.VeQueFormatters
+import com.veque.android.core.ui.VeQueTextField
+import com.veque.android.core.ui.WarningBanner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +48,49 @@ fun StaffTripDetailScreen(
     state: StaffTripDetailUiState,
     onRetry: () -> Unit,
     onBack: () -> Unit,
+    onEditTrip: (String) -> Unit = {},
+    onPublishTrip: () -> Unit = {},
+    onOpenCloseTripDialog: () -> Unit = {},
+    onDismissCloseTripDialog: () -> Unit = {},
+    onCloseTripReasonChange: (String) -> Unit = {},
+    onConfirmCloseTrip: () -> Unit = {},
+    onCheckPendingStatusResult: () -> Unit = {},
 ) {
+    if (state.showCloseTripDialog && state.trip != null) {
+        AlertDialog(
+            onDismissRequest = onDismissCloseTripDialog,
+            title = { Text("Xác nhận đóng bán chuyến ${state.trip.code}?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    WarningBanner(
+                        message = "Chặn nhận yêu cầu mới nhưng giữ nguyên mọi chỗ đã xác nhận (${state.trip.confirmedSeats} chỗ).",
+                    )
+                    VeQueTextField(
+                        value = state.closeTripReason,
+                        onValueChange = onCloseTripReasonChange,
+                        label = "Lý do đóng bán (tùy chọn)",
+                        singleLine = false,
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = onConfirmCloseTrip,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text("Đóng bán")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = onDismissCloseTripDialog,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text("Hủy")
+                }
+            },
+        )
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -111,6 +159,16 @@ fun StaffTripDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     state.error?.let { ErrorBanner(it) }
+
+                    if (state.statusSendState != SendState.NOT_SENT || state.pendingStatusOperation != null) {
+                        SendStateBanner(
+                            sendState = state.statusSendState,
+                            errorMessage = state.statusActionError,
+                            onCheckResult = if (state.statusSendState == SendState.UNKNOWN) onCheckPendingStatusResult else null,
+                        )
+                    }
+
+                    state.statusInfoMessage?.let { InfoBanner(it) }
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -214,16 +272,42 @@ fun StaffTripDetailScreen(
                         }
                     }
 
-                    OutlinedButton(
-                        onClick = {},
-                        enabled = false,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(10.dp),
-                    ) {
-                        Text("Cập nhật chuyến / chính sách (Phase 3)")
-                    }
+                    if (trip.myPermissions.canManageTrips) {
+                        Button(
+                            onClick = { onEditTrip(trip.tripId) },
+                            enabled = state.canManageTripActions,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(10.dp),
+                        ) {
+                            Text("Sửa chuyến & Cập nhật chính sách")
+                        }
 
-                    InfoBanner("Cập nhật sức chứa, lịch chạy và thông báo thay đổi chuyến sẽ mở ở Phase 3.")
+                        if (trip.status == "DRAFT" || trip.status == "CLOSED") {
+                            LoadingButton(
+                                label = "Công bố mở bán",
+                                loading = state.statusSendState == SendState.SENDING,
+                                loadingLabel = "Đang công bố chuyến…",
+                                enabled = state.canManageTripActions,
+                                onClick = onPublishTrip,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+
+                        if (trip.status == "OPEN") {
+                            OutlinedButton(
+                                onClick = onOpenCloseTripDialog,
+                                enabled = state.canManageTripActions,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(10.dp),
+                            ) {
+                                Text("Đóng bán")
+                            }
+                        }
+
+                        InfoBanner("Lưu ý: Chức năng hủy chuyến sẽ được mở ở giai đoạn sau cùng quy trình đổi và hoàn tiền.")
+                    } else {
+                        WarningBanner("Tài khoản chưa được cấp quyền quản lý chuyến. Các nút sửa, công bố và đóng bán đã được khóa.")
+                    }
 
                     Text(
                         text = "Cập nhật từ máy chủ lúc ${VeQueFormatters.formatIsoDateTimeVn(trip.fetchedAt)}",

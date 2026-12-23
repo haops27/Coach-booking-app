@@ -15,6 +15,8 @@ import com.veque.android.feature.booking.PassengerDto
 import com.veque.android.feature.booking.PendingOperationMatcher
 import com.veque.android.feature.booking.QuoteDto
 import com.veque.android.feature.payments.ConfirmationChecklistDto
+import com.veque.android.feature.staff_finance.FakeStaffFinanceGateway
+import com.veque.android.feature.staff_finance.StaffFinanceViewModel
 import com.veque.android.feature.staff_requests.CreateQuoteRequest
 import com.veque.android.feature.staff_requests.FakeStaffSeatConfirmGateway
 import com.veque.android.feature.staff_requests.StaffBookingDetailDto
@@ -651,5 +653,58 @@ class StaffRequestDetailViewModelTest {
         assertTrue(baseState.canOpenQuote)
         assertFalse(baseState.copy(confirmSendState = SendState.SENDING).canOpenQuote)
         assertFalse(baseState.copy(confirmSendState = SendState.UNKNOWN).canOpenQuote)
+    }
+
+    @Test
+    fun loadRestoresUnknownDirectReceiptByBookingIdAndKeepsBannerWhenDialogDismissed() = runTest {
+        val financeGw = FakeStaffFinanceGateway()
+        val key = "receipt-unknown-restore-1"
+        financeGw.seedUnknownOperation(
+            clientKey = key,
+            operationType = StaffFinanceViewModel.OP_RECORD_PAYMENT_RECEIPT,
+            bookingId = "b-confirm-1",
+        )
+        val gw = DetailTestStaffGateway { id ->
+            ApiResult.Success(
+                confirmableDetail(bookingId = id).copy(
+                    myPermissions = StaffPermissionsDto(canReview = true, canConfirmSeats = true, canReceiveMoney = true),
+                ),
+            )
+        }
+
+        // Other booking must NOT be locked by b-confirm-1's pending receipt
+        val vmOther = StaffRequestDetailViewModel(gw, { emptyList() }, { OperationOutcome.Succeeded(null, it.clientKey) }, null, financeGw)
+        vmOther.load("b-confirm-2")
+        advanceUntilIdle()
+        assertEquals(SendState.NOT_SENT, vmOther.state.value.receiptDialog.sendState)
+        assertNull(vmOther.state.value.receiptDialog.pendingOperation)
+
+        // Matching booking MUST restore SendState.UNKNOWN and retain pendingOperation after closing dialog
+        val vmSame = StaffRequestDetailViewModel(gw, { emptyList() }, { OperationOutcome.Succeeded(null, it.clientKey) }, null, financeGw)
+        vmSame.load("b-confirm-1")
+        advanceUntilIdle()
+        assertEquals(SendState.UNKNOWN, vmSame.state.value.receiptDialog.sendState)
+        assertEquals(key, vmSame.state.value.receiptDialog.pendingOperation?.clientKey)
+        assertFalse(vmSame.state.value.receiptDialog.visible)
+
+        // Opening then dismissing dialog keeps pendingOperation so screen continues showing SendStateBanner
+        vmSame.openDirectReceiptDialog()
+        assertTrue(vmSame.state.value.receiptDialog.visible)
+        assertEquals(SendState.UNKNOWN, vmSame.state.value.receiptDialog.sendState)
+        vmSame.dismissDirectReceiptDialog()
+        assertFalse(vmSame.state.value.receiptDialog.visible)
+        assertEquals(key, vmSame.state.value.receiptDialog.pendingOperation?.clientKey)
+        assertEquals(SendState.UNKNOWN, vmSame.state.value.receiptDialog.sendState)
+
+        // Reconciling when server returns 403 FORBIDDEN clears detail & sets permissionRevoked
+        financeGw.reconcileReceiptHandler = {
+            OperationOutcome.Failed(AppError.Forbidden("Quyền thu tiền đã bị thu hồi."), key)
+        }
+        vmSame.checkPendingDirectReceiptResult()
+        advanceUntilIdle()
+        assertTrue(vmSame.state.value.permissionRevoked)
+        assertNull(vmSame.state.value.detail)
+        assertFalse(vmSame.state.value.receiptDialog.visible)
+        assertNull(vmSame.state.value.receiptDialog.pendingOperation)
     }
 }
