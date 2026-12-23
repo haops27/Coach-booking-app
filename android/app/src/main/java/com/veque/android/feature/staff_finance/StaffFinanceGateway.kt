@@ -1,5 +1,6 @@
 package com.veque.android.feature.staff_finance
 
+import com.veque.android.core.local.PendingOperationEntity
 import com.veque.android.core.network.ApiResult
 import com.veque.android.core.operation.OperationOutcome
 import com.veque.android.feature.staff_requests.StaffBookingDetailDto
@@ -10,6 +11,16 @@ import com.veque.android.feature.staff_requests.StaffBookingDetailDto
  * Dev B provides the real Hilt-bound StaffFinanceRepository in Chặng 3.2 (Phase3DataModule).
  */
 interface StaffFinanceGateway {
+    suspend fun listPendingOperations(): List<PendingOperationEntity>
+
+    suspend fun reconcileReceiptOperation(
+        pending: PendingOperationEntity,
+    ): OperationOutcome<StaffBookingDetailDto?>
+
+    suspend fun reconcileReviewClaimOperation(
+        pending: PendingOperationEntity,
+    ): OperationOutcome<StaffPaymentClaimItemDto?>
+
     suspend fun listPaymentClaims(
         tripId: String? = null,
         status: String? = null,
