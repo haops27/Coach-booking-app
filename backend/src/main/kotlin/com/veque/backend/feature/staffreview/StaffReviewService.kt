@@ -583,33 +583,8 @@ class StaffReviewService(
         bookingId: UUID,
         tripId: UUID,
         permissions: com.veque.backend.feature.auth.StaffPermissionsDto,
-    ): StaffBookingDetailDto {
-        val base = BookingProjection.loadBookingDetail(connection, bookingId, clock, includeDraftQuotes = true)
-        val (confirmedSeats, sellableCapacity) = BookingProjection.loadTripCapacityCounts(connection, tripId)
-        val revisions = BookingProjection.loadRevisionsForBooking(connection, bookingId)
-        val reviews = BookingProjection.loadReviewsForBooking(connection, bookingId)
-        return StaffBookingDetailDto(
-            bookingId = base.bookingId,
-            code = base.code,
-            status = base.status,
-            luggageStatus = base.luggageStatus,
-            quoteStatus = base.quoteStatus,
-            confirmationCode = base.confirmationCode,
-            rowVersion = base.rowVersion,
-            trip = base.trip,
-            tripConfirmedSeats = confirmedSeats,
-            tripSellableCapacity = sellableCapacity,
-            myPermissions = permissions,
-            currentRevision = base.currentRevision,
-            latestReview = base.latestReview,
-            currentQuote = base.currentQuote,
-            revisionHistory = revisions,
-            reviewHistory = reviews,
-            quoteHistory = base.quoteHistory,
-            moneySummary = base.moneySummary,
-            fetchedAt = base.fetchedAt,
-        )
-    }
+    ): StaffBookingDetailDto =
+        BookingProjection.buildStaffBookingDetail(connection, bookingId, tripId, permissions, clock)
 
     private fun findBookingTripId(connection: Connection, bookingId: UUID): UUID? {
         connection.prepareStatement("SELECT trip_id FROM bookings WHERE id = ?").use { stmt ->

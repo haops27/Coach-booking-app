@@ -882,7 +882,7 @@ Dev A code song song toàn bộ UI + ViewModel bằng `FakeBookingGateway` / `Fa
       "allowCashOnBoard": false,
       "allowBankTransfer": true,
       "prepayRequired": true,
-      "payeeSnapshot": { "payeeName": "Nhà xe A (Demo)", "payeeAccount": "DEMO-ACC-002" }
+      "payeeSnapshot": { "payeeName": "Nhà xe A (Demo)", "payeeAccount": "DEMO-ACC-002", "bankName": "Ngân hàng Demo" }
     }
   }
   ```
@@ -948,7 +948,7 @@ Dev A code song song toàn bộ UI + ViewModel bằng `FakeBookingGateway` / `Fa
     "allowBankTransfer": true,
     "prepayRequired": true,
     "prepayVnd": 100000,
-    "payeeSnapshot": { "payeeName": "Nhà xe B (Demo)", "payeeAccount": "DEMO-ACC-002" },
+    "payeeSnapshot": { "payeeName": "Nhà xe B (Demo)", "payeeAccount": "DEMO-ACC-002", "bankName": "Ngân hàng Demo" },
     "moneySummary": {
       "dueVnd": 200000,
       "netFundsVnd": 0,
