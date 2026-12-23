@@ -13,13 +13,17 @@ import com.veque.android.feature.booking.LuggageItemDto
 import com.veque.android.feature.booking.MoneySummaryDto
 import com.veque.android.feature.booking.PassengerDto
 import com.veque.android.feature.booking.PendingOperationMatcher
+import com.veque.android.feature.booking.QuoteDto
+import com.veque.android.feature.payments.ConfirmationChecklistDto
 import com.veque.android.feature.staff_requests.CreateQuoteRequest
+import com.veque.android.feature.staff_requests.FakeStaffSeatConfirmGateway
 import com.veque.android.feature.staff_requests.StaffBookingDetailDto
 import com.veque.android.feature.staff_requests.StaffBookingsResponse
 import com.veque.android.feature.staff_requests.StaffRequestDetailViewModel
 import com.veque.android.feature.staff_requests.StaffRequestGateway
 import com.veque.android.feature.staff_requests.SubmitReviewRequest
 import com.veque.android.feature.trips.TripStopDto
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -393,5 +397,242 @@ class StaffRequestDetailViewModelTest {
         advanceUntilIdle()
         assertTrue(vmAccepted.state.value.hasAcceptedReviewForCurrentRevision)
         assertTrue(vmAccepted.state.value.canOpenQuote)
+    }
+
+    private fun confirmableDetail(
+        bookingId: String = "b-confirm-1",
+        status: String = "WAITING_CONFIRMATION",
+        canConfirmSeats: Boolean = true,
+        rowVersion: Int = 4,
+        netFundsVnd: Long = 100_000L,
+        confirmationCode: String? = null,
+        tripConfirmedSeats: Int = 12,
+    ): StaffBookingDetailDto = sampleDetail(
+        bookingId = bookingId,
+        status = status,
+        canReview = true,
+        rowVersion = rowVersion,
+        luggageItems = emptyList(),
+    ).copy(
+        confirmationCode = confirmationCode,
+        tripConfirmedSeats = tripConfirmedSeats,
+        myPermissions = StaffPermissionsDto(canReview = true, canConfirmSeats = canConfirmSeats),
+        currentQuote = QuoteDto(
+            quoteId = "quote-1",
+            revisionId = "rev-1",
+            reviewId = "rv-1",
+            versionNo = 1,
+            status = "OFFERED",
+            totalVnd = 200_000L,
+            prepayVnd = 100_000L,
+        ),
+        moneySummary = MoneySummaryDto(
+            dueVnd = 200_000L,
+            netFundsVnd = netFundsVnd,
+            remainingVnd = (200_000L - netFundsVnd).coerceAtLeast(0L),
+            excessVnd = 0L,
+            pendingClaimVnd = 0L,
+        ),
+        confirmationChecklist = ConfirmationChecklistDto(
+            tripOpen = true,
+            bookingWaitingConfirmation = status == "WAITING_CONFIRMATION",
+            luggageFullyAccepted = true,
+            quoteAccepted = true,
+            paymentConditionMet = netFundsVnd >= 100_000L,
+            capacityAvailable = true,
+            requiredPrepayVnd = 100_000L,
+            netFundsVnd = netFundsVnd,
+            availableSeats = 40 - tripConfirmedSeats,
+            requestedSeats = 2,
+            blockingReasons = emptyList(),
+        ),
+    )
+
+    @Test
+    fun locksConfirmSeatsWhenMissingPermissionOrNotWaitingConfirmation() = runTest {
+        val seatGw = FakeStaffSeatConfirmGateway()
+
+        // canConfirmSeats = false -> locked
+        val gwNoPerm = DetailTestStaffGateway { ApiResult.Success(confirmableDetail(canConfirmSeats = false)) }
+        val vmNoPerm = StaffRequestDetailViewModel(gwNoPerm, { emptyList() }, { OperationOutcome.Succeeded(null, it.clientKey) }, seatGw)
+        vmNoPerm.load("b-confirm-1")
+        advanceUntilIdle()
+        assertFalse(vmNoPerm.state.value.canOpenConfirmSeats)
+        vmNoPerm.openConfirmSeatsDialog()
+        assertFalse(vmNoPerm.state.value.showConfirmSeatsDialog)
+
+        // status != WAITING_CONFIRMATION -> locked even with canConfirmSeats = true
+        val gwWrongStatus = DetailTestStaffGateway { ApiResult.Success(confirmableDetail(status = "WAITING_CUSTOMER", canConfirmSeats = true)) }
+        val vmWrongStatus = StaffRequestDetailViewModel(gwWrongStatus, { emptyList() }, { OperationOutcome.Succeeded(null, it.clientKey) }, seatGw)
+        vmWrongStatus.load("b-confirm-1")
+        advanceUntilIdle()
+        assertFalse(vmWrongStatus.state.value.canOpenConfirmSeats)
+    }
+
+    @Test
+    fun confirmSeatsHandlesInsufficientCapacityPrepayAndLuggageErrors() = runTest {
+        val seatGw = FakeStaffSeatConfirmGateway()
+        val detail = confirmableDetail(netFundsVnd = 100_000L)
+        val gw = DetailTestStaffGateway { ApiResult.Success(detail) }
+        val vm = StaffRequestDetailViewModel(gw, { emptyList() }, { OperationOutcome.Succeeded(null, it.clientKey) }, seatGw)
+
+        vm.load("b-confirm-1")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.canOpenConfirmSeats)
+
+        // 1. 409 INSUFFICIENT_CAPACITY with netFundsVnd > 0 preserves money message
+        seatGw.confirmHandler = { _, _ ->
+            OperationOutcome.Failed(AppError.BusinessRule("Chuyến chỉ còn 1 chỗ.", "INSUFFICIENT_CAPACITY"), "k-cap")
+        }
+        vm.openConfirmSeatsDialog()
+        assertTrue(vm.state.value.showConfirmSeatsDialog)
+        vm.confirmSeats()
+        advanceUntilIdle()
+
+        assertEquals(SendState.FAILED, vm.state.value.confirmSendState)
+        assertEquals("INSUFFICIENT_CAPACITY", vm.state.value.confirmErrorCode)
+        assertTrue(vm.state.value.confirmError!!.contains("100.000 đ"))
+        assertTrue(vm.state.value.confirmError!!.contains("giữ nguyên"))
+        assertNotNull(vm.state.value.detail)
+
+        // 2. 409 PREPAY_NOT_MET
+        seatGw.confirmHandler = { _, _ ->
+            OperationOutcome.Failed(AppError.BusinessRule("Thiếu cọc.", "PREPAY_NOT_MET"), "k-pre")
+        }
+        vm.confirmSeats()
+        advanceUntilIdle()
+        assertEquals("PREPAY_NOT_MET", vm.state.value.confirmErrorCode)
+        assertTrue(vm.state.value.confirmError!!.contains("trả trước"))
+
+        // 3. 409 LUGGAGE_NOT_ACCEPTED
+        seatGw.confirmHandler = { _, _ ->
+            OperationOutcome.Failed(AppError.BusinessRule("Hành lý chưa đạt.", "LUGGAGE_NOT_ACCEPTED"), "k-lug")
+        }
+        vm.confirmSeats()
+        advanceUntilIdle()
+        assertEquals("LUGGAGE_NOT_ACCEPTED", vm.state.value.confirmErrorCode)
+        assertTrue(vm.state.value.confirmError!!.contains("100%"))
+    }
+
+    @Test
+    fun confirmSeatsVersionConflictReloadsAndForbiddenClearsRam() = runTest {
+        val seatGw = FakeStaffSeatConfirmGateway()
+        var detailCalls = 0
+        val gw = DetailTestStaffGateway {
+            detailCalls++
+            ApiResult.Success(confirmableDetail(rowVersion = if (detailCalls == 1) 4 else 5))
+        }
+        val vm = StaffRequestDetailViewModel(gw, { emptyList() }, { OperationOutcome.Succeeded(null, it.clientKey) }, seatGw)
+
+        vm.load("b-confirm-1")
+        advanceUntilIdle()
+        assertEquals(4, vm.state.value.detail?.rowVersion)
+
+        // 409 VERSION_CONFLICT -> reloads detail & preserves confirmError
+        seatGw.confirmHandler = { _, _ ->
+            OperationOutcome.Failed(AppError.VersionConflict("Đơn vừa thay đổi phiên bản.", "VERSION_CONFLICT"), "k-ver")
+        }
+        vm.confirmSeats()
+        advanceUntilIdle()
+        assertEquals(2, detailCalls)
+        assertEquals(5, vm.state.value.detail?.rowVersion)
+        assertEquals("Đơn vừa thay đổi phiên bản.", vm.state.value.confirmError)
+        assertEquals(SendState.FAILED, vm.state.value.confirmSendState)
+
+        // 403 FORBIDDEN -> clears RAM detail & marks permissionRevoked
+        seatGw.confirmHandler = { _, _ ->
+            OperationOutcome.Failed(AppError.Forbidden("Quyền xác nhận chỗ đã bị thu hồi."), "k-403")
+        }
+        vm.confirmSeats()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.permissionRevoked)
+        assertNull(vm.state.value.detail)
+        assertFalse(vm.state.value.showConfirmSeatsDialog)
+    }
+
+    @Test
+    fun unknownConfirmSeatsIsIsolatedByBookingIdAndReconciles() = runTest {
+        val seatGw = FakeStaffSeatConfirmGateway()
+        val key = "confirm-unknown-key-1"
+        seatGw.seedUnknownConfirmOperation(clientKey = key, bookingId = "b-confirm-1")
+
+        var confirmed = false
+        val gw = DetailTestStaffGateway { id ->
+            ApiResult.Success(
+                confirmableDetail(
+                    bookingId = id,
+                    status = if (confirmed) "CONFIRMED" else "WAITING_CONFIRMATION",
+                    confirmationCode = if (confirmed) "CF-20270202-8K2P9Q" else null,
+                    tripConfirmedSeats = if (confirmed) 14 else 12,
+                ),
+            )
+        }
+
+        // Other booking must NOT be locked
+        val vmOther = StaffRequestDetailViewModel(gw, { emptyList() }, { OperationOutcome.Succeeded(null, it.clientKey) }, seatGw)
+        vmOther.load("b-confirm-2")
+        advanceUntilIdle()
+        assertEquals(SendState.NOT_SENT, vmOther.state.value.confirmSendState)
+        assertNull(vmOther.state.value.pendingConfirmOperation)
+        assertTrue(vmOther.state.value.canOpenConfirmSeats)
+
+        // Matching booking MUST be locked
+        val vmSame = StaffRequestDetailViewModel(gw, { emptyList() }, { OperationOutcome.Succeeded(null, it.clientKey) }, seatGw)
+        vmSame.load("b-confirm-1")
+        advanceUntilIdle()
+        assertEquals(SendState.UNKNOWN, vmSame.state.value.confirmSendState)
+        assertEquals(key, vmSame.state.value.pendingConfirmOperation?.clientKey)
+        assertFalse(vmSame.state.value.canOpenConfirmSeats)
+
+        // Reconcile -> transitions to CONFIRMED + emits refresh_staff_requests event
+        seatGw.reconcileHandler = { pending ->
+            confirmed = true
+            seatGw.pendingOperations.removeAll { it.clientKey == pending.clientKey }
+            OperationOutcome.Succeeded(
+                confirmableDetail(
+                    bookingId = "b-confirm-1",
+                    status = "CONFIRMED",
+                    confirmationCode = "CF-20270202-8K2P9Q",
+                    tripConfirmedSeats = 14,
+                ),
+                pending.clientKey,
+            )
+        }
+        vmSame.checkPendingConfirmResult()
+        advanceUntilIdle()
+
+        assertEquals(listOf(key), seatGw.reconciledKeys)
+        assertEquals("CONFIRMED", vmSame.state.value.detail?.status)
+        assertEquals("CF-20270202-8K2P9Q", vmSame.state.value.detail?.confirmationCode)
+        assertEquals(14, vmSame.state.value.detail?.tripConfirmedSeats)
+        assertTrue(vmSame.state.value.notifyRefreshStaffRequestsEvent)
+    }
+
+    @Test
+    fun clearForSessionChangeCancelsInFlightConfirmAndWipesDialogState() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val seatGw = FakeStaffSeatConfirmGateway()
+        seatGw.confirmHandler = { _, _ ->
+            gate.await()
+            OperationOutcome.Succeeded(confirmableDetail(status = "CONFIRMED", confirmationCode = "CF-LATE"), "k-late")
+        }
+        val gw = DetailTestStaffGateway { ApiResult.Success(confirmableDetail()) }
+        val vm = StaffRequestDetailViewModel(gw, { emptyList() }, { OperationOutcome.Succeeded(null, it.clientKey) }, seatGw)
+
+        vm.load("b-confirm-1")
+        advanceUntilIdle()
+        vm.openConfirmSeatsDialog()
+        assertTrue(vm.state.value.showConfirmSeatsDialog)
+
+        vm.confirmSeats()
+        vm.clearForSessionChange()
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals("", vm.state.value.bookingId)
+        assertNull(vm.state.value.detail)
+        assertFalse(vm.state.value.showConfirmSeatsDialog)
+        assertEquals(SendState.NOT_SENT, vm.state.value.confirmSendState)
+        assertNull(vm.state.value.pendingConfirmOperation)
     }
 }

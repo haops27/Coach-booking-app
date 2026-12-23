@@ -42,6 +42,7 @@ private const val STAFF_REQUEST_DETAIL_PATTERN = "staff/requests/{bookingId}"
 private const val STAFF_REQUEST_QUOTE_PATTERN = "staff/requests/{bookingId}/quote"
 private const val STAFF_FINANCE_ROUTE = "staff/finance"
 internal const val KEY_REFRESH_STAFF_DETAIL = "refresh_staff_detail"
+internal const val KEY_REFRESH_STAFF_REQUESTS = "refresh_staff_requests"
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.staffNavGraph(
@@ -86,16 +87,27 @@ fun NavGraphBuilder.staffNavGraph(
             )
         }
 
-        composable(STAFF_REQUESTS_ROUTE) {
+        composable(STAFF_REQUESTS_ROUTE) { entry ->
             val sessionObserver: SessionHeaderViewModel = hiltViewModel()
             val principal by sessionObserver.principal.collectAsStateWithLifecycle()
             val vm: StaffRequestListViewModel = hiltViewModel()
             val state by vm.state.collectAsStateWithLifecycle()
+            val shouldRefreshRequests by entry.savedStateHandle
+                .getStateFlow(KEY_REFRESH_STAFF_REQUESTS, false)
+                .collectAsStateWithLifecycle()
 
             LaunchedEffect(principal?.authSubject) {
                 vm.clearForSessionChange()
                 if (principal != null) {
                     vm.loadInitial()
+                }
+            }
+            LaunchedEffect(shouldRefreshRequests, principal?.authSubject) {
+                if (shouldRefreshRequests) {
+                    entry.savedStateHandle[KEY_REFRESH_STAFF_REQUESTS] = false
+                    if (principal != null) {
+                        vm.refresh()
+                    }
                 }
             }
 
@@ -149,6 +161,14 @@ fun NavGraphBuilder.staffNavGraph(
                     vm.load(bookingId)
                 }
             }
+            LaunchedEffect(state.notifyRefreshStaffRequestsEvent) {
+                if (state.notifyRefreshStaffRequestsEvent) {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(KEY_REFRESH_STAFF_REQUESTS, true)
+                    vm.consumeRefreshStaffRequestsEvent()
+                }
+            }
 
             StaffRequestDetailScreen(
                 state = state,
@@ -167,6 +187,10 @@ fun NavGraphBuilder.staffNavGraph(
                     navController.navigate("staff/requests/${Uri.encode(id)}/quote")
                 },
                 onCheckPendingResult = vm::checkPendingResult,
+                onOpenConfirmSeatsDialog = vm::openConfirmSeatsDialog,
+                onDismissConfirmSeatsDialog = vm::dismissConfirmSeatsDialog,
+                onConfirmSeats = vm::confirmSeats,
+                onCheckPendingConfirmResult = vm::checkPendingConfirmResult,
             )
         }
 
