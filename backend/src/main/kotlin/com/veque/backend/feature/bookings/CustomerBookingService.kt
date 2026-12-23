@@ -337,6 +337,7 @@ class CustomerBookingService(
                     departureAt = d.trip.departureAt,
                     seatCount = d.currentRevision.seatCount,
                     passengerCount = d.currentRevision.passengers.size,
+                    totalFareVnd = d.totalFareVnd,
                     moneySummary = d.moneySummary,
                     nextStepText = d.nextStepText,
                     updatedAt = d.currentRevision.submittedAt,
@@ -557,7 +558,6 @@ class CustomerBookingService(
         if (contactName.length !in 2..100) fields["contactName"] = "Tên liên hệ phải dài từ 2 đến 100 ký tự."
         val contactPhone = contactPhoneRaw.trim().replace(Regex("[\\s\\-]"), "")
         if (!phoneRegex.matches(contactPhone)) fields["contactPhone"] = "Số điện thoại phải gồm 10–11 chữ số bắt đầu bằng 0."
-        if (seatCount <= 0) fields["seatCount"] = "Số chỗ phải lớn hơn 0."
         if (passengers.isEmpty()) fields["passengers"] = "Phải có ít nhất 1 hành khách."
         passengers.forEachIndexed { idx, p ->
             if (p.displayName.trim().length !in 2..100) fields["passengers[$idx].displayName"] = "Tên hành khách không hợp lệ."
@@ -576,7 +576,8 @@ class CustomerBookingService(
             dropoffStopId = dropoffId,
             contactName = contactName,
             contactPhone = contactPhone,
-            seatCount = seatCount,
+            // Direct booking flow: 1 passenger = 1 seat (base theo số người).
+            seatCount = passengers.size,
             passengers = passengers.map {
                 it.copy(
                     displayName = it.displayName.trim(),
