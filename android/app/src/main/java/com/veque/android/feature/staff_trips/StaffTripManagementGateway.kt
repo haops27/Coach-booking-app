@@ -50,4 +50,11 @@ interface StaffTripManagementGateway {
         AppError.ServerFailure("Chức năng hủy chuyến chưa được kết nối (Chặng 4.2)."),
         "",
     )
+
+    suspend fun reconcileCancelTripOperation(
+        pending: PendingOperationEntity,
+    ): OperationOutcome<CancelTripResponse?> = OperationOutcome.Failed(
+        AppError.ServerFailure("Chức năng đối soát hủy chuyến chưa được kết nối (Chặng 4.2)."),
+        pending.clientKey,
+    )
 }

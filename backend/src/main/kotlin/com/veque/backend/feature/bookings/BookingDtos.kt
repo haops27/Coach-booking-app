@@ -1,5 +1,7 @@
 package com.veque.backend.feature.bookings
 
+import com.veque.backend.feature.changes.ChangeRequestSummaryDto
+import com.veque.backend.feature.changes.RefundSummaryDto
 import com.veque.backend.feature.payments.PaymentClaimDto
 import com.veque.backend.feature.payments.PaymentReceiptDto
 import com.veque.backend.feature.trips.TripStopDto
@@ -200,4 +202,7 @@ data class BookingDetailDto(
     val confirmedAt: String? = null,
     val paymentClaims: List<PaymentClaimDto> = emptyList(),
     val paymentReceipts: List<PaymentReceiptDto> = emptyList(),
+    val activeChangeRequest: ChangeRequestSummaryDto? = null,
+    val refundSummary: RefundSummaryDto? = null,
+    val tripCancellationReason: String? = null,
 )

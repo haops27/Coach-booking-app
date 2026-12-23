@@ -2,6 +2,7 @@ package com.veque.backend.feature.bookings
 
 import com.veque.backend.core.operation.ApiException
 import com.veque.backend.feature.auth.StaffPermissionsDto
+import com.veque.backend.feature.changes.ChangeProjection
 import com.veque.backend.feature.payments.ConfirmationChecklistDto
 import com.veque.backend.feature.payments.PaymentClaimDto
 import com.veque.backend.feature.payments.PaymentReceiptDto
@@ -57,6 +58,9 @@ object BookingProjection {
         val confirmedAt = loadConfirmedAt(connection, bookingId)
         val claims = loadPaymentClaims(connection, bookingId)
         val receipts = loadPaymentReceipts(connection, bookingId)
+        val activeChangeRequest = ChangeProjection.loadActiveChangeSummaryForBooking(connection, bookingId)
+        val refundSummary = ChangeProjection.loadLatestRefundSummaryForBooking(connection, bookingId)
+        val tripCancellationReason = ChangeProjection.loadTripCancellationReason(connection, bookingId, tripSnapshot.tripStatus)
         val luggageStatus = computeLuggageStatus(currentRevision.luggageItems, latestReview)
         val quoteStatus = computeQuoteStatus(
             bookingStatus = header.status,
@@ -83,6 +87,9 @@ object BookingProjection {
             confirmedAt = confirmedAt,
             paymentClaims = claims,
             paymentReceipts = receipts,
+            activeChangeRequest = activeChangeRequest,
+            refundSummary = refundSummary,
+            tripCancellationReason = tripCancellationReason,
         )
     }
 
@@ -660,6 +667,9 @@ object BookingProjection {
             paymentClaims = base.paymentClaims,
             paymentReceipts = base.paymentReceipts,
             confirmationChecklist = checklist,
+            activeChangeRequest = base.activeChangeRequest,
+            refundSummary = base.refundSummary,
+            tripCancellationReason = base.tripCancellationReason,
         )
     }
 

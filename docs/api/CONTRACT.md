@@ -1340,7 +1340,7 @@ Dev A code song song toàn bộ UI + ViewModel bằng Fake Gateway trong `src/te
 ### 20.4. Mở rộng tương thích ngược trên `BookingDetailDto` & `StaffBookingDetailDto`
 Bổ sung 3 trường tùy chọn (`= null`) không làm gãy bất kỳ test Phase 1–3 nào:
 - `activeChangeRequest: ChangeRequestSummaryDto? = null`
-- `refundSummary: RefundSummaryDto? = null` (`authorizedVnd`, `refundedVnd`, `refundRemainingVnd`, `obligationStatus`)
+- `refundSummary: RefundSummaryDto? = null` (`obligationId`, `authorizedVnd`, `refundedVnd`, `refundRemainingVnd`, `status`, `reason`, `createdAt`)
 - `tripCancellationReason: String? = null`
 
 ---
