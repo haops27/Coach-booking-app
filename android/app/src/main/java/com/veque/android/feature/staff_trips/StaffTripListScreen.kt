@@ -57,6 +57,7 @@ fun StaffTripListScreen(
     onSelectStatus: (String?) -> Unit,
     onRefresh: () -> Unit,
     onOpenTrip: (String) -> Unit,
+    onCreateTrip: () -> Unit = {},
     onSwitchToCustomerMode: () -> Unit,
     onOpenAccount: () -> Unit,
     onOpenRequestsPlaceholder: () -> Unit,
@@ -155,6 +156,15 @@ fun StaffTripListScreen(
                                 "Không có chuyến nào khớp trạng thái đã lọc. Hãy chọn \"Tất cả\" hoặc tải lại."
                             },
                         )
+                        if (state.canCreateTrips) {
+                            Button(
+                                onClick = onCreateTrip,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(10.dp),
+                            ) {
+                                Text("+ Tạo chuyến mới")
+                            }
+                        }
                         OutlinedButton(
                             onClick = onRefresh,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -170,6 +180,17 @@ fun StaffTripListScreen(
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        if (state.canCreateTrips) {
+                            item {
+                                Button(
+                                    onClick = onCreateTrip,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                    shape = RoundedCornerShape(10.dp),
+                                ) {
+                                    Text("+ Tạo chuyến mới")
+                                }
+                            }
+                        }
                         item {
                             InfoBanner(
                                 "Số chỗ đã xác nhận lấy trực tiếp từ máy chủ. Yêu cầu chưa duyệt và báo giá chưa chốt không tính vào sức chứa.",
