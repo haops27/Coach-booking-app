@@ -1080,15 +1080,20 @@ Dev A code song song toàn bộ UI + ViewModel bằng `FakeBookingGateway` / `Fa
 
 ## 17. Hợp Đồng Route & Gateway Android Phase 3 (Dev A UI/UX ↔ Dev B Backend + Data)
 
-### 17.1. Route Android mới trong Phase 3
-- **Khách (`AppNavHost.kt`):**
-  - Không bắt buộc tạo route top-level mới cho khai báo chuyển tiền (có thể dùng `PaymentClaimDialog` ngay trên `BookingDetailScreen` tại `bookings/{bookingId}`, hoặc route phụ `bookings/{bookingId}/payment-claim` nếu Dev A tách màn hình).
-  - Sau khi khai báo chuyển tiền thành công, tự gọi lại `getBookingDetail(bookingId)` để cập nhật `pendingClaimVnd` và danh sách `paymentClaims`.
-- **Nhà xe (`StaffNavGraph.kt`):**
-  - `staff/trips/new` → `StaffTripFormScreen` (tạo chuyến mới, chỉ mở khi có `canManageTrips = true` + `ALL_TRIPS`).
-  - `staff/trips/{tripId}/edit` → `StaffTripFormScreen` (sửa chuyến / chính sách, chỉ mở khi `canManageTrips = true`; quay về `staff/trips/{tripId}` với `savedStateHandle["refresh_staff_trip"] = true`).
-  - `staff/finance` → `StaffFinanceScreen` (thay thế placeholder tab **Tài chính**, hiển thị hàng đợi `payment_claims` + dialog `RecordReceiptDialog` + dialog từ chối/yêu cầu bổ sung).
-  - `staff/requests/{bookingId}` → bổ sung thẻ **Checklist `N07`** + nút **Xác nhận chỗ** (`canConfirmSeats`) + nút **Ghi thu tiền** (`canReceiveMoney`).
+### 17.1. Route Android mới & cập nhật trong Phase 3
+
+Tài liệu wireframe tương tác & State Matrix tham chiếu: [phase3-payment-finance-confirm-wireframes.html](../design/phase3-payment-finance-confirm-wireframes.html) (`docs/design/phase3-payment-finance-confirm-wireframes.html`).
+
+**Quy ước cờ làm mới `savedStateHandle` trong Phase 3:** `refresh_bookings`, `refresh_staff_trips`, `refresh_staff_trip_detail`, `refresh_staff_finance`, `refresh_staff_requests` (đọc, xóa cờ về `false` rồi gọi `reload()`, luôn kết hợp kiểm tra `SessionStamp` theo `AT13`).
+
+| Luồng / File Nav | Route | Tham số | Điểm vào | Backstack & `savedStateHandle` refresh | Ràng buộc quyền / phiên |
+|---|---|---|---|---|---|
+| **Khách** (`AppNavHost.kt`) | `bookings/{bookingId}` *(mở modal `PaymentClaimDialog`, không tạo route rời)* | `bookingId: String` | Từ `MyBookingsScreen` hoặc sau khi gửi yêu cầu | Lưu trạng thái dialog & form ngay trong `BookingDetailViewModel`; khi đóng sau khi `CREATE_PAYMENT_CLAIM` thành công hoặc kiểm tra `SendState.UNKNOWN`, gọi `reload()` tại chỗ và đặt cờ `refresh_bookings = true` trên backstack `MyBookingsScreen` | Chỉ Customer sở hữu đơn; hủy state khi đổi phiên (`AT13`) |
+| **Khách** (`AppNavHost.kt`) | `bookings/{bookingId}` *(cập nhật)* + `my-bookings` (`MyBookingsScreen`) | `bookingId: String` | Tab **Chuyến của tôi** (`my-bookings`) | Khi quay lại từ `bookings/{bookingId}`, `MyBookingsScreen` đọc và xóa cờ `refresh_bookings` | Chỉ hiện thẻ **Vé / Chỗ đã xác nhận** + `confirmationCode` khi `status == "CONFIRMED"` |
+| **Nhà xe** (`StaffNavGraph.kt`) | `staff/trips/new` | Không có | Nút **Tạo chuyến** trên `StaffTripListScreen` | Tạo thành công → `popBackStack()`, đặt `refresh_staff_trips = true` ở entry trước (hoặc điều hướng sang `staff/trips/{newTripId}` với `popUpTo("staff/trips/new") { inclusive = true }`) | Bắt buộc `canManageTrips = true` (+ `ALL_TRIPS`); chặn vào hoặc khóa nút nếu thiếu quyền |
+| **Nhà xe** (`StaffNavGraph.kt`) | `staff/trips/{tripId}/edit` | `tripId: String` | Nút **Sửa chuyến / Cập nhật chính sách** trên `StaffTripDetailScreen` | Lưu thành công → đặt `refresh_staff_trip_detail = true` và `refresh_staff_trips = true` rồi `popBackStack()` | Bắt buộc `canManageTrips = true`; ghi chú không giảm sức chứa dưới `confirmedSeats` |
+| **Nhà xe** (`StaffNavGraph.kt`) | `staff/finance` *(thay placeholder tab Tài chính)* | Tùy chọn query `tripId: String?` *(hoặc default lọc Tất cả)* | Tab **Tài chính** trên bottom bar `StaffNavGraph` | Dùng `saveState`/`restoreState` chuẩn tab; khi quay lại từ `staff/requests/{bookingId}` có ghi thu trực tiếp, đọc cờ `refresh_staff_finance = true` | Bắt buộc tài khoản Staff; nút **Xác nhận thực nhận** / **Chưa khớp · Từ chối** chỉ bật khi `canReceiveMoney = true` |
+| **Nhà xe** (`StaffNavGraph.kt`) | `staff/requests/{bookingId}` *(cập nhật)* | `bookingId: String` | Danh sách yêu cầu (`staff/requests`) hoặc bấm từ dòng khai báo ở `staff/finance` | Có modal `RecordReceiptDialog` (khi `canReceiveMoney`) & `ConfirmSeatsDialog` (khi `canConfirmSeats`); sau khi ghi thu hoặc xác nhận chỗ thành công → reload chi tiết + đặt `refresh_staff_requests = true` và `refresh_staff_finance = true` | Tách độc lập 3 cờ quyền; xóa sạch RAM state khi logout/đổi tài khoản (`AT13`) |
 
 ### 17.2. Skeleton DTO & Gateway Interfaces (Dev B tạo sẵn ở Chặng 3.0)
 Để không làm gãy bất kỳ test/fake nào của Phase 1–2, Phase 3 mở rộng DTO tương thích ngược (có giá trị mặc định) và tách 4 Gateway interface độc lập:
