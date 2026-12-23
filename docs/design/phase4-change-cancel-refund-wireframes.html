@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Về Quê — Phase 4 Change, Cancel &amp; Refund Wireframes (360px · Interactive)</title>
+<style>
+  :root {
+    --navy-50: #F0F6FC; --navy-100: #DCEAF7; --navy-200: #B9D4EE;
+    --navy-400: #4B89C4; --navy-600: #165A96; --navy-700: #0F4C81;
+    --navy-800: #0B3A63; --navy-900: #072744;
+    --slate-0: #FFFFFF; --slate-50: #F8FAFC; --slate-100: #F1F5F9;
+    --slate-200: #E2E8F0; --slate-300: #CBD5E1; --slate-400: #94A3B8;
+    --slate-500: #64748B; --slate-600: #475569; --slate-700: #334155;
+    --slate-800: #1E293B; --slate-900: #0F172A; --slate-950: #0B1120;
+    --emerald-100: #D1FAE5; --emerald-300: #6EE7B7; --emerald-700: #047857; --emerald-900: #064E3B;
+    --amber-100: #FEF3C7; --amber-300: #FCD34D; --amber-700: #B45309; --amber-900: #78350F;
+    --sky-100: #E0F2FE; --sky-300: #7DD3FC; --sky-700: #0369A1; --sky-900: #0C4A6E;
+    --red-100: #FEE2E2; --red-300: #FCA5A5; --red-700: #B91C1C; --red-900: #7F1D1D;
+
+    --bg-canvas: var(--slate-50);
+    --bg-surface: var(--slate-0);
+    --bg-subtle: var(--slate-100);
+    --primary: var(--navy-700);
+    --primary-pressed: var(--navy-800);
+    --on-primary: var(--slate-0);
+    --primary-container: var(--navy-100);
+    --on-primary-container: var(--navy-900);
+    --text-primary: var(--slate-900);
+    --text-secondary: var(--slate-600);
+    --text-tertiary: var(--slate-500);
+    --border: var(--slate-200);
+    --border-strong: var(--slate-300);
+    --success-bg: var(--emerald-100); --success-fg: var(--emerald-700);
+    --warning-bg: var(--amber-100); --warning-fg: var(--amber-700);
+    --info-bg: var(--sky-100); --info-fg: var(--sky-700);
+    --error-bg: var(--red-100); --error-fg: var(--red-700);
+    --neutral-bg: var(--slate-200); --neutral-fg: var(--slate-700);
+    --shadow-card: 0 2px 8px rgba(15,23,42,0.06);
+    --shadow-bar: 0 -2px 10px rgba(15,23,42,0.08);
+  }
+  [data-theme="dark"] {
+    --bg-canvas: var(--slate-950);
+    --bg-surface: var(--slate-900);
+    --bg-subtle: var(--slate-800);
+    --primary: var(--navy-400);
+    --primary-pressed: var(--navy-200);
+    --on-primary: var(--navy-900);
+    --primary-container: var(--navy-800);
+    --on-primary-container: var(--navy-100);
+    --text-primary: var(--slate-50);
+    --text-secondary: var(--slate-400);
+    --text-tertiary: var(--slate-500);
+    --border: var(--slate-700);
+    --border-strong: var(--slate-600);
+    --success-bg: var(--emerald-900); --success-fg: var(--emerald-300);
+    --warning-bg: var(--amber-900); --warning-fg: var(--amber-300);
+    --info-bg: var(--sky-900); --info-fg: var(--sky-300);
+    --error-bg: var(--red-900); --error-fg: var(--red-300);
+    --neutral-bg: var(--slate-800); --neutral-fg: var(--slate-300);
+    --shadow-card: 0 2px 10px rgba(0,0,0,0.45);
+    --shadow-bar: 0 -2px 12px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg-canvas); color: var(--text-primary);
+    line-height: 1.45; transition: background .2s, color .2s;
+  }
+  button, input, select, textarea { font-family: inherit; }
+
+  .page { max-width: 1460px; margin: 0 auto; padding: 20px 20px 80px; }
+  .hero {
+    background: var(--navy-700); color: #fff; border-radius: 18px;
+    padding: 22px 26px; display: flex; flex-wrap: wrap; gap: 16px;
+    justify-content: space-between; align-items: flex-end; margin-bottom: 16px;
+  }
+  .hero-tag {
+    display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .4px;
+    padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16);
+  }
+  .hero h1 { font-size: 24px; line-height: 32px; font-weight: 700; margin: 8px 0 4px; }
+  .hero p { font-size: 14px; color: #DCEAF7; max-width: 880px; }
+  .hero-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ctrl-btn {
+    border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff;
+    padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;
+    min-height: 48px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,.22); }
+  .ctrl-btn.active { background: #fff; color: var(--navy-800); border-color: #fff; }
+
+  .toolbar {
+    position: sticky; top: 8px; z-index: 40;
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 20px; box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .4px; margin-right: 4px; }
+  .nav-pill-btn {
+    border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
+    padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    min-height: 48px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .nav-pill-btn:hover { border-color: var(--primary); }
+  .nav-pill-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .state-btn {
+    border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-primary);
+    padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    min-height: 48px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .state-btn.active { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
+
+  .workspace { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .phone-col { width: 360px; max-width: 100%; flex-shrink: 0; }
+  .inspector-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 16px; }
+  .panel {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 12px;
+  }
+  .panel h2 { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+  .panel h3 { font-size: 15px; font-weight: 700; color: var(--primary); }
+  .panel p, .panel li { font-size: 13.5px; color: var(--text-secondary); }
+  .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .route-tag {
+    display: inline-block; font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+    background: var(--bg-subtle); color: var(--primary); border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 6px;
+  }
+
+  /* Phone 360px Frame */
+  .phone {
+    width: 360px; max-width: 100%; min-height: 780px; background: var(--bg-canvas);
+    border: 2px solid var(--border-strong); border-radius: 26px; overflow: hidden;
+    display: flex; flex-direction: column; position: relative;
+    box-shadow: 0 12px 30px rgba(15,23,42,.14);
+    font-size: 14px;
+  }
+  .phone.font150 { font-size: 21px; }
+  .phone * { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+
+  .statusbar {
+    min-height: 24px; padding: 4px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.78em; font-weight: 600; background: var(--bg-surface); color: var(--text-secondary);
+  }
+  .appbar {
+    min-height: 56px; background: var(--bg-surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 4px 10px 4px 6px; gap: 6px; flex-wrap: wrap;
+  }
+  .appbar-title { font-size: 1.12em; font-weight: 600; flex: 1; min-width: 130px; line-height: 1.3; }
+  .icon-btn {
+    min-width: 48px; min-height: 48px; border-radius: 999px; border: none; background: transparent;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    color: var(--text-primary); font-size: 1.2em; flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--bg-subtle); }
+  .screen-body {
+    flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .botnav {
+    min-height: 68px; background: var(--bg-surface); border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-bar); display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px;
+  }
+  .botnav.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .nav-item {
+    min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; font-size: 0.72em; color: var(--text-secondary); font-weight: 500; text-align: center;
+    border: none; background: transparent; cursor: pointer; padding: 4px 2px;
+  }
+  .nav-item.active { color: var(--primary); font-weight: 700; }
+  .nav-pill { padding: 2px 10px; border-radius: 999px; font-size: 1.05em; }
+  .nav-item.active .nav-pill { background: var(--primary-container); color: var(--on-primary-container); }
+
+  /* Design System Primitives (strict >= 48px touch targets) */
+  .btn {
+    min-height: 48px; border-radius: 10px; padding: 10px 14px; font-size: 0.95em; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    border: none; cursor: pointer; text-align: center; line-height: 1.25;
+  }
+  .btn-primary { background: var(--primary); color: var(--on-primary); }
+  .btn-secondary { background: var(--primary-container); color: var(--on-primary-container); }
+  .btn-outline { background: var(--bg-surface); color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-text { background: transparent; color: var(--primary); width: auto; padding: 8px 12px; }
+  .btn-danger { background: var(--error-bg); color: var(--error-fg); border: 1px solid var(--error-fg); }
+  .btn-danger-solid { background: var(--error-fg); color: #fff; }
+  .btn:disabled, .btn-disabled {
+    background: var(--neutral-bg); color: var(--text-tertiary); border-color: transparent;
+    cursor: not-allowed; opacity: .88;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-row > .btn { flex: 1 1 130px; }
+  .phone.font150 .btn-row { flex-direction: column; }
+  .phone.font150 .btn-row > .btn { flex: 1 1 auto; width: 100%; }
+
+  /* Segmented 3-tab bar inside StaffFinance */
+  .seg-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .phone.font150 .seg-bar { grid-template-columns: 1fr; }
+  .seg-btn {
+    min-height: 48px; padding: 8px 6px; border-radius: 10px; font-size: 0.84em; font-weight: 700;
+    border: 1.5px solid var(--border-strong); background: var(--bg-surface); color: var(--text-secondary);
+    cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center;
+  }
+  .seg-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+  .badge {
+    display: inline-flex; align-items: center; font-size: 0.8em; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; line-height: 1.25;
+  }
+  .b-success { background: var(--success-bg); color: var(--success-fg); }
+  .b-warning { background: var(--warning-bg); color: var(--warning-fg); }
+  .b-info { background: var(--info-bg); color: var(--info-fg); }
+  .b-error { background: var(--error-bg); color: var(--error-fg); }
+  .b-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+
+  .banner {
+    border-radius: 10px; padding: 12px 13px; font-size: 0.88em; line-height: 1.4;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .bn-warning { background: var(--warning-bg); color: var(--warning-fg); }
+  .bn-error { background: var(--error-bg); color: var(--error-fg); }
+  .bn-error-strong { background: var(--error-bg); color: var(--error-fg); border: 2px solid var(--error-fg); }
+  .bn-info { background: var(--info-bg); color: var(--info-fg); }
+  .bn-success { background: var(--success-bg); color: var(--success-fg); }
+
+  .card {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-card);
+  }
+  .card-subtle { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+  .card-ticket {
+    background: var(--success-bg); border: 2px solid var(--success-fg); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 8px; color: var(--success-fg);
+  }
+  .ticket-code {
+    font-family: ui-monospace, Consolas, monospace; font-size: 1.2em; font-weight: 800;
+    letter-spacing: 0.6px; background: var(--bg-surface); color: var(--success-fg);
+    border: 1.5px dashed var(--success-fg); border-radius: 10px; padding: 8px 12px; text-align: center;
+  }
+
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .phone.font150 .row-between.stack-150 { flex-direction: column; align-items: flex-start; }
+  .divider { height: 1px; background: var(--border); width: 100%; }
+  .price { font-size: 1.12em; font-weight: 700; color: var(--primary); }
+  .caption { font-size: 0.82em; color: var(--text-secondary); line-height: 1.38; }
+  .section-kicker { font-size: 0.78em; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .3px; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 0.88em; font-weight: 600; color: var(--text-primary); }
+  .input-el, .select-el, .textarea-el {
+    width: 100%; min-height: 48px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--bg-surface); color: var(--text-primary); padding: 10px 12px; font-size: 0.95em;
+  }
+  .textarea-el { min-height: 84px; resize: vertical; }
+  .input-el.error, .select-el.error, .textarea-el.error { border: 1.5px solid var(--error-fg); }
+  .helper { font-size: 0.8em; color: var(--text-secondary); }
+  .helper.err { color: var(--error-fg); font-weight: 600; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 48px; padding: 8px 12px; border-radius: 999px; font-size: 0.85em; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-secondary);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .chip.active { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
+
+  .check-row {
+    min-height: 48px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+    font-size: 0.9em; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface);
+  }
+  .check-row.selected { border-color: var(--primary); background: var(--primary-container); color: var(--on-primary-container); }
+  .check-row input[type="checkbox"], .check-row input[type="radio"] {
+    width: 22px; height: 22px; accent-color: var(--primary); flex-shrink: 0;
+  }
+
+  /* 4 Independent Statuses Grid (BR01, BR02) */
+  .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .phone.font150 .status-grid { grid-template-columns: 1fr; }
+  .status-tile {
+    background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .status-tile-label { font-size: 0.74em; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; }
+
+  /* Money / Refund Rows */
+  .money-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    padding: 4px 0; font-size: 0.92em; flex-wrap: wrap;
+  }
+  .phone.font150 .money-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .money-val { font-weight: 700; }
+  .money-val.ok { color: var(--success-fg); }
+  .money-val.warn { color: var(--warning-fg); }
+  .money-val.err { color: var(--error-fg); }
+  .money-val.info { color: var(--info-fg); }
+
+  /* Skeleton */
+  .skel { height: 16px; border-radius: 6px; background: var(--neutral-bg); opacity: .7; }
+  .skel.lg { height: 24px; width: 65%; }
+  .skel.card-sk { height: 96px; border-radius: 12px; }
+
+  /* Modal inside phone */
+  .modal-overlay {
+    position: absolute; inset: 0; z-index: 25; background: rgba(15,23,42,.66);
+    display: none; align-items: flex-end; justify-content: center; padding: 10px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-height: 94%; overflow-y: auto; background: var(--bg-surface);
+    border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 14px 36px rgba(0,0,0,.3);
+  }
+
+  /* Overview Flow & State Matrix */
+  .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .flow-lane { display: flex; flex-direction: column; gap: 10px; }
+  .flow-node {
+    background: var(--bg-subtle); border: 1.5px solid var(--primary); border-radius: 10px;
+    padding: 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+  }
+  .flow-node:hover { background: var(--primary-container); }
+  .flow-node.staff { border-color: var(--warning-fg); }
+  .flow-arrow { text-align: center; font-weight: 700; color: var(--text-tertiary); font-size: 14px; }
+  .matrix-wrap { overflow-x: auto; }
+  table.matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.matrix th, table.matrix td {
+    border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top;
+  }
+  table.matrix th { background: var(--bg-subtle); font-weight: 700; color: var(--text-primary); }
+
+  .variant-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .var-btn {
+    min-height: 48px; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-primary); cursor: pointer;
+  }
+  .var-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+  .step-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 0.8em; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; background: var(--error-bg); color: var(--error-fg);
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div>
+      <span class="hero-tag">VỀ QUÊ · PHASE 4 · CHẶNG 4.0 (UI CONTRACT &amp; WIREFRAMES)</span>
+      <h1>Đổi Chuyến, Hủy Đơn, Hủy Chuyến &amp; Hoàn Tiền Thủ Công (360 px)</h1>
+      <p>Đồng bộ 100% Design System Transit Navy <strong>#0F4C81</strong>, Light/Dark Mode, khung <code>360 px</code>, cỡ chữ <strong>150%</strong> không cắt/vỡ chữ, vùng chạm ≥ <strong>48 px</strong>, tiền nguyên <code>Long</code> VND, giờ 24h <code>Asia/Ho_Chi_Minh</code>, tách bạch hủy đơn và hoàn tiền (<code>BR09</code>) và cô lập phiên <code>AT13</code>.</p>
+    </div>
+    <div class="hero-controls">
+      <button class="ctrl-btn" id="scaleBtn" onclick="toggleFontScale()">Aa Cỡ chữ: 100%</button>
+      <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
+    </div>
+  </header>
+
+  <!-- STICKY TESTING TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <span class="toolbar-label">Màn hình:</span>
+      <button class="nav-pill-btn active" data-screen="overview" onclick="selectScreen('overview')">00 · Route &amp; State Matrix</button>
+      <button class="nav-pill-btn" data-screen="change-create" onclick="selectScreen('change-create')">01 · Tạo đề nghị (U13)</button>
+      <button class="nav-pill-btn" data-screen="change-detail" onclick="selectScreen('change-detail')">02 · Chi tiết &amp; Hoàn tiền</button>
+      <button class="nav-pill-btn" data-screen="booking-detail" onclick="selectScreen('booking-detail')">03 · BookingDetail (Cập nhật)</button>
+      <button class="nav-pill-btn" data-screen="staff-changes" onclick="selectScreen('staff-changes')">04 · Đổi/Hủy Nhà xe (N09)</button>
+      <button class="nav-pill-btn" data-screen="staff-finance" onclick="selectScreen('staff-finance')">05 · Tài chính 3 mục (N10)</button>
+      <button class="nav-pill-btn" data-screen="staff-cancel-trip" onclick="selectScreen('staff-cancel-trip')">06 · Hủy chuyến 2 bước (N01)</button>
+    </div>
+    <div class="toolbar-row hidden" id="globalStateRow">
+      <span class="toolbar-label">Trạng thái màn:</span>
+      <button class="state-btn active" data-state="normal" onclick="setGlobalState('normal')">Normal (Happy Path)</button>
+      <button class="state-btn" data-state="loading" onclick="setGlobalState('loading')">Loading</button>
+      <button class="state-btn" data-state="empty" onclick="setGlobalState('empty')">Empty</button>
+      <button class="state-btn" data-state="error" onclick="setGlobalState('error')">Error + Retry</button>
+      <button class="state-btn" data-state="offline" onclick="setGlobalState('offline')">Offline (fetchedAt)</button>
+    </div>
+  </div>
+
+  <!-- VIEW 0: ROUTE & STATE MATRIX -->
+  <section id="view-overview">
+    <div class="panel" style="margin-bottom:16px">
+      <h2>00 · Hợp đồng Route, Dọn Tab Kế Hoạch &amp; 6 Cờ <code>savedStateHandle</code> (Phase 4)</h2>
+      <p>Khớp mục <strong>§21</strong> của <code>docs/api/CONTRACT.md</code>. Dọn phạm vi tab Khách còn đúng <strong>3 tab</strong> (<strong>Tìm chuyến</strong> · <strong>Chuyến tôi</strong> · <strong>Tài khoản</strong>), gỡ <code>CustomerTab.PLANNING</code> khỏi <code>VeQueScaffold.kt</code> và <code>ROUTE_PLANNING</code> khỏi <code>AppNavHost.kt</code>. Bấm từng khối để mở khung mô phỏng tương tác <code>360px</code>.</p>
+      <div class="flow-grid">
+        <div class="flow-lane">
+          <h3>Luồng Hành khách (<code>AppNavHost.kt</code>)</h3>
+          <div class="flow-node" onclick="selectScreen('booking-detail')">
+            <strong>03 · BookingDetailScreen (Cập nhật)</strong>
+            <div><span class="route-tag">bookings/{bookingId}</span></div>
+            <span class="caption">Nút Yêu cầu đổi / hủy · Banner đề nghị đang mở · Thẻ tóm tắt Hoàn tiền · Biến thể banner nổi bật "Chuyến đã bị nhà xe hủy" (OPERATOR_CANCEL)</span>
+          </div>
+          <div class="flow-arrow">↓ Bấm Yêu cầu đổi / hủy hoặc xem đề nghị đang mở</div>
+          <div class="flow-node" onclick="selectScreen('change-create')">
+            <strong>01 · ChangeRequestCreateScreen (U13)</strong>
+            <div><span class="route-tag">bookings/{bookingId}/change/new</span></div>
+            <span class="caption">Chọn Hủy đơn / Đổi chuyến · Chính sách đổi/hủy đã chốt · Banner bắt buộc chưa mất chỗ / chưa hoàn tiền tự động · Giữ form khi lỗi · SendState.UNKNOWN</span>
+          </div>
+          <div class="flow-arrow">↓ Gửi xong → refresh_change_requests + refresh_detail + refresh_bookings</div>
+          <div class="flow-node" onclick="selectScreen('change-detail')">
+            <strong>02 · ChangeRequestDetailScreen (U13)</strong>
+            <div><span class="route-tag">bookings/{bookingId}/change</span></div>
+            <span class="caption">Lịch sử phương án (PENDING / WAITING_CUSTOMER / ACCEPTED / REJECTED / WITHDRAWN) · Đồng ý / Từ chối / Rút · Theo dõi hoàn tiền 3 chỉ số Long VND + lịch sử chi hoàn</span>
+          </div>
+        </div>
+
+        <div class="flow-lane">
+          <h3>Luồng Nhà xe (<code>StaffNavGraph.kt</code>)</h3>
+          <div class="flow-node staff" onclick="selectScreen('staff-changes')">
+            <strong>04 · StaffChangeRequestsScreen &amp; Detail + CreateProposalDialog (N09, SD13, SD14)</strong>
+            <div><span class="route-tag">staff/changes</span> <span class="route-tag">staff/changes/{changeRequestId}</span></div>
+            <span class="caption">Lọc loại CHANGE / CANCEL / OPERATOR_CANCEL &amp; trạng thái · Lập phương án phí/đơn thay thế · Chốt hủy / Chốt đổi / Từ chối chỉ bật khi canProcessChanges == true</span>
+          </div>
+          <div class="flow-arrow">↓ Chốt hủy hoặc phần dư đổi chuyến → Nghĩa vụ hoàn tiền OPEN</div>
+          <div class="flow-node staff" onclick="selectScreen('staff-finance')">
+            <strong>05 · StaffFinanceScreen nâng cấp 3 phân mục + RecordRefundDialog (N05 · N09 · N10, SD15)</strong>
+            <div><span class="route-tag">staff/finance</span></div>
+            <span class="caption">3 phân mục rõ ràng: Thu tiền (N05) · Đổi/Hủy (N09) · Hoàn tiền (N10) · Nghĩa vụ OPEN/CLOSED/VOID · Ghi nhận chi hoàn chỉ bật khi canRefund == true</span>
+          </div>
+          <div class="flow-arrow">↓ Sự cố đột xuất từ nhà xe → Hủy chuyến nguyên tử</div>
+          <div class="flow-node staff" onclick="selectScreen('staff-cancel-trip')">
+            <strong>06 · StaffTripDetailScreen + Hộp thoại Hủy chuyến 2 bước (N01, SD16)</strong>
+            <div><span class="route-tag">staff/trips/{tripId}</span></div>
+            <span class="caption">Chỉ bật khi canManageTrips == true · Bước 1 cảnh báo confirmedSeats &amp; nghĩa vụ hoàn tiền · Bước 2 lý do bắt buộc 5..300 ký tự + xác nhận cuối</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <h2>6 Cờ <code>savedStateHandle</code>, Phân quyền &amp; Bất biến bắt buộc (AT11, AT12, AT13, BR09)</h2>
+      <ul>
+        <li><strong>6 cờ <code>savedStateHandle</code> Phase 4 (§21.1):</strong> <code>refresh_change_requests</code>, <code>refresh_staff_changes</code>, <code>refresh_staff_refunds</code>, <code>refresh_staff_trips</code>, <code>refresh_staff_trip_detail</code>, <code>refresh_bookings</code> *(kết hợp <code>refresh_detail</code> sẵn có trên <code>BookingDetailScreen</code> khi quay về từ <code>change/new</code> hoặc <code>change</code>)*. Đọc cờ → đặt lại <code>false</code> → gọi <code>reload()</code> kèm kiểm tra <code>SessionStamp</code>.</li>
+        <li><strong>3 cờ quyền <code>operator_staff</code> độc lập:</strong> <code>canProcessChanges</code> (N09: lập phương án, chốt hủy, chốt đổi, từ chối), <code>canRefund</code> (N10: ghi nhận chi hoàn thủ công), <code>canManageTrips</code> (N01: hủy chuyến 2 bước).</li>
+        <li><strong>Tách bạch 4 trạng thái &amp; hoàn tiền (<code>BR01</code>, <code>BR02</code>, <code>BR09</code>):</strong> Cấm dùng nhãn <em>"Thành công"</em> đứng độc lập. Tách riêng <strong>Số phải hoàn</strong> (<code>authorizedVnd</code>), <strong>Đã hoàn thực tế</strong> (<code>refundedVnd</code>), <strong>Còn phải hoàn</strong> (<code>refundRemainingVnd</code>) kiểu <code>Long</code> VND nguyên. Hủy đơn không bao giờ tự tạo giao dịch chi hoàn.</li>
+        <li><strong>Ngôn ngữ người dùng cuối:</strong> Mọi nội dung hiển thị trong khung điện thoại <code>360px</code> dùng tiếng Việt tự nhiên, <strong>không</strong> lộ tên biến/enum kỹ thuật; tên kỹ thuật chỉ đặt ở bảng đặc tả và khung Inspector cho Dev A/B.</li>
+        <li><strong>Cô lập phiên (<code>AT13</code>):</strong> Mọi ViewModel Phase 4 gắn <code>SessionStamp(ownerAuthSubject, sessionGeneration)</code>; khi đăng xuất hoặc đổi tài khoản phải xóa sạch state RAM (dialog đang mở, lý do nhập dở, danh sách đề nghị, nghĩa vụ hoàn tiền) và loại bỏ phản hồi mạng đến muộn từ phiên cũ.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>State Matrix — Phase 4 (360 px · Font 150% · Touch ≥ 48 px)</h2>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Màn hình / Route</th>
+              <th>Normal (Happy Path)</th>
+              <th>Loading</th>
+              <th>Empty</th>
+              <th>Error + Retry</th>
+              <th>Offline (<code>fetchedAt</code>)</th>
+              <th>Ràng buộc đặc thù</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>01 · ChangeRequestCreateScreen</strong><br><code>bookings/{bookingId}/change/new</code></td>
+              <td>Chọn Hủy đơn / Đổi chuyến, xem chính sách đổi/hủy đã chốt, banner cảnh báo bắt buộc, nhập lý do (5..500) + ghi chú chuyến muốn đổi.</td>
+              <td>Skeleton tải chi tiết đơn / khóa nút gửi chống bấm lặp.</td>
+              <td>Đơn không ở trạng thái đủ điều kiện tạo đề nghị hoặc đã có đề nghị đang mở.</td>
+              <td>Giữ nguyên loại đề nghị, lý do và ghi chú đã nhập; hiển thị lỗi theo trường + nút thử lại.</td>
+              <td>Banner ngoại tuyến kèm thời điểm cập nhật; khóa nút gửi đề nghị.</td>
+              <td>Banner bắt buộc: <em>"Gửi đề nghị chưa làm mất chỗ hiện tại và chưa hoàn tiền tự động"</em>; xử lý <code>SendState.UNKNOWN</code> (<code>CREATE_CHANGE_REQUEST</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>02 · ChangeRequestDetailScreen</strong><br><code>bookings/{bookingId}/change</code></td>
+              <td>Lịch sử phương án theo phiên bản (đủ 5 trạng thái), 3 nút Đồng ý / Từ chối / Rút (≥ 48px), thẻ Theo dõi hoàn tiền 3 chỉ số + lịch sử chi hoàn.</td>
+              <td>Skeleton lịch sử phương án &amp; thẻ hoàn tiền.</td>
+              <td>Chưa có đề nghị đổi/hủy nào cho đơn này + nút tạo đề nghị mới.</td>
+              <td>Banner lỗi + nút thử lại; giữ dữ liệu cache nếu có.</td>
+              <td>Banner ngoại tuyến kèm thời điểm cập nhật; khóa nút phản hồi phương án.</td>
+              <td>Tách riêng <code>authorizedVnd</code> / <code>refundedVnd</code> / <code>refundRemainingVnd</code> và trạng thái <code>OPEN</code> / <code>CLOSED</code> / <code>VOID</code>; xử lý <code>SendState.UNKNOWN</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>03 · BookingDetailScreen (Cập nhật)</strong><br><code>bookings/{bookingId}</code></td>
+              <td>Nút Yêu cầu đổi / hủy, banner đề nghị đang mở dẫn sang <code>change</code>, thẻ tóm tắt hoàn tiền, hoặc banner nổi bật <em>"Chuyến đã bị nhà xe hủy"</em>.</td>
+              <td>Skeleton thẻ vé, trạng thái đề nghị và sổ tiền.</td>
+              <td>Đơn chưa có đề nghị đổi/hủy và chưa phát sinh hoàn tiền.</td>
+              <td>Banner lỗi tải + nút thử lại; giữ bản cache.</td>
+              <td>Banner ngoại tuyến kèm thời điểm cập nhật; khóa thao tác ghi.</td>
+              <td>Thanh điều hướng khách chỉ còn 3 tab (đã gỡ <code>Kế hoạch</code>); giữ nguyên tương thích Phase 2–3.</td>
+            </tr>
+            <tr>
+              <td><strong>04 · StaffChangeRequests &amp; Detail + CreateProposalDialog</strong><br><code>staff/changes</code><br><code>staff/changes/{changeRequestId}</code></td>
+              <td>Lọc theo loại (<code>CHANGE</code>/<code>CANCEL</code>/<code>OPERATOR_CANCEL</code>) và 5 trạng thái; lập phương án phí/đơn thay thế; chốt hủy / chốt đổi / từ chối.</td>
+              <td>Skeleton danh sách đề nghị / khóa nút thao tác khi đang xử lý.</td>
+              <td>Không có đề nghị khớp bộ lọc + nút đặt lại bộ lọc.</td>
+              <td>Hiển thị rõ lỗi 409 (chưa đồng ý phương án, đơn thay thế không hợp lệ, đổi chéo nhà xe, hết chỗ, lệch phiên bản) + giữ form dialog.</td>
+              <td>Banner ngoại tuyến kèm thời điểm cập nhật; khóa toàn bộ nút xử lý.</td>
+              <td>Các nút hành động chỉ bật khi <code>canProcessChanges == true</code>; minh họa công thức <code>MIN(transferable, MAX(new_due - new_net_funds, 0))</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>05 · StaffFinanceScreen (3 phân mục) + RecordRefundDialog</strong><br><code>staff/finance</code></td>
+              <td>3 phân mục rõ ràng: Thu tiền (N05) · Đổi/Hủy (N09) · Hoàn tiền (N10). Danh sách nghĩa vụ hoàn <code>OPEN</code>/<code>CLOSED</code>/<code>VOID</code> + mở dialog ghi chi hoàn.</td>
+              <td>Skeleton danh sách nghĩa vụ hoàn tiền / khóa nút lưu khi đang gửi.</td>
+              <td>Không có nghĩa vụ hoàn tiền theo bộ lọc + nút đặt lại.</td>
+              <td>Giữ nguyên dữ liệu dialog khi 409 vượt số còn phải hoàn, trùng mã tham chiếu hoàn tiền hoặc thiếu số dư phiếu thu.</td>
+              <td>Banner ngoại tuyến kèm thời điểm cập nhật; khóa nút ghi nhận chi hoàn.</td>
+              <td>Nút ghi chi hoàn chỉ bật khi <code>canRefund == true</code>; hỗ trợ đối soát <code>SendState.UNKNOWN</code> (<code>RECORD_REFUND_PAYMENT</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>06 · Hộp thoại Hủy chuyến 2 bước</strong><br><code>staff/trips/{tripId}</code></td>
+              <td>Nút Hủy chuyến trên chi tiết chuyến → Bước 1 cảnh báo số chỗ đã xác nhận &amp; nghĩa vụ hoàn tiền → Bước 2 nhập lý do 5..300 ký tự + xác nhận cuối.</td>
+              <td>Skeleton tải chi tiết chuyến / khóa nút xác nhận khi đang gửi lệnh hủy.</td>
+              <td>Chuyến đã khởi hành, hoàn tất hoặc đã hủy trước đó → không cho mở hộp thoại.</td>
+              <td>Giữ nguyên lý do đã nhập khi lỗi validation 5..300 ký tự, lỗi lệch phiên bản hoặc lỗi mạng.</td>
+              <td>Banner ngoại tuyến kèm thời điểm cập nhật; khóa nút Hủy chuyến.</td>
+              <td>Chỉ bật khi <code>canManageTrips == true</code>; xử lý <code>SendState.UNKNOWN</code> (<code>CANCEL_TRIP</code>) bằng nút kiểm tra kết quả.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE PHONE WORKSPACE -->
+  <section id="view-phone" class="workspace hidden">
+    <div class="phone-col">
+      <div class="phone" id="phoneFrame">
+        <div class="statusbar">
+          <span>19:35</span>
+          <span id="statusNet">Wi-Fi · 86%</span>
+        </div>
+        <div class="appbar" id="phoneAppBar"></div>
+        <div class="screen-body" id="phoneBody"></div>
+        <div class="botnav hidden" id="phoneBotNav"></div>
+        <div class="modal-overlay" id="phoneModal" onclick="if(event.target===this) closeModal()">
+          <div class="modal-sheet" id="phoneModalContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inspector-col">
+      <div class="panel" id="inspectorVariants"></div>
+      <div class="panel" id="inspectorChecklist"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ================= STATE =================
+const app = {
+  screen: 'overview',
+  globalState: 'normal', // normal | loading | empty | error | offline
+  font150: false,
+  dark: false,
+
+  // 01: ChangeRequestCreateScreen (U13)
+  crKind: 'CANCEL', // CANCEL | CHANGE
+  crReason: 'Gia đình thay đổi lịch nghỉ Tết, xin hủy đơn để sắp xếp lại.',
+  crDesiredTripNote: 'Mong muốn đổi sang chuyến sáng 03/02/2027 cùng nhà xe.',
+  crSendState: 'NOT_SENT', // NOT_SENT | SENDING | UNKNOWN
+
+  // 02: ChangeRequestDetailScreen (U13)
+  cdStatus: 'WAITING_CUSTOMER', // PENDING | WAITING_CUSTOMER | ACCEPTED | REJECTED | WITHDRAWN
+  cdRefundStatus: 'OPEN', // OPEN | CLOSED | VOID
+  cdSendState: 'NOT_SENT', // NOT_SENT | UNKNOWN
+
+  // 03: BookingDetailScreen updated
+  bdVariant: 'open_request', // open_request | refund_tracking | operator_cancel | eligible_clean
+
+  // 04: StaffChangeRequests & Detail (N09)
+  scView: 'detail', // list | detail
+  scFilterKind: 'ALL', // ALL | CHANGE | CANCEL | OPERATOR_CANCEL
+  scFilterStatus: 'ALL', // ALL | PENDING | WAITING_CUSTOMER | ACCEPTED | REJECTED | WITHDRAWN
+  scDetailKind: 'CHANGE', // CANCEL | CHANGE | OPERATOR_CANCEL
+  scCanProcess: true,
+  scErrorMode: 'NONE', // NONE | PROPOSAL_NOT_ACCEPTED | REPLACEMENT_INVALID | CROSS_OPERATOR | INSUFFICIENT_CAPACITY | UNKNOWN
+  scPropFee: '100000',
+  scPropTerms: 'Giữ phí đổi 100.000 đ theo chính sách đã công bố, chuyển phần tiền hợp lệ sang đơn thay thế.',
+  scPropNewDue: 1000000,
+  scPropNewNet: 600000,
+  scPropOldNet: 1000000,
+
+  // 05: StaffFinanceScreen 3 sections + RecordRefundDialog (N05, N09, N10)
+  sfTab: 'refunds', // receipts | changes | refunds
+  sfCanRefund: true,
+  sfRefundFilter: 'ALL', // ALL | OPEN | CLOSED | VOID
+  sfErrorMode: 'NONE', // NONE | EXCEEDS | DUPLICATE_REF | INSUFFICIENT_BALANCE | UNKNOWN
+  sfRefAmount: '300000',
+  sfRefMethod: 'BANK_TRANSFER',
+  sfRefText: 'VCB HOAN TIEN 231226 001',
+  sfRefRecipient: 'Nguyễn Thị Hương',
+  sfRefAccount: '1234567890',
+  sfRefPaidAt: '23/12/2026 19:20',
+
+  // 06: StaffTripDetailScreen + 2-Step Cancel Trip Dialog (N01, SD16)
+  ctCanManage: true,
+  ctStep: 'closed', // closed | step1 | step2
+  ctReason: 'Xe gặp sự cố kỹ thuật đột xuất, nhà xe chủ động hủy chuyến để bảo đảm an toàn.',
+  ctScenario: 'ready', // ready | err_version | err_not_cancellable | unknown
+  ctConfirmedSeats: 12,
+};
+
+function formatVnd(num) {
+  if (num === null || num === undefined || num === '' || Number.isNaN(Number(num))) return 'Chưa xác định';
+  const n = Math.trunc(Number(num));
+  const neg = n < 0;
+  const s = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (neg ? '-' : '') + s + ' đ';
+}
+
+function escapeHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function offlineBannerHtml() {
+  return `<div class="banner bn-warning">📶 <span><strong>Đang ngoại tuyến ·</strong> Dữ liệu cập nhật lúc 19:20, 23/12/2026. Thông tin có thể đã thay đổi; thao tác gửi dữ liệu đang tạm khóa.</span></div>`;
+}
+
+function at13NoteHtml() {
+  return `<li><strong>Cô lập phiên (AT13):</strong> Gắn <code>SessionStamp(ownerAuthSubject, sessionGeneration)</code>; khi đăng xuất hoặc đổi tài khoản, xóa sạch state RAM (dialog, form nhập dở, danh sách đề nghị, nghĩa vụ hoàn tiền) và hủy tác vụ async cũ.</li>`;
+}
+
+function customerBotNavHtml(active) {
+  return `
+    <button class="nav-item ${active==='trips'?'active':''}" onclick="selectScreen('overview')"><span class="nav-pill">⌕</span><span>Tìm chuyến</span></button>
+    <button class="nav-item ${active==='bookings'?'active':''}" onclick="selectScreen('booking-detail')"><span class="nav-pill">▤</span><span>Chuyến tôi</span></button>
+    <button class="nav-item ${active==='account'?'active':''}" onclick="selectScreen('overview')"><span class="nav-pill">◉</span><span>Tài khoản</span></button>
+  `;
+}
+
+function staffBotNavHtml(active) {
+  return `
+    <button class="nav-item ${active==='trips'?'active':''}" onclick="selectScreen('staff-cancel-trip')"><span class="nav-pill">🚌</span><span>Chuyến xe</span></button>
+    <button class="nav-item ${active==='requests'?'active':''}" onclick="selectScreen('staff-changes')"><span class="nav-pill">📋</span><span>Yêu cầu</span></button>
+    <button class="nav-item ${active==='finance'?'active':''}" onclick="selectScreen('staff-finance')"><span class="nav-pill">₫</span><span>Tài chính</span></button>
+    <button class="nav-item ${active==='account'?'active':''}" onclick="selectScreen('overview')"><span class="nav-pill">◉</span><span>Tài khoản</span></button>
+  `;
+}
+
+function changeStatusLabel(st) {
+  if (st === 'PENDING') return ['Chờ nhà xe xử lý', 'b-warning'];
+  if (st === 'WAITING_CUSTOMER') return ['Chờ bạn phản hồi', 'b-info'];
+  if (st === 'ACCEPTED') return ['Đã chốt xử lý', 'b-success'];
+  if (st === 'REJECTED') return ['Nhà xe đã từ chối', 'b-error'];
+  return ['Bạn đã rút đề nghị', 'b-neutral'];
+}
+
+function staffChangeStatusLabel(st) {
+  if (st === 'PENDING') return ['Chờ lập phương án', 'b-warning'];
+  if (st === 'WAITING_CUSTOMER') return ['Chờ khách phản hồi', 'b-info'];
+  if (st === 'ACCEPTED') return ['Đã chốt xử lý', 'b-success'];
+  if (st === 'REJECTED') return ['Đã từ chối', 'b-error'];
+  return ['Khách đã rút', 'b-neutral'];
+}
+
+function changeKindLabel(k) {
+  if (k === 'CHANGE') return 'Đổi chuyến';
+  if (k === 'CANCEL') return 'Hủy đơn';
+  return 'Nhà xe hủy chuyến';
+}
+
+function refundStatusLabel(st) {
+  if (st === 'OPEN') return ['Đang mở · Chờ hoàn', 'b-warning'];
+  if (st === 'CLOSED') return ['Đã hoàn đủ', 'b-success'];
+  return ['Đã hủy nghĩa vụ', 'b-neutral'];
+}
+
+// ================= CONTROLS =================
+function toggleFontScale() {
+  app.font150 = !app.font150;
+  document.getElementById('phoneFrame').classList.toggle('font150', app.font150);
+  const btn = document.getElementById('scaleBtn');
+  btn.classList.toggle('active', app.font150);
+  btn.textContent = app.font150 ? 'Aa Cỡ chữ: 150%' : 'Aa Cỡ chữ: 100%';
+}
+
+function toggleTheme() {
+  app.dark = !app.dark;
+  document.documentElement.setAttribute('data-theme', app.dark ? 'dark' : '');
+  const btn = document.getElementById('themeBtn');
+  btn.classList.toggle('active', app.dark);
+  btn.textContent = app.dark ? '☀ Light Mode' : '🌙 Dark Mode';
+}
+
+function selectScreen(id) {
+  app.screen = id;
+  app.ctStep = 'closed';
+  closeModal();
+  document.querySelectorAll('.nav-pill-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === id));
+  const isOverview = id === 'overview';
+  document.getElementById('view-overview').classList.toggle('hidden', !isOverview);
+  document.getElementById('view-phone').classList.toggle('hidden', isOverview);
+  document.getElementById('globalStateRow').classList.toggle('hidden', isOverview);
+  if (!isOverview) render();
+}
+
+function setGlobalState(st) {
+  app.globalState = st;
+  closeModal();
+  document.querySelectorAll('.state-btn').forEach(b => b.classList.toggle('active', b.dataset.state === st));
+  render();
+}
+
+function openModal(html) {
+  document.getElementById('phoneModalContent').innerHTML = html;
+  document.getElementById('phoneModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('phoneModal').classList.remove('open');
+}
+
+function render() {
+  const activeEl = document.activeElement;
+  const activeId = activeEl && activeEl.id ? activeEl.id : null;
+  const selStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+
+  document.getElementById('statusNet').textContent = app.globalState === 'offline' ? 'Ngoại tuyến' : 'Wi-Fi · 86%';
+  const appBar = document.getElementById('phoneAppBar');
+  const body = document.getElementById('phoneBody');
+  const botNav = document.getElementById('phoneBotNav');
+  const variants = document.getElementById('inspectorVariants');
+  const checklist = document.getElementById('inspectorChecklist');
+
+  botNav.classList.add('hidden');
+  botNav.classList.remove('cols-3');
+  botNav.innerHTML = '';
+
+  if (app.screen === 'change-create') renderChangeCreate(appBar, body, variants, checklist);
+  else if (app.screen === 'change-detail') renderChangeDetail(appBar, body, variants, checklist);
+  else if (app.screen === 'booking-detail') renderBookingDetail(appBar, body, botNav, variants, checklist);
+  else if (app.screen === 'staff-changes') renderStaffChanges(appBar, body, botNav, variants, checklist);
+  else if (app.screen === 'staff-finance') renderStaffFinance(appBar, body, botNav, variants, checklist);
+  else if (app.screen === 'staff-cancel-trip') renderStaffCancelTrip(appBar, body, botNav, variants, checklist);
+
+  if (activeId) {
+    const restored = document.getElementById(activeId);
+    if (restored) {
+      restored.focus();
+      if (selStart !== null && typeof restored.setSelectionRange === 'function') {
+        restored.setSelectionRange(selStart, selStart);
+      }
+    }
+  }
+}
+
+// ================= 01. CHANGE REQUEST CREATE SCREEN (U13) =================
+function renderChangeCreate(appBar, body, variants, checklist) {
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="selectScreen('booking-detail')">‹</button>
+    <span class="appbar-title">Yêu cầu đổi / hủy đơn</span>
+  `;
+
+  variants.innerHTML = `
+    <h3>01 · Biến thể ChangeRequestCreateScreen (U13)</h3>
+    <div><span class="route-tag">bookings/{bookingId}/change/new</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.crKind==='CANCEL'?'active':''}" onclick="app.crKind='CANCEL';render()">Loại: Hủy đơn (CANCEL)</button>
+      <button class="var-btn ${app.crKind==='CHANGE'?'active':''}" onclick="app.crKind='CHANGE';render()">Loại: Đổi chuyến (CHANGE)</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.crSendState==='NOT_SENT'?'active':''}" onclick="app.crSendState='NOT_SENT';render()">Sẵn sàng gửi</button>
+      <button class="var-btn ${app.crSendState==='SENDING'?'active':''}" onclick="app.crSendState='SENDING';render()">Đang gửi (khóa bấm lặp)</button>
+      <button class="var-btn ${app.crSendState==='UNKNOWN'?'active':''}" onclick="app.crSendState='UNKNOWN';render()">SendState.UNKNOWN (CREATE_CHANGE_REQUEST)</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (U13, BR09, EX03)</h3>
+    <ul>
+      <li>Đọc trực tiếp chính sách đổi/hủy đã chốt từ <code>BookingDetailDto.trip.changeCancelRules</code> (không cần gọi thêm API).</li>
+      <li>Banner cảnh báo bắt buộc: <strong>"Gửi đề nghị chưa làm mất chỗ hiện tại và chưa hoàn tiền tự động"</strong>.</li>
+      <li>Chỉ cho chọn <code>CANCEL</code> hoặc <code>CHANGE</code> (chặn <code>OPERATOR_CANCEL</code> từ phía khách); lý do bắt buộc <code>5..500</code> ký tự sau trim.</li>
+      <li>Khi lỗi validation hoặc lỗi mạng (<code>Error + Retry</code>): <strong>giữ nguyên</strong> loại đề nghị, lý do và ghi chú chuyến muốn đổi đã nhập.</li>
+      <li><code>SendState.UNKNOWN</code> giữ nguyên <code>Idempotency-Key</code> và cung cấp nút kiểm tra lại kết quả; gửi xong đặt <code>refresh_change_requests = true</code>, <code>refresh_detail = true</code>, <code>refresh_bookings = true</code>.</li>
+      ${at13NoteHtml()}
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `
+      <div class="card"><div class="skel lg"></div><div class="skel"></div><div class="skel"></div></div>
+      <div class="skel card-sk"></div>
+      <button class="btn btn-primary" disabled>⏳ Đang tải thông tin đơn…</button>
+    `;
+    return;
+  }
+
+  if (app.globalState === 'empty') {
+    body.innerHTML = `
+      <div class="card-subtle" style="text-align:center;padding:24px 14px">
+        <div style="font-size:28px">📄</div>
+        <strong>Đơn hiện không thể tạo đề nghị mới</strong>
+        <p class="caption">Đơn này đã có một đề nghị đổi hoặc hủy đang mở, hoặc chưa ở trạng thái chờ xác nhận / đã xác nhận chỗ.</p>
+        <button class="btn btn-outline" onclick="selectScreen('change-detail')">Xem đề nghị đang mở</button>
+      </div>
+    `;
+    return;
+  }
+
+  const isOffline = app.globalState === 'offline';
+  const reasonTrim = app.crReason.trim();
+  const reasonInvalid = app.globalState === 'error' || reasonTrim.length < 5 || reasonTrim.length > 500;
+
+  let sendBanner = '';
+  if (app.crSendState === 'SENDING') {
+    sendBanner = `<div class="banner bn-info">⏳ <span><strong>Đang gửi đề nghị lên nhà xe…</strong> Vui lòng chờ trong giây lát, không bấm gửi lại.</span></div>`;
+  } else if (app.crSendState === 'UNKNOWN') {
+    sendBanner = `
+      <div class="banner bn-warning" style="flex-direction:column">
+        <div>⚠ <strong>Chưa xác định kết quả gửi.</strong> Kết nối bị gián đoạn sau khi gửi — nhà xe có thể đã nhận được đề nghị của bạn. Không tạo đề nghị mới để tránh trùng lặp.</div>
+        <button class="btn btn-outline" onclick="openCrReconcileModal()">↻ Kiểm tra lại kết quả gửi</button>
+      </div>`;
+  }
+
+  body.innerHTML = `
+    ${isOffline ? offlineBannerHtml() : ''}
+    ${sendBanner}
+
+    <div class="banner bn-warning">
+      ⚠ <span><strong>Gửi đề nghị chưa làm mất chỗ hiện tại và chưa hoàn tiền tự động.</strong> Nhà xe sẽ xem xét và gửi phương án cụ thể để bạn đồng ý trước khi chốt.</span>
+    </div>
+
+    <div class="card">
+      <div class="row-between stack-150">
+        <strong>Đơn VQ-20270202-A1B2C3</strong>
+        <span class="badge b-success">Đã xác nhận chỗ</span>
+      </div>
+      <div class="caption">TP.HCM → Nghệ An · 08:00, 02/02/2027 · 2 chỗ · Đã nhận thực ${formatVnd(400000)}</div>
+      <div class="divider"></div>
+      <div class="section-kicker">Chính sách đổi / hủy đã chốt theo đơn</div>
+      <div class="card-subtle">
+        <div style="font-size:0.88em">• Báo trước 48 giờ so với giờ khởi hành: hỗ trợ đổi chuyến cùng nhà xe (phí đổi dự kiến ${formatVnd(50000)}) hoặc hủy đơn giữ phí ${formatVnd(100000)}.</div>
+        <div style="font-size:0.88em">• Tiền hoàn (nếu có) được nhà xe thực hiện thủ công sau khi hai bên chốt phương án.</div>
+      </div>
+    </div>
+
+    ${app.globalState === 'error' ? `
+      <div class="banner bn-error" style="flex-direction:column">
+        <div>⚠ <strong>Chưa thể gửi đề nghị:</strong> Kết nối máy chủ thất bại hoặc lý do chưa đạt độ dài quy định. Toàn bộ nội dung bạn đã nhập vẫn được giữ nguyên bên dưới.</div>
+        <button class="btn btn-outline" onclick="setGlobalState('normal')">↻ Thử gửi lại</button>
+      </div>` : ''}
+
+    <div class="card">
+      <div class="section-kicker">1. Chọn loại đề nghị</div>
+      <label class="check-row ${app.crKind==='CANCEL'?'selected':''}">
+        <input type="radio" name="crKind" ${app.crKind==='CANCEL'?'checked':''} onchange="app.crKind='CANCEL';render()">
+        <div>
+          <div style="font-weight:700">Hủy đơn</div>
+          <div class="caption">Đề nghị hủy chỗ hiện tại và nhận báo mức phí giữ lại / hoàn tiền dự kiến.</div>
+        </div>
+      </label>
+      <label class="check-row ${app.crKind==='CHANGE'?'selected':''}">
+        <input type="radio" name="crKind" ${app.crKind==='CHANGE'?'checked':''} onchange="app.crKind='CHANGE';render()">
+        <div>
+          <div style="font-weight:700">Đổi chuyến</div>
+          <div class="caption">Đề nghị chuyển sang chuyến khác cùng nhà xe; chỉ đổi sau khi bạn đồng ý phương án mới.</div>
+        </div>
+      </label>
+
+      <div class="field">
+        <label for="crReasonInput">2. Lý do đề nghị (bắt buộc 5–500 ký tự)</label>
+        <textarea id="crReasonInput" class="textarea-el ${reasonInvalid?'error':''}" maxlength="500" oninput="app.crReason=this.value;render()" placeholder="Nhập lý do bạn cần đổi chuyến hoặc hủy đơn...">${escapeHtml(app.crReason)}</textarea>
+        <span class="helper ${reasonInvalid?'err':''}">${reasonInvalid ? 'Vui lòng nhập lý do từ 5 đến 500 ký tự.' : `Đã nhập ${reasonTrim.length}/500 ký tự.`}</span>
+      </div>
+
+      ${app.crKind === 'CHANGE' ? `
+        <div class="field">
+          <label for="crDesiredInput">3. Ghi chú chuyến muốn đổi (tùy chọn, cùng nhà xe)</label>
+          <input id="crDesiredInput" class="input-el" value="${escapeHtml(app.crDesiredTripNote)}" oninput="app.crDesiredTripNote=this.value" placeholder="Ví dụ: Chuyến sáng 03/02/2027 cùng nhà xe">
+          <span class="helper">Chỉ áp dụng đổi sang chuyến khác trong cùng nhà xe đang phục vụ đơn này.</span>
+        </div>
+      ` : ''}
+
+      <button class="btn btn-primary" ${(isOffline || app.crSendState!=='NOT_SENT' || reasonTrim.length < 5) ? 'disabled' : ''} onclick="openCrSubmittedModal()">
+        ${app.crSendState==='SENDING' ? '⏳ Đang gửi đề nghị…' : (app.crKind==='CANCEL' ? 'Gửi đề nghị hủy đơn' : 'Gửi đề nghị đổi chuyến')}
+      </button>
+    </div>
+  `;
+}
+
+function openCrSubmittedModal() {
+  openModal(`
+    <h3>Đã ghi nhận đề nghị</h3>
+    <div class="banner bn-info">ℹ <span>Đề nghị của bạn đã chuyển sang trạng thái <strong>Chờ nhà xe xử lý</strong>. Chỗ hiện tại vẫn được giữ nguyên cho tới khi bạn đồng ý phương án của nhà xe.</span></div>
+    <button class="btn btn-primary" onclick="closeModal();app.cdStatus='PENDING';selectScreen('change-detail')">Xem theo dõi đề nghị</button>
+  `);
+}
+
+function openCrReconcileModal() {
+  openModal(`
+    <h3>Kết quả kiểm tra lại thao tác</h3>
+    <div class="banner bn-success">✓ <span>Nhà xe đã nhận được đề nghị trước đó. Hệ thống không tạo thêm đề nghị trùng lặp.</span></div>
+    <button class="btn btn-primary" onclick="closeModal();app.crSendState='NOT_SENT';app.cdStatus='PENDING';selectScreen('change-detail')">Mở chi tiết đề nghị</button>
+  `);
+}
+
+// ================= 02. CHANGE REQUEST DETAIL SCREEN (U13) =================
+function renderChangeDetail(appBar, body, variants, checklist) {
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="selectScreen('booking-detail')">‹</button>
+    <span class="appbar-title">Theo dõi đổi / hủy &amp; hoàn tiền</span>
+  `;
+
+  variants.innerHTML = `
+    <h3>02 · Biến thể ChangeRequestDetailScreen (U13)</h3>
+    <div><span class="route-tag">bookings/{bookingId}/change</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.cdStatus==='PENDING'?'active':''}" onclick="app.cdStatus='PENDING';render()">PENDING</button>
+      <button class="var-btn ${app.cdStatus==='WAITING_CUSTOMER'?'active':''}" onclick="app.cdStatus='WAITING_CUSTOMER';render()">WAITING_CUSTOMER</button>
+      <button class="var-btn ${app.cdStatus==='ACCEPTED'?'active':''}" onclick="app.cdStatus='ACCEPTED';render()">ACCEPTED</button>
+      <button class="var-btn ${app.cdStatus==='REJECTED'?'active':''}" onclick="app.cdStatus='REJECTED';render()">REJECTED</button>
+      <button class="var-btn ${app.cdStatus==='WITHDRAWN'?'active':''}" onclick="app.cdStatus='WITHDRAWN';render()">WITHDRAWN</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.cdRefundStatus==='OPEN'?'active':''}" onclick="app.cdRefundStatus='OPEN';render()">Hoàn tiền: OPEN (một phần)</button>
+      <button class="var-btn ${app.cdRefundStatus==='CLOSED'?'active':''}" onclick="app.cdRefundStatus='CLOSED';render()">Hoàn tiền: CLOSED (hoàn đủ)</button>
+      <button class="var-btn ${app.cdRefundStatus==='VOID'?'active':''}" onclick="app.cdRefundStatus='VOID';render()">Hoàn tiền: VOID</button>
+      <button class="var-btn ${app.cdSendState==='UNKNOWN'?'active':''}" onclick="app.cdSendState=app.cdSendState==='UNKNOWN'?'NOT_SENT':'UNKNOWN';render()">Toggle SendState.UNKNOWN</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (U13, R05, BR09, AT11)</h3>
+    <ul>
+      <li>Hiển thị đầy đủ 5 trạng thái <code>change_requests.status</code>: <code>PENDING</code>, <code>WAITING_CUSTOMER</code>, <code>ACCEPTED</code>, <code>REJECTED</code>, <code>WITHDRAWN</code>.</li>
+      <li>Lịch sử <code>change_proposals</code> bất biến sắp mới nhất lên đầu; khi ở <code>WAITING_CUSTOMER</code> hiển thị 3 nút ≥ 48px: <strong>Đồng ý phương án</strong>, <strong>Từ chối</strong>, <strong>Rút đề nghị</strong>.</li>
+      <li>Thẻ <strong>Theo dõi hoàn tiền</strong> tách bạch 3 chỉ số <code>Long</code> VND nguyên: <strong>Số phải hoàn</strong> (<code>authorizedVnd</code>), <strong>Đã hoàn thực tế</strong> (<code>refundedVnd</code>), <strong>Còn phải hoàn</strong> (<code>refundRemainingVnd</code>) + trạng thái <code>OPEN</code> / <code>CLOSED</code> / <code>VOID</code>.</li>
+      <li>Danh sách lịch sử <code>refund_payments</code> hiển thị từng đợt chi hoàn thực tế, phương thức, mã tham chiếu và giờ VN 24h.</li>
+      ${at13NoteHtml()}
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+
+  if (app.globalState === 'empty') {
+    body.innerHTML = `
+      <div class="card-subtle" style="text-align:center;padding:24px 14px">
+        <div style="font-size:28px">🗂</div>
+        <strong>Đơn này chưa có đề nghị đổi hoặc hủy</strong>
+        <p class="caption">Nếu cần thay đổi lịch đi hoặc hủy đơn, bạn có thể gửi đề nghị mới để nhà xe xem xét.</p>
+        <button class="btn btn-primary" onclick="selectScreen('change-create')">Tạo đề nghị đổi / hủy</button>
+      </div>
+    `;
+    return;
+  }
+
+  const isOffline = app.globalState === 'offline';
+  const [stText, stCls] = changeStatusLabel(app.cdStatus);
+  const [rfText, rfCls] = refundStatusLabel(app.cdRefundStatus);
+
+  const authVnd = 300000;
+  const refundedVnd = app.cdRefundStatus === 'CLOSED' ? 300000 : (app.cdRefundStatus === 'OPEN' ? 100000 : 0);
+  const remainVnd = app.cdRefundStatus === 'VOID' ? 0 : Math.max(authVnd - refundedVnd, 0);
+
+  body.innerHTML = `
+    ${isOffline ? offlineBannerHtml() : ''}
+    ${app.globalState === 'error' ? `
+      <div class="banner bn-error" style="flex-direction:column">
+        <div>⚠ <strong>Không thể tải dữ liệu mới nhất.</strong> Vui lòng kiểm tra kết nối mạng và thử lại.</div>
+        <button class="btn btn-outline" onclick="setGlobalState('normal')">↻ Thử tải lại</button>
+      </div>` : ''}
+    ${app.cdSendState === 'UNKNOWN' ? `
+      <div class="banner bn-warning" style="flex-direction:column">
+        <div>⚠ <strong>Chưa xác định kết quả phản hồi phương án.</strong> Mất kết nối sau khi gửi — không bấm lại thao tác mới để tránh gửi trùng.</div>
+        <button class="btn btn-outline" onclick="app.cdSendState='NOT_SENT';render()">↻ Kiểm tra lại kết quả</button>
+      </div>` : ''}
+
+    <!-- Summary card -->
+    <div class="card">
+      <div class="row-between stack-150">
+        <strong>Đề nghị hủy đơn</strong>
+        <span class="badge ${stCls}">${stText}</span>
+      </div>
+      <div class="caption">Đơn VQ-20270202-A1B2C3 · Gửi lúc 18:10, 23/12/2026</div>
+      <div class="card-subtle">
+        <div class="section-kicker">Lý do bạn đã gửi</div>
+        <div style="font-size:0.9em">Gia đình thay đổi lịch nghỉ Tết, xin hủy đơn để sắp xếp lại.</div>
+      </div>
+    </div>
+
+    <!-- Proposals history -->
+    <div class="card">
+      <div class="row-between">
+        <strong>Lịch sử phương án từ nhà xe</strong>
+        <span class="caption">Mới nhất ở trên</span>
+      </div>
+
+      ${app.cdStatus === 'PENDING' ? `
+        <div class="banner bn-info">ℹ <span>Nhà xe đang xem xét đề nghị của bạn và chưa phát hành phương án mới. Chỗ hiện tại vẫn được giữ nguyên.</span></div>
+      ` : `
+        <div class="card-subtle" style="border:1.5px solid var(--primary)">
+          <div class="row-between stack-150">
+            <strong>Phương án phiên bản 2 (Mới nhất)</strong>
+            <span class="badge ${app.cdStatus==='ACCEPTED'?'b-success':(app.cdStatus==='WAITING_CUSTOMER'?'b-info':'b-neutral')}">
+              ${app.cdStatus==='ACCEPTED'?'Bạn đã đồng ý · Đã chốt':(app.cdStatus==='WAITING_CUSTOMER'?'Cần bạn xác nhận':'Hết hiệu lực')}
+            </span>
+          </div>
+          <div class="money-row"><span>Phí hủy giữ lại</span><span class="money-val">${formatVnd(100000)}</span></div>
+          <div class="money-row"><span>Tiền hoàn dự kiến</span><span class="money-val ok">${formatVnd(300000)}</span></div>
+          <div class="caption">Điều khoản: Giữ phí hủy 100.000 đ theo chính sách đã chốt, hoàn thủ công phần còn lại qua chuyển khoản ngân hàng.</div>
+          <div class="caption">Phát hành lúc 18:45, 23/12/2026</div>
+
+          ${app.cdStatus === 'WAITING_CUSTOMER' ? `
+            <div class="divider"></div>
+            <div class="btn-row">
+              <button class="btn btn-primary" ${(isOffline || app.cdSendState==='UNKNOWN')?'disabled':''} onclick="openCustomerRespondModal('ACCEPT')">Đồng ý phương án</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-outline" ${(isOffline || app.cdSendState==='UNKNOWN')?'disabled':''} onclick="openCustomerRespondModal('REJECT')">Từ chối</button>
+              <button class="btn btn-danger" ${(isOffline || app.cdSendState==='UNKNOWN')?'disabled':''} onclick="openCustomerRespondModal('WITHDRAW')">Rút đề nghị</button>
+            </div>
+          ` : ''}
+        </div>
+      `}
+
+      <div class="card-subtle">
+        <div class="row-between stack-150">
+          <strong>Phương án phiên bản 1</strong>
+          <span class="badge b-neutral">Đã thay thế</span>
+        </div>
+        <div class="money-row"><span>Phí hủy giữ lại</span><span>${formatVnd(150000)}</span></div>
+        <div class="money-row"><span>Tiền hoàn dự kiến</span><span>${formatVnd(250000)}</span></div>
+        <div class="caption">Phát hành lúc 18:20, 23/12/2026 · Khách đề nghị điều chỉnh theo mức phí trước 48 giờ.</div>
+      </div>
+    </div>
+
+    <!-- Refund tracking card -->
+    <div class="card">
+      <div class="row-between stack-150">
+        <strong>Theo dõi hoàn tiền</strong>
+        <span class="badge ${rfCls}">${rfText}</span>
+      </div>
+      <div class="caption">Trạng thái hoàn tiền tách riêng với trạng thái hủy đơn. Nhà xe thực hiện chi hoàn thủ công theo từng đợt.</div>
+      <div class="card-subtle">
+        <div class="money-row"><span>Số phải hoàn</span><span class="money-val info">${formatVnd(authVnd)}</span></div>
+        <div class="money-row"><span>Đã hoàn thực tế</span><span class="money-val ok">${formatVnd(refundedVnd)}</span></div>
+        <div class="divider"></div>
+        <div class="money-row"><span>Còn phải hoàn</span><span class="money-val ${remainVnd>0?'warn':'ok'}">${formatVnd(remainVnd)}</span></div>
+      </div>
+
+      <div class="section-kicker">Lịch sử chi hoàn thực tế</div>
+      ${refundedVnd === 0 ? `
+        <div class="caption">Chưa có đợt chi hoàn nào được ghi nhận.</div>
+      ` : `
+        <div class="card-subtle">
+          <div class="row-between stack-150">
+            <strong class="money-val ok">+ ${formatVnd(100000)}</strong>
+            <span class="badge b-info">Chuyển khoản</span>
+          </div>
+          <div class="caption">Mã tham chiếu: VCB HOAN TIEN 231226 001</div>
+          <div class="caption">Người nhận: Nguyễn Thị Hương · 1234567890</div>
+          <div class="caption">Chi hoàn lúc 19:05, 23/12/2026</div>
+        </div>
+        ${app.cdRefundStatus === 'CLOSED' ? `
+          <div class="card-subtle">
+            <div class="row-between stack-150">
+              <strong class="money-val ok">+ ${formatVnd(200000)}</strong>
+              <span class="badge b-info">Chuyển khoản</span>
+            </div>
+            <div class="caption">Mã tham chiếu: VCB HOAN TIEN 231226 002</div>
+            <div class="caption">Người nhận: Nguyễn Thị Hương · 1234567890</div>
+            <div class="caption">Chi hoàn lúc 19:25, 23/12/2026</div>
+          </div>
+        ` : ''}
+      `}
+    </div>
+  `;
+}
+
+function openCustomerRespondModal(action) {
+  const title = action === 'ACCEPT'
+    ? 'Xác nhận đồng ý phương án phiên bản 2'
+    : (action === 'REJECT' ? 'Từ chối phương án để nhà xe lập lại' : 'Rút đề nghị đổi / hủy');
+  const desc = action === 'ACCEPT'
+    ? 'Sau khi bạn đồng ý, nhà xe sẽ tiến hành bước chốt xử lý cuối cùng. Khoản hoàn tiền (nếu có) sẽ được mở để theo dõi riêng.'
+    : (action === 'REJECT' ? 'Đề nghị sẽ quay lại chờ nhà xe lập phương án phiên bản mới. Chỗ hiện tại vẫn giữ nguyên.' : 'Bạn sẽ rút đề nghị này và giữ nguyên đơn, chỗ và tiền hiện tại.');
+  openModal(`
+    <h3>${title}</h3>
+    <div class="banner ${action==='WITHDRAW'?'bn-warning':'bn-info'}">ℹ <span>${desc}</span></div>
+    <div class="field">
+      <label>Ghi chú gửi nhà xe (tùy chọn, tối đa 300 ký tự)</label>
+      <textarea class="textarea-el" maxlength="300" placeholder="Nhập ghi chú thêm nếu cần..."></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal()">Quay lại</button>
+      <button class="btn ${action==='WITHDRAW'?'btn-danger-solid':'btn-primary'}" onclick="closeModal();app.cdStatus='${action==='ACCEPT'?'ACCEPTED':(action==='REJECT'?'PENDING':'WITHDRAWN')}';render()">Xác nhận gửi</button>
+    </div>
+  `);
+}
+
+// ================= 03. BOOKING DETAIL SCREEN UPDATED =================
+function renderBookingDetail(appBar, body, botNav, variants, checklist) {
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="selectScreen('overview')">‹</button>
+    <span class="appbar-title">Chi tiết yêu cầu đặt chỗ</span>
+  `;
+  botNav.classList.remove('hidden');
+  botNav.classList.add('cols-3');
+  botNav.innerHTML = customerBotNavHtml('bookings');
+
+  variants.innerHTML = `
+    <h3>03 · Biến thể BookingDetailScreen (Cập nhật Phase 4)</h3>
+    <div><span class="route-tag">bookings/{bookingId}</span> · <span class="caption">Bottom bar khách 3 tab (đã gỡ tab Kế hoạch)</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.bdVariant==='eligible_clean'?'active':''}" onclick="app.bdVariant='eligible_clean';render()">Đơn đã xác nhận · Chưa có đề nghị</button>
+      <button class="var-btn ${app.bdVariant==='open_request'?'active':''}" onclick="app.bdVariant='open_request';render()">Có đề nghị đổi/hủy đang mở</button>
+      <button class="var-btn ${app.bdVariant==='refund_tracking'?'active':''}" onclick="app.bdVariant='refund_tracking';render()">Đã hủy đơn · Đang theo dõi hoàn tiền</button>
+      <button class="var-btn ${app.bdVariant==='operator_cancel'?'active':''}" onclick="app.bdVariant='operator_cancel';render()">Nhà xe hủy chuyến (OPERATOR_CANCEL)</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (U13, AT11, AT12, §20.4, §21.1)</h3>
+    <ul>
+      <li>Dọn phạm vi thanh điều hướng khách: chỉ còn đúng <strong>3 tab</strong> (Tìm chuyến · Chuyến tôi · Tài khoản), bỏ hoàn toàn tab <code>Kế hoạch</code>.</li>
+      <li>Sử dụng đúng 3 trường mở rộng tương thích ngược trên <code>BookingDetailDto</code>: <code>activeChangeRequest</code>, <code>refundSummary</code>, <code>tripCancellationReason</code>.</li>
+      <li>Khi đơn ở <code>WAITING_CONFIRMATION</code> hoặc <code>CONFIRMED</code> và chưa có đề nghị mở → hiển thị nút <strong>Yêu cầu đổi / hủy</strong> (≥ 48px) dẫn tới <code>bookings/{bookingId}/change/new</code>.</li>
+      <li>Khi có <code>activeChangeRequest</code> → hiển thị banner trạng thái rõ ràng kèm nút mở <code>bookings/{bookingId}/change</code>.</li>
+      <li>Biến thể <strong>"Chuyến đã bị nhà xe hủy"</strong> (<code>OPERATOR_CANCEL</code>) hiển thị banner cảnh báo đỏ nổi bật kèm lý do hủy chuyến và thẻ tóm tắt hoàn tiền 100% tách bạch.</li>
+      ${at13NoteHtml()}
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+  if (app.globalState === 'empty') {
+    body.innerHTML = `
+      <div class="card-subtle" style="text-align:center;padding:24px 14px">
+        <div style="font-size:28px">🔍</div>
+        <strong>Không tìm thấy thông tin đơn</strong>
+        <p class="caption">Đơn này không tồn tại hoặc không thuộc tài khoản hiện tại.</p>
+        <button class="btn btn-outline" onclick="setGlobalState('normal')">Tải lại</button>
+      </div>`;
+    return;
+  }
+
+  const isOffline = app.globalState === 'offline';
+  const v = app.bdVariant;
+  const isCancelled = v === 'refund_tracking' || v === 'operator_cancel';
+
+  body.innerHTML = `
+    ${isOffline ? offlineBannerHtml() : ''}
+    ${app.globalState === 'error' ? `
+      <div class="banner bn-error" style="flex-direction:column">
+        <div>⚠ <strong>Không thể cập nhật chi tiết đơn.</strong> Đang hiển thị dữ liệu gần nhất.</div>
+        <button class="btn btn-outline" onclick="setGlobalState('normal')">↻ Thử tải lại</button>
+      </div>` : ''}
+
+    ${v === 'operator_cancel' ? `
+      <div class="banner bn-error-strong" style="flex-direction:column">
+        <div><strong>⛔ Chuyến đã bị nhà xe hủy</strong></div>
+        <div>Lý do từ nhà xe: Xe gặp sự cố kỹ thuật đột xuất, nhà xe chủ động hủy chuyến để bảo đảm an toàn.</div>
+        <div>Chỗ của bạn đã được giải phóng và nghĩa vụ hoàn tiền toàn bộ khoản đã thu đã được tạo để nhà xe chi hoàn thủ công.</div>
+        <button class="btn btn-outline" onclick="app.cdStatus='PENDING';app.cdRefundStatus='OPEN';selectScreen('change-detail')">Xem theo dõi hoàn tiền</button>
+      </div>
+    ` : ''}
+
+    ${v === 'open_request' ? `
+      <div class="banner bn-info" style="flex-direction:column">
+        <div><strong>🔄 Đang có đề nghị hủy đơn · Chờ bạn phản hồi</strong></div>
+        <div>Nhà xe đã gửi phương án phiên bản 2. Chỗ hiện tại của bạn vẫn được giữ cho đến khi hoàn tất chốt xử lý.</div>
+        <button class="btn btn-primary" onclick="app.cdStatus='WAITING_CUSTOMER';selectScreen('change-detail')">Xem phương án &amp; phản hồi</button>
+      </div>
+    ` : ''}
+
+    ${!isCancelled ? `
+      <div class="card-ticket">
+        <div class="row-between"><strong>Vé / Chỗ đã xác nhận</strong><span class="badge b-success">Đã cấp chỗ</span></div>
+        <div class="ticket-code">CF-20270202-8K2P9Q</div>
+        <div style="font-size:0.86em">2 chỗ · TP.HCM → Nghệ An · 08:00, 02/02/2027</div>
+      </div>
+    ` : `
+      <div class="card">
+        <div class="row-between stack-150">
+          <strong>Đơn VQ-20270202-A1B2C3</strong>
+          <span class="badge b-neutral">Đã hủy đơn</span>
+        </div>
+        <div class="caption">TP.HCM → Nghệ An · 08:00, 02/02/2027 · Chỗ đã được giải phóng</div>
+      </div>
+    `}
+
+    <!-- 4 independent statuses -->
+    <div class="card">
+      <div class="section-kicker">4 trạng thái độc lập của đơn</div>
+      <div class="status-grid">
+        <div class="status-tile">
+          <span class="status-tile-label">Trạng thái chỗ</span>
+          <span class="badge ${isCancelled?'b-neutral':'b-success'}">${isCancelled?'Đã hủy đơn':'Đã xác nhận chỗ'}</span>
+        </div>
+        <div class="status-tile">
+          <span class="status-tile-label">Duyệt hành lý</span>
+          <span class="badge b-success">Đã chấp nhận đủ</span>
+        </div>
+        <div class="status-tile">
+          <span class="status-tile-label">Tài chính</span>
+          <span class="badge ${isCancelled?'b-warning':'b-info'}">${isCancelled?'Đang chờ hoàn tiền':'Đã nhận thực 400.000 đ'}</span>
+        </div>
+        <div class="status-tile">
+          <span class="status-tile-label">Đồng bộ mạng</span>
+          <span class="badge ${isOffline?'b-warning':'b-success'}">${isOffline?'Ngoại tuyến':'Đã đồng bộ'}</span>
+        </div>
+      </div>
+    </div>
+
+    ${(v === 'refund_tracking' || v === 'operator_cancel') ? `
+      <div class="card">
+        <div class="row-between stack-150">
+          <strong>Tóm tắt hoàn tiền</strong>
+          <span class="badge b-warning">Đang mở · Chờ hoàn</span>
+        </div>
+        <div class="money-row"><span>Số phải hoàn</span><span class="money-val info">${formatVnd(v==='operator_cancel'?400000:300000)}</span></div>
+        <div class="money-row"><span>Đã hoàn thực tế</span><span class="money-val ok">${formatVnd(v==='operator_cancel'?0:100000)}</span></div>
+        <div class="money-row"><span>Còn phải hoàn</span><span class="money-val warn">${formatVnd(v==='operator_cancel'?400000:200000)}</span></div>
+        <button class="btn btn-outline" onclick="app.cdStatus='ACCEPTED';app.cdRefundStatus='OPEN';selectScreen('change-detail')">Xem lịch sử chi hoàn chi tiết</button>
+      </div>
+    ` : ''}
+
+    ${v === 'eligible_clean' ? `
+      <div class="card">
+        <div class="section-kicker">Đổi chuyến hoặc hủy đơn</div>
+        <div class="caption">Bạn có thể gửi đề nghị đổi sang chuyến khác cùng nhà xe hoặc đề nghị hủy đơn theo chính sách đã chốt.</div>
+        <button class="btn btn-outline" ${isOffline?'disabled':''} onclick="selectScreen('change-create')">Yêu cầu đổi / hủy</button>
+      </div>
+    ` : ''}
+  `;
+}
+
+// ================= 04. STAFF CHANGE REQUESTS & DETAIL + CREATE PROPOSAL DIALOG (N09) =================
+function renderStaffChanges(appBar, body, botNav, variants, checklist) {
+  botNav.classList.remove('hidden');
+  botNav.innerHTML = staffBotNavHtml('requests');
+
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="${app.scView==='detail'?"app.scView='list';render()":"selectScreen('overview')"}">‹</button>
+    <span class="appbar-title">${app.scView==='list' ? 'Hàng đợi đổi / hủy' : 'Chi tiết đề nghị đổi / hủy'}</span>
+  `;
+
+  variants.innerHTML = `
+    <h3>04 · Biến thể StaffChangeRequests &amp; Detail (N09, SD13, SD14)</h3>
+    <div><span class="route-tag">staff/changes</span> <span class="route-tag">staff/changes/{changeRequestId}</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.scView==='list'?'active':''}" onclick="app.scView='list';render()">Màn danh sách (staff/changes)</button>
+      <button class="var-btn ${app.scView==='detail'?'active':''}" onclick="app.scView='detail';render()">Màn chi tiết (staff/changes/{id})</button>
+      <button class="var-btn ${app.scCanProcess?'active':''}" onclick="app.scCanProcess=true;render()">Có quyền (canProcessChanges = true)</button>
+      <button class="var-btn ${!app.scCanProcess?'active':''}" onclick="app.scCanProcess=false;render()">Thiếu quyền (canProcessChanges = false)</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.scDetailKind==='CHANGE'?'active':''}" onclick="app.scView='detail';app.scDetailKind='CHANGE';render()">Chi tiết: Đổi chuyến (CHANGE)</button>
+      <button class="var-btn ${app.scDetailKind==='CANCEL'?'active':''}" onclick="app.scView='detail';app.scDetailKind='CANCEL';render()">Chi tiết: Hủy đơn (CANCEL)</button>
+      <button class="var-btn ${app.scDetailKind==='OPERATOR_CANCEL'?'active':''}" onclick="app.scView='detail';app.scDetailKind='OPERATOR_CANCEL';render()">Chi tiết: Nhà xe hủy (OPERATOR_CANCEL)</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.scErrorMode==='NONE'?'active':''}" onclick="app.scView='detail';app.scErrorMode='NONE';render()">Không lỗi</button>
+      <button class="var-btn ${app.scErrorMode==='PROPOSAL_NOT_ACCEPTED'?'active':''}" onclick="app.scView='detail';app.scErrorMode='PROPOSAL_NOT_ACCEPTED';render()">409 PROPOSAL_NOT_ACCEPTED</button>
+      <button class="var-btn ${app.scErrorMode==='REPLACEMENT_INVALID'?'active':''}" onclick="app.scView='detail';app.scErrorMode='REPLACEMENT_INVALID';render()">409 REPLACEMENT_BOOKING_INVALID</button>
+      <button class="var-btn ${app.scErrorMode==='CROSS_OPERATOR'?'active':''}" onclick="app.scView='detail';app.scErrorMode='CROSS_OPERATOR';render()">409 CROSS_OPERATOR</button>
+      <button class="var-btn ${app.scErrorMode==='INSUFFICIENT_CAPACITY'?'active':''}" onclick="app.scView='detail';app.scErrorMode='INSUFFICIENT_CAPACITY';render()">409 INSUFFICIENT_CAPACITY</button>
+      <button class="var-btn ${app.scErrorMode==='UNKNOWN'?'active':''}" onclick="app.scView='detail';app.scErrorMode='UNKNOWN';render()">SendState.UNKNOWN</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (N09, SD13, SD14, AT11, AT12, R04)</h3>
+    <ul>
+      <li>Lọc đủ 3 loại DDL (<code>CHANGE</code> / <code>CANCEL</code> / <code>OPERATOR_CANCEL</code>) và 5 trạng thái (<code>PENDING</code> / <code>WAITING_CUSTOMER</code> / <code>ACCEPTED</code> / <code>REJECTED</code> / <code>WITHDRAWN</code>).</li>
+      <li>4 nút hành động (<strong>Lập phương án</strong>, <strong>Chốt hủy đơn</strong>, <strong>Chốt đổi chuyến</strong>, <strong>Từ chối</strong>) chỉ bật khi <code>canProcessChanges == true</code>.</li>
+      <li><code>CreateProposalDialog</code> minh họa công thức chuyển tiền theo phần còn thiếu: <code>MIN(transferable, MAX(new_due_vnd - new_net_funds_vnd, 0))</code> — phần dư lập nghĩa vụ hoàn riêng, không vừa chuyển vừa hoàn cùng một khoản tiền.</li>
+      <li><code>resolve-reschedule</code> chỉ cho chốt khi <code>kind == CHANGE &amp;&amp; status == WAITING_CUSTOMER</code> và khách đã đồng ý phương án mới nhất; thất bại ở bất kỳ bước nào sẽ rollback nguyên vẹn chỗ cũ &amp; tiền cũ.</li>
+      <li><code>resolve-cancel</code> cho <code>OPERATOR_CANCEL</code> tái sử dụng bản ghi <code>refund_obligations</code> đã tạo từ <code>cancelTrip</code>, không tạo bản ghi thứ hai.</li>
+      ${at13NoteHtml()}
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+
+  const isOffline = app.globalState === 'offline';
+
+  if (app.scView === 'list') {
+    const items = [
+      { id: 'cr1', code: 'VQ-20270202-A1B2C3', name: 'Nguyễn Thị Hương', kind: 'CHANGE', status: 'WAITING_CUSTOMER', trip: 'TẾT-01 · 02/02/2027', note: 'Khách đã đồng ý phương án v1 · Chờ chốt đổi' },
+      { id: 'cr2', code: 'VQ-20270202-D4E5F6', name: 'Trần Văn Minh', kind: 'CANCEL', status: 'PENDING', trip: 'TẾT-01 · 02/02/2027', note: 'Chờ nhà xe lập phương án phí hủy' },
+      { id: 'cr3', code: 'VQ-20270203-G7H8J9', name: 'Lê Hồng Sơn', kind: 'OPERATOR_CANCEL', status: 'PENDING', trip: 'TẾT-02 · 03/02/2027', note: 'Nhà xe hủy chuyến · Đã mở nghĩa vụ hoàn 400.000 đ' },
+    ].filter(x => (app.scFilterKind==='ALL' || x.kind===app.scFilterKind) && (app.scFilterStatus==='ALL' || x.status===app.scFilterStatus));
+
+    if (app.globalState === 'empty' || items.length === 0) {
+      body.innerHTML = `
+        ${isOffline ? offlineBannerHtml() : ''}
+        <div class="card-subtle" style="text-align:center;padding:24px 14px">
+          <div style="font-size:28px">📭</div>
+          <strong>Không có đề nghị đổi / hủy phù hợp</strong>
+          <p class="caption">Thử đặt lại bộ lọc loại đề nghị hoặc trạng thái để xem toàn bộ hàng đợi trong phạm vi chuyến của bạn.</p>
+          <button class="btn btn-outline" onclick="app.scFilterKind='ALL';app.scFilterStatus='ALL';setGlobalState('normal')">Đặt lại bộ lọc</button>
+        </div>`;
+      return;
+    }
+
+    body.innerHTML = `
+      ${isOffline ? offlineBannerHtml() : ''}
+      ${app.globalState === 'error' ? `<div class="banner bn-error" style="flex-direction:column"><div>⚠ <strong>Không tải được danh sách đề nghị.</strong></div><button class="btn btn-outline" onclick="setGlobalState('normal')">↻ Thử lại</button></div>` : ''}
+      <div class="card">
+        <div class="section-kicker">Lọc theo loại đề nghị</div>
+        <div class="chip-row">
+          ${[['ALL','Tất cả'],['CHANGE','Đổi chuyến'],['CANCEL','Hủy đơn'],['OPERATOR_CANCEL','Nhà xe hủy']].map(([k,lbl]) =>
+            `<button class="chip ${app.scFilterKind===k?'active':''}" onclick="app.scFilterKind='${k}';render()">${lbl}</button>`
+          ).join('')}
+        </div>
+        <div class="section-kicker">Lọc theo trạng thái</div>
+        <div class="chip-row">
+          ${[['ALL','Tất cả'],['PENDING','Chờ xử lý'],['WAITING_CUSTOMER','Chờ khách'],['ACCEPTED','Đã chốt'],['REJECTED','Từ chối'],['WITHDRAWN','Đã rút']].map(([k,lbl]) =>
+            `<button class="chip ${app.scFilterStatus===k?'active':''}" onclick="app.scFilterStatus='${k}';render()">${lbl}</button>`
+          ).join('')}
+        </div>
+      </div>
+      ${items.map(it => {
+        const [stTxt, stCls] = staffChangeStatusLabel(it.status);
+        return `
+          <div class="card" style="cursor:pointer" onclick="app.scDetailKind='${it.kind}';app.scView='detail';render()">
+            <div class="row-between stack-150">
+              <strong>${it.code} · ${changeKindLabel(it.kind)}</strong>
+              <span class="badge ${stCls}">${stTxt}</span>
+            </div>
+            <div class="caption">${it.name} · ${it.trip}</div>
+            <div style="font-size:0.86em">${it.note}</div>
+          </div>
+        `;
+      }).join('')}
+    `;
+    return;
+  }
+
+  // Detail view
+  if (app.globalState === 'empty') {
+    body.innerHTML = `
+      <div class="card-subtle" style="text-align:center;padding:24px 14px">
+        <div style="font-size:28px">🔒</div>
+        <strong>Không tìm thấy đề nghị hoặc ngoài phạm vi chuyến</strong>
+        <button class="btn btn-outline" onclick="app.scView='list';setGlobalState('normal')">Quay lại hàng đợi</button>
+      </div>`;
+    return;
+  }
+
+  const isChange = app.scDetailKind === 'CHANGE';
+  const isOpCancel = app.scDetailKind === 'OPERATOR_CANCEL';
+  const disableAct = !app.scCanProcess || isOffline || app.scErrorMode === 'UNKNOWN';
+
+  let alertHtml = '';
+  if (!app.scCanProcess) {
+    alertHtml = `<div class="banner bn-warning">🔒 <span><strong>Bạn không có quyền xử lý đổi / hủy.</strong> Bạn chỉ được xem thông tin chi tiết; các nút lập phương án, chốt xử lý và từ chối đang tạm khóa.</span></div>`;
+  } else if (app.scErrorMode === 'PROPOSAL_NOT_ACCEPTED') {
+    alertHtml = `<div class="banner bn-error">⚠ <strong>Chưa thể chốt xử lý:</strong> Khách chưa đồng ý phương án phiên bản mới nhất. Vui lòng chờ khách xác nhận trước khi chốt.</div>`;
+  } else if (app.scErrorMode === 'REPLACEMENT_INVALID') {
+    alertHtml = `<div class="banner bn-error">⚠ <strong>Đơn thay thế chưa đủ điều kiện:</strong> Đơn thay thế phải cùng hành khách, đang chờ xác nhận, hành lý đã chấp nhận đủ và báo giá đã được khách đồng ý.</div>`;
+  } else if (app.scErrorMode === 'CROSS_OPERATOR') {
+    alertHtml = `<div class="banner bn-error">⚠ <strong>Không hỗ trợ đổi chéo nhà xe:</strong> Đơn thay thế phải thuộc cùng nhà xe với đơn gốc.</div>`;
+  } else if (app.scErrorMode === 'INSUFFICIENT_CAPACITY') {
+    alertHtml = `<div class="banner bn-error">⚠ <strong>Chuyến mới không đủ chỗ trống:</strong> Giao dịch đổi chuyến đã hủy bỏ hoàn toàn — chỗ cũ và khoản tiền trên đơn gốc vẫn được giữ nguyên vẹn.</div>`;
+  } else if (app.scErrorMode === 'UNKNOWN') {
+    alertHtml = `<div class="banner bn-warning" style="flex-direction:column"><div>⚠ <strong>Chưa xác định kết quả thao tác.</strong> Mất kết nối sau khi gửi — kiểm tra kết quả trên máy chủ trước khi thao tác lại.</div><button class="btn btn-outline" onclick="app.scErrorMode='NONE';render()">↻ Kiểm tra lại kết quả</button></div>`;
+  } else if (app.globalState === 'error') {
+    alertHtml = `<div class="banner bn-error" style="flex-direction:column"><div>⚠ <strong>Dữ liệu đề nghị vừa thay đổi trên máy chủ.</strong> Vui lòng tải bản mới nhất trước khi xử lý.</div><button class="btn btn-outline" onclick="setGlobalState('normal')">↻ Tải bản mới nhất</button></div>`;
+  }
+
+  body.innerHTML = `
+    ${isOffline ? offlineBannerHtml() : ''}
+    ${alertHtml}
+
+    <div class="card">
+      <div class="row-between stack-150">
+        <strong>${changeKindLabel(app.scDetailKind)} · VQ-20270202-A1B2C3</strong>
+        <span class="badge ${isOpCancel?'b-error':'b-info'}">${isOpCancel?'Chờ đóng đề nghị':'Khách đã đồng ý v1'}</span>
+      </div>
+      <div class="caption">Nguyễn Thị Hương · 0912345678 · TẾT-01 (08:00, 02/02/2027) · 2 chỗ</div>
+      <div class="money-row"><span>Tổng phí hiện tại / Thực nhận</span><span>${formatVnd(1000000)} / <strong class="money-val ok">${formatVnd(1000000)}</strong></span></div>
+      ${isOpCancel ? `
+        <div class="banner bn-info">ℹ <span>Nghĩa vụ hoàn tiền <strong>${formatVnd(1000000)}</strong> đã được tạo sẵn khi hủy chuyến. Khi chốt đóng đề nghị này, hệ thống sẽ tái sử dụng nghĩa vụ hiện có và không tạo bản ghi trùng.</span></div>
+      ` : ''}
+    </div>
+
+    ${isChange ? `
+      <div class="card">
+        <div class="row-between stack-150">
+          <strong>Phương án đổi chuyến v1</strong>
+          <span class="badge b-success">Khách đã đồng ý</span>
+        </div>
+        <div class="card-subtle">
+          <div class="section-kicker">Đơn thay thế (cùng nhà xe)</div>
+          <div style="font-weight:700">VQ-20270203-M9N8P7 · TẾT-02 (08:00, 03/02/2027)</div>
+          <div class="caption">2 chỗ · Còn trống 8 chỗ · Hành lý đã chấp nhận đủ · Báo giá đã đồng ý</div>
+          <div class="divider"></div>
+          <div class="money-row"><span>Tổng phí đơn mới</span><strong>${formatVnd(1000000)}</strong></div>
+          <div class="money-row"><span>Đã thu sẵn trên đơn mới</span><strong>${formatVnd(600000)}</strong></div>
+          <div class="money-row"><span>Còn thiếu trên đơn mới</span><strong class="money-val info">${formatVnd(400000)}</strong></div>
+          <div class="money-row"><span>Phí giữ lại đơn cũ</span><strong>${formatVnd(100000)}</strong></div>
+          <div class="money-row"><span>Chuyển sang đơn mới (tối đa phần thiếu)</span><strong class="money-val ok">${formatVnd(400000)}</strong></div>
+          <div class="money-row"><span>Phần dư mở nghĩa vụ hoàn riêng</span><strong class="money-val warn">${formatVnd(500000)}</strong></div>
+        </div>
+      </div>
+    ` : `
+      <div class="card">
+        <div class="row-between stack-150">
+          <strong>${isOpCancel ? 'Chính sách hoàn 100% do nhà xe hủy' : 'Phương án hủy đơn v1'}</strong>
+          <span class="badge b-success">${isOpCancel ? 'Không thu phí hủy' : 'Khách đã đồng ý'}</span>
+        </div>
+        <div class="money-row"><span>Phí hủy giữ lại</span><strong>${formatVnd(isOpCancel?0:100000)}</strong></div>
+        <div class="money-row"><span>Nghĩa vụ hoàn tiền sẽ mở</span><strong class="money-val warn">${formatVnd(isOpCancel?1000000:900000)}</strong></div>
+      </div>
+    `}
+
+    <div class="card">
+      <div class="section-kicker">Thao tác xử lý nhà xe</div>
+      <div class="btn-row">
+        <button class="btn btn-outline" ${disableAct?'disabled':''} onclick="openCreateProposalModal()">Lập phương án mới</button>
+        ${isChange ? `
+          <button class="btn btn-primary" ${disableAct?'disabled':''} onclick="openResolveConfirmModal('RESCHEDULE')">Chốt đổi chuyến</button>
+        ` : `
+          <button class="btn btn-primary" ${disableAct?'disabled':''} onclick="openResolveConfirmModal('CANCEL')">Chốt hủy đơn</button>
+        `}
+      </div>
+      <button class="btn btn-danger" ${disableAct?'disabled':''} onclick="openRejectChangeModal()">Từ chối đề nghị</button>
+    </div>
+  `;
+}
+
+function openCreateProposalModal() {
+  const isChange = app.scDetailKind === 'CHANGE';
+  const fee = Math.max(0, Math.trunc(Number(app.scPropFee) || 0));
+  const transferable = Math.max(app.scPropOldNet - fee, 0);
+  const newRemaining = Math.max(app.scPropNewDue - app.scPropNewNet, 0);
+  const transferAmount = isChange ? Math.min(transferable, newRemaining) : 0;
+  const excessRefund = isChange ? Math.max(transferable - transferAmount, 0) : transferable;
+  const termsLen = app.scPropTerms.trim().length;
+  const termsInvalid = termsLen < 5 || termsLen > 1000;
+
+  openModal(`
+    <h3>Lập phương án ${isChange ? 'đổi chuyến' : 'hủy đơn'} mới</h3>
+    <div class="caption">Phát hành phương án phiên bản tiếp theo và gửi cho khách xác nhận.</div>
+    <div class="field">
+      <label for="scFeeIn">Phí giữ lại (VND nguyên, ≥ 0)</label>
+      <input id="scFeeIn" class="input-el" value="${escapeHtml(app.scPropFee)}" oninput="app.scPropFee=this.value.replace(/[^0-9]/g,'');openCreateProposalModal()">
+      <span class="helper">Hiển thị: <strong>${formatVnd(fee)}</strong></span>
+    </div>
+    ${isChange ? `
+      <div class="card-subtle">
+        <div class="section-kicker">Đơn thay thế gắn kèm</div>
+        <div style="font-weight:700">VQ-20270203-M9N8P7 · Báo giá v1 (${formatVnd(app.scPropNewDue)})</div>
+        <div class="money-row"><span>Có thể chuyển từ đơn cũ</span><strong>${formatVnd(transferable)}</strong></div>
+        <div class="money-row"><span>Còn thiếu trên đơn mới (${formatVnd(app.scPropNewDue)} − ${formatVnd(app.scPropNewNet)})</span><strong>${formatVnd(newRemaining)}</strong></div>
+        <div class="divider"></div>
+        <div class="money-row"><span>Số tiền sẽ chuyển sang đơn mới</span><strong class="money-val ok">${formatVnd(transferAmount)}</strong></div>
+        <div class="money-row"><span>Số dư mở nghĩa vụ hoàn riêng</span><strong class="money-val warn">${formatVnd(excessRefund)}</strong></div>
+      </div>
+    ` : `
+      <div class="card-subtle">
+        <div class="money-row"><span>Đã nhận thực trên đơn</span><strong>${formatVnd(app.scPropOldNet)}</strong></div>
+        <div class="money-row"><span>Tiền hoàn dự kiến</span><strong class="money-val warn">${formatVnd(excessRefund)}</strong></div>
+      </div>
+    `}
+    <div class="field">
+      <label for="scTermsIn">Điều khoản gửi khách (5–1000 ký tự)</label>
+      <textarea id="scTermsIn" class="textarea-el ${termsInvalid?'error':''}" maxlength="1000" oninput="app.scPropTerms=this.value;openCreateProposalModal()">${escapeHtml(app.scPropTerms)}</textarea>
+      <span class="helper ${termsInvalid?'err':''}">${termsInvalid ? 'Vui lòng nhập điều khoản từ 5 đến 1000 ký tự.' : `Đã nhập ${termsLen}/1000 ký tự.`}</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal()">Đóng</button>
+      <button class="btn btn-primary" ${termsInvalid?'disabled':''} onclick="closeModal()">Gửi phương án cho khách</button>
+    </div>
+  `);
+}
+
+function openResolveConfirmModal(mode) {
+  const isRes = mode === 'RESCHEDULE';
+  openModal(`
+    <h3>${isRes ? 'Chốt đổi chuyến nguyên tử' : 'Chốt hủy đơn nguyên tử'}</h3>
+    <div class="banner bn-warning">⚠ <span>${isRes
+      ? 'Hệ thống sẽ đồng thời giải phóng chỗ đơn cũ, cấp chỗ cho đơn mới, chuyển đúng phần tiền còn thiếu (400.000 đ) sang đơn mới và mở nghĩa vụ hoàn riêng (500.000 đ) nếu còn dư.'
+      : 'Hệ thống sẽ giải phóng chỗ đơn gốc một lần duy nhất và mở (hoặc tái sử dụng) nghĩa vụ hoàn tiền. Chưa phát sinh giao dịch chi hoàn.'
+    }</span></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal()">Quay lại</button>
+      <button class="btn btn-primary" onclick="closeModal()">${isRes ? 'Xác nhận chốt đổi' : 'Xác nhận chốt hủy'}</button>
+    </div>
+  `);
+}
+
+function openRejectChangeModal() {
+  openModal(`
+    <h3>Từ chối đề nghị đổi / hủy</h3>
+    <div class="caption">Chỗ và tiền hiện tại của khách trên đơn gốc được giữ nguyên.</div>
+    <div class="field">
+      <label>Lý do từ chối (bắt buộc 5–300 ký tự)</label>
+      <textarea class="textarea-el" maxlength="300">Đã quá thời hạn hỗ trợ đổi chuyến theo chính sách đã chốt.</textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
+      <button class="btn btn-danger-solid" onclick="closeModal()">Xác nhận từ chối</button>
+    </div>
+  `);
+}
+
+// ================= 05. STAFF FINANCE (3 SECTIONS) + RECORD REFUND DIALOG (N05, N09, N10) =================
+function renderStaffFinance(appBar, body, botNav, variants, checklist) {
+  botNav.classList.remove('hidden');
+  botNav.innerHTML = staffBotNavHtml('finance');
+
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="selectScreen('overview')">‹</button>
+    <span class="appbar-title">Tài chính &amp; Hậu mãi</span>
+  `;
+
+  variants.innerHTML = `
+    <h3>05 · Biến thể StaffFinanceScreen 3 phân mục + RecordRefundDialog (N05 · N09 · N10)</h3>
+    <div><span class="route-tag">staff/finance</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.sfTab==='receipts'?'active':''}" onclick="app.sfTab='receipts';render()">Mục 1: Thu tiền (N05)</button>
+      <button class="var-btn ${app.sfTab==='changes'?'active':''}" onclick="app.sfTab='changes';render()">Mục 2: Đổi/Hủy (N09)</button>
+      <button class="var-btn ${app.sfTab==='refunds'?'active':''}" onclick="app.sfTab='refunds';render()">Mục 3: Hoàn tiền (N10)</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.sfCanRefund?'active':''}" onclick="app.sfCanRefund=true;render()">Có quyền hoàn tiền (canRefund = true)</button>
+      <button class="var-btn ${!app.sfCanRefund?'active':''}" onclick="app.sfCanRefund=false;render()">Thiếu quyền (canRefund = false)</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.sfErrorMode==='NONE'?'active':''}" onclick="app.sfTab='refunds';app.sfErrorMode='NONE';render()">Không lỗi</button>
+      <button class="var-btn ${app.sfErrorMode==='EXCEEDS'?'active':''}" onclick="app.sfTab='refunds';app.sfErrorMode='EXCEEDS';render()">409 REFUND_EXCEEDS_OBLIGATION</button>
+      <button class="var-btn ${app.sfErrorMode==='DUPLICATE_REF'?'active':''}" onclick="app.sfTab='refunds';app.sfErrorMode='DUPLICATE_REF';render()">409 DUPLICATE_REFUND_REFERENCE</button>
+      <button class="var-btn ${app.sfErrorMode==='INSUFFICIENT_BALANCE'?'active':''}" onclick="app.sfTab='refunds';app.sfErrorMode='INSUFFICIENT_BALANCE';render()">409 INSUFFICIENT_RECEIPT_BALANCE</button>
+      <button class="var-btn ${app.sfErrorMode==='UNKNOWN'?'active':''}" onclick="app.sfTab='refunds';app.sfErrorMode='UNKNOWN';render()">SendState.UNKNOWN (RECORD_REFUND_PAYMENT)</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (N05, N09, N10, SD15, AT11, BR09)</h3>
+    <ul>
+      <li>Nâng cấp <code>staff/finance</code> gồm <strong>3 phân mục rõ ràng</strong>: Thu tiền (<code>N05</code>) · Đổi/Hủy (<code>N09</code>) · Hoàn tiền (<code>N10</code>). Ở cỡ chữ 150%, thanh 3 phân mục tự xếp dọc để không cắt chữ.</li>
+      <li>Danh sách <code>refund_obligations</code> hỗ trợ đủ 3 trạng thái DDL (<code>OPEN</code> / <code>CLOSED</code> / <code>VOID</code>) và tách bạch <code>authorizedVnd</code>, <code>refundedVnd</code>, <code>refundRemainingVnd</code>.</li>
+      <li>Nút mở <code>RecordRefundDialog</code> chỉ bật khi <code>canRefund == true</code> và nghĩa vụ đang <code>OPEN</code>.</li>
+      <li>Khi gặp <code>409 REFUND_EXCEEDS_OBLIGATION</code>, <code>409 DUPLICATE_REFUND_REFERENCE</code> hoặc <code>409 INSUFFICIENT_RECEIPT_BALANCE</code>: giữ nguyên dữ liệu đã nhập trong dialog để sửa lại.</li>
+      <li><code>SendState.UNKNOWN</code> (<code>RECORD_REFUND_PAYMENT</code>) giữ nguyên <code>Idempotency-Key</code> và có nút đối soát.</li>
+      ${at13NoteHtml()}
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+
+  const isOffline = app.globalState === 'offline';
+
+  const segHtml = `
+    <div class="seg-bar">
+      <button class="seg-btn ${app.sfTab==='receipts'?'active':''}" onclick="app.sfTab='receipts';render()">Thu tiền (2)</button>
+      <button class="seg-btn ${app.sfTab==='changes'?'active':''}" onclick="app.sfTab='changes';render()">Đổi/Hủy (3)</button>
+      <button class="seg-btn ${app.sfTab==='refunds'?'active':''}" onclick="app.sfTab='refunds';render()">Hoàn tiền (3)</button>
+    </div>
+  `;
+
+  if (app.sfTab === 'receipts') {
+    body.innerHTML = `
+      ${isOffline ? offlineBannerHtml() : ''}
+      ${segHtml}
+      <div class="card">
+        <div class="row-between stack-150"><strong>Khai báo chuyển tiền chờ đối chiếu</strong><span class="badge b-warning">Chờ kiểm tra</span></div>
+        <div class="caption">Đơn VQ-20270202-K1L2M3 · Phạm Văn Bình · 100.000 đ</div>
+        <div class="caption">Nội dung: VCB 231226 100K VQ-K1L2M3 · 18:12, 23/12/2026</div>
+        <div class="caption">(Luồng Thu tiền kế thừa hoàn toàn từ Phase 3)</div>
+      </div>
+    `;
+    return;
+  }
+
+  if (app.sfTab === 'changes') {
+    body.innerHTML = `
+      ${isOffline ? offlineBannerHtml() : ''}
+      ${segHtml}
+      <div class="card">
+        <div class="row-between stack-150"><strong>Hàng đợi đề nghị đổi / hủy</strong><span class="badge b-info">3 đề nghị</span></div>
+        <div class="caption">Chuyển nhanh sang danh sách đề nghị đổi chuyến, hủy đơn và hủy chuyến để lập phương án hoặc chốt xử lý.</div>
+        <button class="btn btn-primary" onclick="app.scView='list';selectScreen('staff-changes')">Mở hàng đợi đổi / hủy</button>
+      </div>
+    `;
+    return;
+  }
+
+  // Refunds tab (N10)
+  const obligations = [
+    { id: 'ob1', code: 'VQ-20270202-A1B2C3', name: 'Nguyễn Thị Hương', trip: 'TẾT-01 · 02/02/2027', auth: 300000, refunded: 100000, status: 'OPEN', reason: 'Hủy đơn theo phương án v2' },
+    { id: 'ob2', code: 'VQ-20270202-P5Q6R7', name: 'Đỗ Minh Anh', trip: 'TẾT-01 · 02/02/2027', auth: 400000, refunded: 400000, status: 'CLOSED', reason: 'Nhà xe hủy chuyến do sự cố kỹ thuật' },
+    { id: 'ob3', code: 'VQ-20270204-S8T9U0', name: 'Vũ Thị Lan', trip: 'TẾT-03 · 04/02/2027', auth: 200000, refunded: 0, status: 'VOID', reason: 'Điều chỉnh đóng nghĩa vụ hoàn' },
+  ].filter(o => app.sfRefundFilter === 'ALL' || o.status === app.sfRefundFilter);
+
+  if (app.globalState === 'empty' || obligations.length === 0) {
+    body.innerHTML = `
+      ${isOffline ? offlineBannerHtml() : ''}
+      ${segHtml}
+      <div class="card-subtle" style="text-align:center;padding:24px 14px">
+        <div style="font-size:28px">🧾</div>
+        <strong>Không có nghĩa vụ hoàn tiền khớp bộ lọc</strong>
+        <button class="btn btn-outline" onclick="app.sfRefundFilter='ALL';setGlobalState('normal')">Đặt lại bộ lọc</button>
+      </div>`;
+    return;
+  }
+
+  let errBanner = '';
+  if (!app.sfCanRefund) {
+    errBanner = `<div class="banner bn-warning">🔒 <span><strong>Bạn không có quyền ghi nhận chi hoàn.</strong> Bạn chỉ được xem trạng thái và lịch sử hoàn tiền.</span></div>`;
+  } else if (app.sfErrorMode === 'EXCEEDS') {
+    errBanner = `<div class="banner bn-error">⚠ <strong>Số tiền chi hoàn vượt mức còn phải hoàn:</strong> Phần còn phải hoàn của đơn này là ${formatVnd(200000)}. Dữ liệu bạn nhập vẫn được giữ lại trong hộp thoại.</div>`;
+  } else if (app.sfErrorMode === 'DUPLICATE_REF') {
+    errBanner = `<div class="banner bn-error">⚠ <strong>Trùng mã tham chiếu hoàn tiền:</strong> Mã giao dịch hoàn này đã được ghi nhận trước đó trong cùng nhà xe và phương thức thanh toán.</div>`;
+  } else if (app.sfErrorMode === 'INSUFFICIENT_BALANCE') {
+    errBanner = `<div class="banner bn-error">⚠ <strong>Số dư phiếu thu gốc không đủ:</strong> Tổng số dư còn lại trên các phiếu thu của đơn không đủ để trừ bút toán hoàn tiền này.</div>`;
+  } else if (app.sfErrorMode === 'UNKNOWN') {
+    errBanner = `<div class="banner bn-warning" style="flex-direction:column"><div>⚠ <strong>Chưa xác định kết quả ghi nhận chi hoàn.</strong> Mất kết nối sau khi gửi — kiểm tra lại kết quả trước khi ghi nhận lần nữa để tránh chi hoàn trùng.</div><button class="btn btn-outline" onclick="app.sfErrorMode='NONE';render()">↻ Kiểm tra lại kết quả</button></div>`;
+  } else if (app.globalState === 'error') {
+    errBanner = `<div class="banner bn-error" style="flex-direction:column"><div>⚠ <strong>Không tải được danh sách nghĩa vụ hoàn tiền.</strong></div><button class="btn btn-outline" onclick="setGlobalState('normal')">↻ Thử tải lại</button></div>`;
+  }
+
+  body.innerHTML = `
+    ${isOffline ? offlineBannerHtml() : ''}
+    ${segHtml}
+    ${errBanner}
+
+    <div class="card">
+      <div class="section-kicker">Lọc trạng thái nghĩa vụ hoàn tiền</div>
+      <div class="chip-row">
+        ${[['ALL','Tất cả'],['OPEN','Đang mở'],['CLOSED','Đã hoàn đủ'],['VOID','Đã hủy nghĩa vụ']].map(([k,lbl]) =>
+          `<button class="chip ${app.sfRefundFilter===k?'active':''}" onclick="app.sfRefundFilter='${k}';render()">${lbl}</button>`
+        ).join('')}
+      </div>
+    </div>
+
+    ${obligations.map(ob => {
+      const [rfTxt, rfCls] = refundStatusLabel(ob.status);
+      const rem = ob.status === 'VOID' ? 0 : Math.max(ob.auth - ob.refunded, 0);
+      const canRecord = app.sfCanRefund && ob.status === 'OPEN' && !isOffline && app.sfErrorMode !== 'UNKNOWN';
+      return `
+        <div class="card">
+          <div class="row-between stack-150">
+            <strong>${ob.code}</strong>
+            <span class="badge ${rfCls}">${rfTxt}</span>
+          </div>
+          <div class="caption">${ob.name} · ${ob.trip}</div>
+          <div class="caption">${ob.reason}</div>
+          <div class="card-subtle">
+            <div class="money-row"><span>Số phải hoàn</span><span class="money-val info">${formatVnd(ob.auth)}</span></div>
+            <div class="money-row"><span>Đã hoàn thực tế</span><span class="money-val ok">${formatVnd(ob.refunded)}</span></div>
+            <div class="money-row"><span>Còn phải hoàn</span><span class="money-val ${rem>0?'warn':'ok'}">${formatVnd(rem)}</span></div>
+          </div>
+          ${ob.status === 'OPEN' ? `
+            <button class="btn btn-primary" ${canRecord?'':'disabled'} onclick="openRecordRefundModal(${rem})">Ghi nhận chi hoàn thủ công</button>
+          ` : ''}
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function openRecordRefundModal(maxRem) {
+  const amt = Math.trunc(Number(app.sfRefAmount) || 0);
+  const exceeds = amt <= 0 || amt > maxRem || app.sfErrorMode === 'EXCEEDS';
+  const refBad = app.sfRefText.trim().length < 2 || app.sfErrorMode === 'DUPLICATE_REF';
+  openModal(`
+    <h3>Ghi nhận chi hoàn thủ công</h3>
+    <div class="banner bn-info">ℹ <span>Chỉ ghi nhận sau khi nhà xe đã chuyển khoản hoặc trao tiền mặt thực tế cho khách. Phần còn phải hoàn: <strong>${formatVnd(maxRem)}</strong>.</span></div>
+    ${exceeds ? `<div class="banner bn-error">⚠ Số tiền hoàn phải lớn hơn 0 đ và không vượt quá ${formatVnd(maxRem)}.</div>` : ''}
+    ${app.sfErrorMode==='DUPLICATE_REF' ? `<div class="banner bn-error">⚠ Mã tham chiếu này đã tồn tại trên hệ thống. Vui lòng kiểm tra lại.</div>` : ''}
+    <div class="field">
+      <label for="rfAmtIn">Số tiền đã chi hoàn (VND nguyên)</label>
+      <input id="rfAmtIn" class="input-el ${exceeds?'error':''}" value="${escapeHtml(app.sfRefAmount)}" oninput="app.sfRefAmount=this.value.replace(/[^0-9]/g,'');openRecordRefundModal(${maxRem})">
+      <span class="helper">Hiển thị: <strong>${formatVnd(app.sfRefAmount)}</strong></span>
+    </div>
+    <div class="field">
+      <label>Phương thức chi hoàn</label>
+      <select class="select-el" onchange="app.sfRefMethod=this.value">
+        <option value="BANK_TRANSFER" ${app.sfRefMethod==='BANK_TRANSFER'?'selected':''}>Chuyển khoản ngân hàng</option>
+        <option value="CASH" ${app.sfRefMethod==='CASH'?'selected':''}>Tiền mặt trực tiếp</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="rfRefIn">Mã tham chiếu chi hoàn (2–120 ký tự)</label>
+      <input id="rfRefIn" class="input-el ${refBad?'error':''}" value="${escapeHtml(app.sfRefText)}" oninput="app.sfRefText=this.value">
+    </div>
+    <div class="field">
+      <label>Tên người nhận tiền hoàn (2–120 ký tự)</label>
+      <input class="input-el" value="${escapeHtml(app.sfRefRecipient)}" oninput="app.sfRefRecipient=this.value">
+    </div>
+    <div class="field">
+      <label>Số tài khoản nhận (tùy chọn)</label>
+      <input class="input-el" value="${escapeHtml(app.sfRefAccount)}" oninput="app.sfRefAccount=this.value">
+    </div>
+    <div class="field">
+      <label>Thời điểm chi hoàn (24h · giờ Việt Nam)</label>
+      <input class="input-el" value="${escapeHtml(app.sfRefPaidAt)}" oninput="app.sfRefPaidAt=this.value">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal()">Đóng</button>
+      <button class="btn btn-primary" ${(exceeds || refBad)?'disabled':''} onclick="closeModal()">Lưu phiếu chi hoàn</button>
+    </div>
+  `);
+}
+
+// ================= 06. STAFF TRIP DETAIL + 2-STEP CANCEL TRIP DIALOG (N01, SD16) =================
+function renderStaffCancelTrip(appBar, body, botNav, variants, checklist) {
+  botNav.classList.remove('hidden');
+  botNav.innerHTML = staffBotNavHtml('trips');
+
+  appBar.innerHTML = `
+    <button class="icon-btn" aria-label="Quay lại" onclick="selectScreen('overview')">‹</button>
+    <span class="appbar-title">Chi tiết chuyến · Hủy chuyến</span>
+  `;
+
+  variants.innerHTML = `
+    <h3>06 · Biến thể Hủy chuyến 2 bước trên StaffTripDetailScreen (N01, SD16)</h3>
+    <div><span class="route-tag">staff/trips/{tripId}</span></div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.ctCanManage?'active':''}" onclick="app.ctCanManage=true;render()">Có quyền (canManageTrips = true)</button>
+      <button class="var-btn ${!app.ctCanManage?'active':''}" onclick="app.ctCanManage=false;render()">Thiếu quyền (canManageTrips = false)</button>
+      <button class="var-btn ${app.ctStep==='step1'?'active':''}" onclick="app.ctCanManage=true;app.ctStep='step1';render();openCancelTripStep1()">Mở Bước 1 (Cảnh báo)</button>
+      <button class="var-btn ${app.ctStep==='step2'?'active':''}" onclick="app.ctCanManage=true;app.ctStep='step2';render();openCancelTripStep2()">Mở Bước 2 (Nhập lý do 5..300)</button>
+    </div>
+    <div class="variant-bar">
+      <button class="var-btn ${app.ctScenario==='ready'?'active':''}" onclick="app.ctScenario='ready';render()">Sẵn sàng hủy</button>
+      <button class="var-btn ${app.ctScenario==='err_version'?'active':''}" onclick="app.ctScenario='err_version';render()">409 VERSION_CONFLICT</button>
+      <button class="var-btn ${app.ctScenario==='err_not_cancellable'?'active':''}" onclick="app.ctScenario='err_not_cancellable';render()">409 TRIP_NOT_CANCELLABLE</button>
+      <button class="var-btn ${app.ctScenario==='unknown'?'active':''}" onclick="app.ctScenario='unknown';render()">SendState.UNKNOWN (CANCEL_TRIP)</button>
+    </div>
+  `;
+
+  checklist.innerHTML = `
+    <h3>Tiêu chí kiểm chứng (N01 hủy chuyến, SD16, AT12)</h3>
+    <ul>
+      <li>Nút <strong>Hủy chuyến</strong> chỉ bật khi <code>canManageTrips == true</code> và trạng thái chuyến thuộc <code>DRAFT | OPEN | CLOSED</code>.</li>
+      <li><strong>Bước 1:</strong> Cảnh báo rõ số chỗ đã xác nhận bị ảnh hưởng (<code>confirmedSeats = 12</code> từ <code>StaffTripDetailDto</code>), giải thích hệ thống tự tạo <code>OPERATOR_CANCEL</code> và tự tạo/tái sử dụng nghĩa vụ hoàn tiền <code>OPEN</code> cho các đơn đã thu (không tự chi hoàn).</li>
+      <li><strong>Bước 2:</strong> Nhập lý do hủy bắt buộc <code>5..300</code> ký tự sau trim + nút xác nhận cuối màu cảnh báo đỏ (≥ 48px); giữ nguyên lý do khi lỗi mạng hoặc lỗi <code>409</code>.</li>
+      <li>Xử lý <code>SendState.UNKNOWN</code> (<code>CANCEL_TRIP</code>) bằng nút đối soát kết quả; sau khi hủy đặt <code>refresh_staff_trip_detail = true</code> và <code>refresh_staff_trips = true</code>.</li>
+      ${at13NoteHtml()}
+    </ul>
+  `;
+
+  if (app.globalState === 'loading') {
+    body.innerHTML = `<div class="skel card-sk"></div><div class="skel card-sk"></div>`;
+    return;
+  }
+  if (app.globalState === 'empty') {
+    body.innerHTML = `
+      <div class="card-subtle" style="text-align:center;padding:24px 14px">
+        <div style="font-size:28px">🚌</div>
+        <strong>Chuyến này không thể hủy</strong>
+        <p class="caption">Chuyến đã khởi hành, hoàn tất hoặc đã được hủy trước đó.</p>
+        <button class="btn btn-outline" onclick="setGlobalState('normal')">Quay lại</button>
+      </div>`;
+    return;
+  }
+
+  const isOffline = app.globalState === 'offline';
+  const disableCancel = !app.ctCanManage || isOffline || app.ctScenario === 'unknown' || app.ctScenario === 'err_not_cancellable';
+
+  let banner = '';
+  if (!app.ctCanManage) {
+    banner = `<div class="banner bn-warning">🔒 <span><strong>Bạn không có quyền quản lý hoặc hủy chuyến.</strong> Liên hệ quản trị nhà xe để thực hiện thao tác này.</span></div>`;
+  } else if (app.ctScenario === 'err_version') {
+    banner = `<div class="banner bn-error" style="flex-direction:column"><div>⚠ <strong>Thông tin chuyến vừa thay đổi trên máy chủ.</strong> Vui lòng tải lại bản mới nhất trước khi xác nhận hủy chuyến.</div><button class="btn btn-outline" onclick="app.ctScenario='ready';render()">↻ Tải bản mới nhất</button></div>`;
+  } else if (app.ctScenario === 'err_not_cancellable') {
+    banner = `<div class="banner bn-error">⚠ <strong>Chuyến không còn ở trạng thái cho phép hủy:</strong> Chuyến đã khởi hành, hoàn tất hoặc đã hủy trước đó.</div>`;
+  } else if (app.ctScenario === 'unknown') {
+    banner = `<div class="banner bn-warning" style="flex-direction:column"><div>⚠ <strong>Chưa xác định kết quả lệnh hủy chuyến.</strong> Mất kết nối sau khi gửi — hãy kiểm tra lại trạng thái trên máy chủ trước khi thao tác tiếp.</div><button class="btn btn-outline" onclick="app.ctScenario='ready';render()">↻ Kiểm tra kết quả hủy chuyến</button></div>`;
+  } else if (app.globalState === 'error') {
+    banner = `<div class="banner bn-error" style="flex-direction:column"><div>⚠ <strong>Không thể gửi lệnh hủy chuyến do lỗi kết nối.</strong> Lý do bạn đã nhập vẫn được giữ lại.</div><button class="btn btn-outline" onclick="setGlobalState('normal');openCancelTripStep2()">↻ Mở lại bước xác nhận</button></div>`;
+  }
+
+  body.innerHTML = `
+    ${isOffline ? offlineBannerHtml() : ''}
+    ${banner}
+
+    <div class="card">
+      <div class="row-between stack-150">
+        <strong>TẾT-01 · TP.HCM → Nghệ An</strong>
+        <span class="badge b-success">Đang mở bán</span>
+      </div>
+      <div class="caption">Khởi hành: 08:00, 02/02/2027 · Giá cơ sở: ${formatVnd(650000)}</div>
+      <div class="card-subtle">
+        <div class="money-row"><span>Sức chứa mở bán</span><strong>36 chỗ</strong></div>
+        <div class="money-row"><span>Đã xác nhận giữ chỗ</span><strong class="money-val warn">${app.ctConfirmedSeats} chỗ</strong></div>
+        <div class="money-row"><span>Còn trống</span><strong class="money-val ok">${36 - app.ctConfirmedSeats} chỗ</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-kicker">Quản lý trạng thái chuyến</div>
+      <div class="btn-row">
+        <button class="btn btn-outline" ${(!app.ctCanManage || isOffline)?'disabled':''}>Sửa thông tin</button>
+        <button class="btn btn-secondary" ${(!app.ctCanManage || isOffline)?'disabled':''}>Đóng mở bán</button>
+      </div>
+      <div class="divider"></div>
+      <div class="caption">Chỉ dùng khi nhà xe buộc phải hủy toàn bộ chuyến do sự cố bất khả kháng.</div>
+      <button class="btn btn-danger" ${disableCancel?'disabled':''} onclick="app.ctStep='step1';openCancelTripStep1()">Hủy chuyến (2 bước xác nhận)</button>
+    </div>
+  `;
+}
+
+function openCancelTripStep1() {
+  openModal(`
+    <div class="row-between">
+      <span class="step-pill">Bước 1 / 2 · Cảnh báo ảnh hưởng</span>
+    </div>
+    <h3>Bạn chuẩn bị hủy chuyến TẾT-01</h3>
+    <div class="banner bn-error-strong">
+      ⚠ <span>Chuyến này hiện có <strong>${app.ctConfirmedSeats} chỗ đã xác nhận</strong> đang bị ảnh hưởng. Hành động hủy chuyến không thể hoàn tác.</span>
+    </div>
+    <div class="card-subtle">
+      <div style="font-size:0.9em">• Toàn bộ đơn chưa kết thúc trên chuyến sẽ chuyển sang <strong>Đã hủy đơn</strong> và giải phóng chỗ một lần duy nhất.</div>
+      <div style="font-size:0.9em">• Hệ thống tự tạo hồ sơ <strong>Nhà xe hủy chuyến</strong> cho từng đơn bị ảnh hưởng.</div>
+      <div style="font-size:0.9em">• Với các đơn đã thu tiền, hệ thống tự mở sẵn nghĩa vụ hoàn tiền toàn bộ khoản thực nhận (và tái sử dụng lại khi nhân viên đóng hồ sơ, không tạo trùng). Nhà xe vẫn thực hiện chi hoàn thủ công ở mục <strong>Hoàn tiền</strong>.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="app.ctStep='closed';closeModal()">Đóng</button>
+      <button class="btn btn-danger-solid" onclick="app.ctStep='step2';openCancelTripStep2()">Tiếp tục sang bước 2</button>
+    </div>
+  `);
+}
+
+function openCancelTripStep2() {
+  const trimmed = app.ctReason.trim();
+  const invalid = trimmed.length < 5 || trimmed.length > 300;
+  openModal(`
+    <div class="row-between">
+      <span class="step-pill">Bước 2 / 2 · Xác nhận cuối</span>
+    </div>
+    <h3>Nhập lý do hủy chuyến TẾT-01</h3>
+    <div class="caption">Lý do này sẽ hiển thị rõ trên màn hình chi tiết đơn của hành khách bị ảnh hưởng (${app.ctConfirmedSeats} chỗ đã xác nhận).</div>
+    <div class="field">
+      <label for="ctReasonIn">Lý do hủy chuyến (bắt buộc 5–300 ký tự)</label>
+      <textarea id="ctReasonIn" class="textarea-el ${invalid?'error':''}" maxlength="300" oninput="app.ctReason=this.value;openCancelTripStep2()" placeholder="Nhập lý do hủy chuyến gửi tới hành khách...">${escapeHtml(app.ctReason)}</textarea>
+      <span class="helper ${invalid?'err':''}">${invalid ? 'Vui lòng nhập lý do từ 5 đến 300 ký tự.' : `Đã nhập ${trimmed.length}/300 ký tự.`}</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="app.ctStep='step1';openCancelTripStep1()">‹ Quay lại bước 1</button>
+      <button class="btn btn-danger-solid" ${invalid?'disabled':''} onclick="openCancelTripDoneModal()">Xác nhận hủy chuyến</button>
+    </div>
+  `);
+}
+
+function openCancelTripDoneModal() {
+  app.ctStep = 'closed';
+  openModal(`
+    <h3>Đã hủy chuyến TẾT-01</h3>
+    <div class="banner bn-warning">ℹ <span>Chuyến đã chuyển sang trạng thái <strong>Đã hủy chuyến</strong>. Hệ thống đã giải phóng <strong>${app.ctConfirmedSeats} chỗ</strong> và mở nghĩa vụ hoàn tiền cho các đơn đã thu.</span></div>
+    <button class="btn btn-primary" onclick="closeModal();app.sfTab='refunds';selectScreen('staff-finance')">Mở mục Hoàn tiền</button>
+  `);
+}
+</script>
+</body>
+</html>

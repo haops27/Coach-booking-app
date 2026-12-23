@@ -61,7 +61,6 @@ import com.veque.android.feature.trips.TripSearchViewModel
 const val ROUTE_TRIPS_SEARCH = "trips/search"
 const val ROUTE_TRIPS_LIST_PATTERN = "trips/list?originId={originId}&destinationId={destinationId}&date={date}"
 const val ROUTE_TRIP_DETAIL_PATTERN = "trips/{tripId}"
-const val ROUTE_PLANNING = "planning"
 const val ROUTE_MY_BOOKINGS = "my-bookings"
 const val ROUTE_BOOKING_NEW_PATTERN = "bookings/new/{tripId}"
 const val ROUTE_BOOKING_EDIT_PATTERN = "bookings/{bookingId}/edit"
@@ -197,17 +196,6 @@ fun AppNavHost() {
                     }
                 },
             )
-        }
-
-        composable(ROUTE_PLANNING) {
-            CustomerRoleScaffold(currentRoute, navigateTab) { padding ->
-                PlaceholderTabScreen(
-                    title = "Kế hoạch & Nhóm",
-                    subtitle = "Đang xây dựng (Phase 4)",
-                    description = "Lưu kế hoạch chưa biết ngày và tham gia nhóm cùng quê sẽ mở ở Phase 4. Kế hoạch và nhóm không giữ chỗ.",
-                    modifier = Modifier.padding(padding),
-                )
-            }
         }
 
         composable(ROUTE_MY_BOOKINGS) { entry ->
@@ -545,21 +533,5 @@ fun AppNavHost() {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PlaceholderTabScreen(
-    title: String,
-    subtitle: String,
-    description: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(title, style = MaterialTheme.typography.headlineLarge)
-        EmptyState(title = subtitle, description = description)
     }
 }

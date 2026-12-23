@@ -18,8 +18,7 @@ import androidx.compose.ui.unit.dp
 
 enum class CustomerTab(val route: String, val label: String, val symbol: String) {
     TRIPS(ROUTE_TRIPS_SEARCH, "Tìm chuyến", "⌕"),
-    PLANNING(ROUTE_PLANNING, "Kế hoạch", "◷"),
-    MY_BOOKINGS(ROUTE_MY_BOOKINGS, "Chuyến tôi", "▤"),
+    MY_BOOKINGS(ROUTE_MY_BOOKINGS, "Chuyến của tôi", "▤"),
     ACCOUNT(ROUTE_ACCOUNT, "Tài khoản", "◉"),
 }
 
@@ -46,7 +45,7 @@ fun CustomerRoleScaffold(
                             Text(
                                 text = tab.label,
                                 textAlign = TextAlign.Center,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.fillMaxWidth(),
                             )
