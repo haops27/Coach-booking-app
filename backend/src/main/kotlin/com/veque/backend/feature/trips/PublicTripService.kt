@@ -17,6 +17,7 @@ val VIETNAM_ZONE: ZoneId = ZoneId.of("Asia/Ho_Chi_Minh")
 
 object TripValidation {
     val allowedTripStatuses = setOf("DRAFT", "OPEN", "CLOSED", "DEPARTED", "COMPLETED", "CANCELLED")
+    val allowedStaffTripFilters = allowedTripStatuses + "FULL"
 
     fun parseUuid(raw: String?, fieldName: String): UUID {
         val value = raw?.trim().orEmpty()
@@ -90,6 +91,21 @@ object TripValidation {
                 "Trạng thái chuyến không hợp lệ.",
                 422,
                 mapOf("status" to "Chỉ chấp nhận: ${allowedTripStatuses.joinToString(", ")}."),
+            )
+        }
+        return normalized
+    }
+
+    /** Supports derived "FULL" filter (OPEN trips with 0 remaining seats) on staff trip list. */
+    fun validateStaffTripFilter(raw: String?): String? {
+        if (raw.isNullOrBlank()) return null
+        val normalized = raw.trim().uppercase()
+        if (normalized !in allowedStaffTripFilters) {
+            throw ApiException(
+                "VALIDATION_ERROR",
+                "Trạng thái chuyến không hợp lệ.",
+                422,
+                mapOf("status" to "Chỉ chấp nhận: ${allowedStaffTripFilters.joinToString(", ")}."),
             )
         }
         return normalized

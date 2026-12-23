@@ -133,7 +133,7 @@ fun BookingFormScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 CircularProgressIndicator()
-                Text("Đang tải thông tin chuyến và chính sách…", style = MaterialTheme.typography.bodyMedium)
+                Text("Đang tải thông tin chuyến…", style = MaterialTheme.typography.bodyMedium)
             }
             return@Scaffold
         }
@@ -185,7 +185,7 @@ fun BookingFormScreen(
 
             if (state.showEditInvalidationWarning) {
                 WarningBanner(
-                    "Sửa yêu cầu sẽ hủy báo giá cũ và chờ nhà xe duyệt lại. Yêu cầu sẽ tạo phiên bản mới trước khi xác nhận chỗ.",
+                    "Sửa yêu cầu sẽ tạo phiên bản mới và chờ nhà xe duyệt lại trước khi xác nhận chỗ.",
                 )
             }
 
@@ -274,7 +274,7 @@ private fun Step1Content(
         )
         state.baseFareVnd?.let { fare ->
             Text(
-                text = "Giá cơ sở: ${VeQueFormatters.formatVnd(fare)} / chỗ (chưa gồm phụ phí và hành lý)",
+                text = "Giá vé công khai: ${VeQueFormatters.formatVnd(fare)} / người",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -345,10 +345,10 @@ private fun Step1Content(
         )
     }
 
-    // 4. Passengers
+    // 3. Passengers (1 passenger = 1 seat)
     SectionCard(title = "3. Danh sách hành khách (${state.passengers.size} người)") {
         Text(
-            text = "Chỉ cần tên và nhóm tuổi (tùy chọn); không yêu cầu CCCD hoặc tài khoản riêng cho trẻ em.",
+            text = "Mỗi hành khách tương ứng 1 chỗ ngồi. Giá vé tính theo giá công khai của chuyến.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -384,25 +384,6 @@ private fun Step1Content(
                         label = "Họ và tên hành khách",
                         errorText = state.fieldErrors[BookingFormViewModel.passengerFieldKey(passenger.localId)],
                     )
-                    Text("Nhóm tuổi (tùy chọn)", style = MaterialTheme.typography.labelMedium)
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        AGE_BAND_OPTIONS.forEach { (code, label) ->
-                            FilterChip(
-                                selected = passenger.ageBand == code,
-                                onClick = {
-                                    onPassengerAgeBandChange(
-                                        passenger.localId,
-                                        if (passenger.ageBand == code) null else code,
-                                    )
-                                },
-                                label = { Text(label) },
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            )
-                        }
-                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -428,119 +409,25 @@ private fun Step1Content(
         ) {
             Text("+ Thêm hành khách")
         }
-    }
-
-    // 5. Independent seat count + childRules
-    SectionCard(title = "4. Số chỗ yêu cầu (độc lập với số người)") {
-        if (state.childRules.isNotBlank()) {
-            InfoBanner("Quy tắc trẻ em của chuyến: ${state.childRules}")
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            OutlinedButton(
-                onClick = onDecrementSeats,
-                enabled = state.seatCount > 1,
-                modifier = Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp),
+        state.baseFareVnd?.let { unitFare ->
+            val totalFare = unitFare * state.passengers.size
+            HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("−", style = MaterialTheme.typography.titleMedium)
-            }
-            Text(
-                text = "${state.seatCount} chỗ",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            OutlinedButton(
-                onClick = onIncrementSeats,
-                modifier = Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Text("+", style = MaterialTheme.typography.titleMedium)
-            }
-        }
-        if (state.seatMismatchWithPassengers) {
-            WarningBanner(
-                "Bạn đang chọn ${state.seatCount} chỗ cho ${state.passengers.size} hành khách. Nhà xe sẽ đối chiếu quy tắc trẻ em trước khi báo giá.",
-            )
-        }
-        state.fieldErrors[BookingFormViewModel.FIELD_SEAT_COUNT]?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        }
-    }
-
-    // 6. Luggage
-    SectionCard(title = "5. Hành lý mang theo") {
-        if (state.luggageRules.isNotBlank()) {
-            Text(
-                text = state.luggageRules,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .toggleable(
-                    value = state.noLuggage,
-                    role = Role.Checkbox,
-                    onValueChange = onToggleNoLuggage,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(checked = state.noLuggage, onCheckedChange = null)
-            Spacer(Modifier.widthIn(min = 8.dp))
-            Text("Không có hành lý", style = MaterialTheme.typography.bodyMedium)
-        }
-        if (!state.noLuggage) {
-            state.luggageItems.forEachIndexed { index, item ->
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    color = VeQueThemeTokens.semantic.surfaceSubtle,
-                    border = BorderStroke(1.dp, VeQueThemeTokens.semantic.borderDefault),
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text("Nhóm hành lý #${index + 1}", style = MaterialTheme.typography.titleSmall)
-                            TextButton(
-                                onClick = { onRemoveLuggageItem(item.localId) },
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) {
-                                Text("Xóa", color = MaterialTheme.colorScheme.error)
-                            }
-                        }
-                        VeQueTextField(
-                            value = item.pieceCountText,
-                            onValueChange = { onLuggagePiecesChange(item.localId, it) },
-                            label = "Số kiện",
-                            errorText = state.fieldErrors[BookingFormViewModel.luggagePiecesKey(item.localId)],
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        )
-                        VeQueTextField(
-                            value = item.description,
-                            onValueChange = { onLuggageDescriptionChange(item.localId, it) },
-                            label = "Mô tả hành lý (loại đồ, kích thước)",
-                            errorText = state.fieldErrors[BookingFormViewModel.luggageDescKey(item.localId)],
-                        )
-                    }
-                }
-            }
-            OutlinedButton(
-                onClick = onAddLuggageItem,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Text("+ Thêm nhóm hành lý")
+                Text(
+                    text = "Tổng tiền (${state.passengers.size} người)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = VeQueFormatters.formatVnd(totalFare),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }
@@ -567,7 +454,7 @@ private fun Step2ReviewContent(
     val stackButtons = LocalDensity.current.fontScale >= 1.3f
 
     WarningBanner(
-        "Gửi yêu cầu chưa phải vé và chưa giữ chỗ. Chỗ chỉ được xác nhận sau khi nhà xe duyệt, bạn đồng ý báo giá và nhà xe xác nhận chỗ.",
+        "Gửi yêu cầu chưa giữ chỗ. Chỗ chỉ được xác nhận sau khi nhà xe kiểm tra sức chứa và chấp nhận yêu cầu.",
     )
 
     SectionCard(title = "Tóm tắt yêu cầu") {
@@ -583,45 +470,20 @@ private fun Step2ReviewContent(
         )
         HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
         SummaryLine("Liên hệ", "${state.contactName.trim()} · ${state.contactPhone.trim()}")
-        SummaryLine("Số chỗ / Hành khách", "${state.seatCount} chỗ · ${state.passengers.size} người")
+        SummaryLine("Số hành khách / chỗ", "${state.passengers.size} người")
         state.passengers.forEachIndexed { idx, p ->
-            val ageLabel = AGE_BAND_OPTIONS.firstOrNull { it.first == p.ageBand }?.second ?: "Chưa chọn nhóm tuổi"
             val bookerTag = if (p.isBooker) " · Người đặt" else ""
             Text(
-                text = "• ${idx + 1}. ${p.displayName.trim()} ($ageLabel$bookerTag)",
+                text = "• ${idx + 1}. ${p.displayName.trim()}$bookerTag",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
-        if (state.noLuggage || state.luggageItems.isEmpty()) {
-            SummaryLine("Hành lý", "Không có hành lý")
-        } else {
-            val totalPieces = state.luggageItems.sumOf { it.pieceCountText.toIntOrNull() ?: 0 }
-            SummaryLine("Hành lý", "$totalPieces kiện (${state.luggageItems.size} nhóm)")
-            state.luggageItems.forEach { item ->
-                Text(
-                    text = "• ${item.pieceCountText} kiện — ${item.description.trim()}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
-        if (stackButtons) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Báo giá dự kiến", style = MaterialTheme.typography.bodyMedium)
-                StatusBadge(label = "Chưa xác định", tone = BadgeTone.NEUTRAL)
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Báo giá dự kiến", style = MaterialTheme.typography.bodyMedium)
-                StatusBadge(label = "Chưa xác định", tone = BadgeTone.NEUTRAL)
-            }
+        state.baseFareVnd?.let { unitFare ->
+            val totalFare = unitFare * state.passengers.size
+            HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
+            SummaryLine("Giá vé / người", VeQueFormatters.formatVnd(unitFare))
+            SummaryLine("Tổng tiền (${state.passengers.size} người)", VeQueFormatters.formatVnd(totalFare))
         }
     }
 

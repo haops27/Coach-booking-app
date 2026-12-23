@@ -2,6 +2,7 @@ package com.veque.backend.feature.bookings
 
 import com.veque.backend.core.auth.requireAuthSubject
 import com.veque.backend.core.auth.requireIdempotencyKey
+import com.veque.backend.core.operation.ApiException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -47,13 +48,17 @@ fun Route.customerBookingRoutes(service: CustomerBookingService) {
             call.respond(HttpStatusCode.OK, result)
         }
 
-        post("/bookings/{bookingId}/quote-response") {
+        post("/bookings/{bookingId}/cancel") {
             val authSubject = call.requireAuthSubject()
             val bookingId = call.parameters["bookingId"]
             val key = call.requireIdempotencyKey()
-            val request = call.receive<QuoteResponseRequest>()
-            val result = withContext(Dispatchers.IO) { service.respondToQuote(authSubject, bookingId, key, request) }
+            val request = call.receive<CancelBookingRequest>()
+            val result = withContext(Dispatchers.IO) { service.cancelBooking(authSubject, bookingId, key, request) }
             call.respond(HttpStatusCode.OK, result)
+        }
+
+        post("/bookings/{bookingId}/quote-response") {
+            throw ApiException("FEATURE_DISABLED", "Chức năng báo giá đang tạm vô hiệu hóa.", 410)
         }
     }
 }

@@ -209,6 +209,30 @@ class BookingRepository @Inject constructor(
         )
     }
 
+    override suspend fun cancelBooking(
+        bookingId: String,
+        request: CancelBookingRequest,
+    ): OperationOutcome<BookingDetailDto> {
+        val payload = json.encodeToJsonElement(request)
+        return coordinator.execute(
+            operationType = "CUSTOMER_CANCEL_BOOKING",
+            payload = payload,
+            targetBookingId = bookingId,
+            send = { key ->
+                val res: ApiResult<BookingDetailDto> = api.post(
+                    path = "/bookings/$bookingId/cancel",
+                    payload = payload,
+                    authenticated = true,
+                    operationKey = key,
+                )
+                if (res is ApiResult.Success) {
+                    cacheBookingDetail(res.data)
+                }
+                res
+            },
+        )
+    }
+
     private suspend fun cacheBookingDetail(detail: BookingDetailDto, fetchedAt: Long = System.currentTimeMillis()) {
         runCatching {
             localStore.savePrivateCache(

@@ -61,7 +61,6 @@ fun StaffRefundListScreen(
     onRefundPaidAtChange: (String) -> Unit,
     onSubmitRecordRefund: () -> Unit,
     onCheckPendingResult: () -> Unit,
-    onSwitchToCustomerMode: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -87,7 +86,6 @@ fun StaffRefundListScreen(
             onRefundPaidAtChange = onRefundPaidAtChange,
             onSubmitRecordRefund = onSubmitRecordRefund,
             onCheckPendingResult = onCheckPendingResult,
-            onSwitchToCustomerMode = onSwitchToCustomerMode,
         )
     }
 }
@@ -110,7 +108,6 @@ fun StaffRefundListContent(
     onRefundPaidAtChange: (String) -> Unit,
     onSubmitRecordRefund: () -> Unit,
     onCheckPendingResult: () -> Unit,
-    onSwitchToCustomerMode: () -> Unit = {},
 ) {
     RecordRefundDialog(
         state = state.refundDialog,
@@ -133,13 +130,6 @@ fun StaffRefundListContent(
 
     if (state.permissionRevoked) {
         ErrorBanner(message = state.error ?: "Bạn không còn quyền truy cập quản lý hoàn tiền.")
-        OutlinedButton(
-            onClick = onSwitchToCustomerMode,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            shape = RoundedCornerShape(10.dp),
-        ) {
-            Text("Về chế độ hành khách")
-        }
         return
     }
 

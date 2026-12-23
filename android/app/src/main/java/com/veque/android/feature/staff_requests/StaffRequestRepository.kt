@@ -70,4 +70,24 @@ class StaffRequestRepository @Inject constructor(
             },
         )
     }
+
+    override suspend fun decideBooking(
+        bookingId: String,
+        request: BookingDecisionRequest,
+    ): OperationOutcome<StaffBookingDetailDto> {
+        val payload = json.encodeToJsonElement(request)
+        return coordinator.execute(
+            operationType = "DECIDE_BOOKING",
+            payload = payload,
+            targetBookingId = bookingId,
+            send = { key ->
+                api.post(
+                    path = "/staff/bookings/$bookingId/decision",
+                    payload = payload,
+                    authenticated = true,
+                    operationKey = key,
+                )
+            },
+        )
+    }
 }

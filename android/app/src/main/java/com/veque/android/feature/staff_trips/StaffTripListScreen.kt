@@ -1,7 +1,6 @@
 package com.veque.android.feature.staff_trips
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -22,32 +20,29 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.veque.android.core.ui.BadgeTone
 import com.veque.android.core.ui.EmptyState
 import com.veque.android.core.ui.ErrorBanner
-import com.veque.android.core.ui.InfoBanner
 import com.veque.android.core.ui.StatusBadge
+import com.veque.android.core.ui.VeQueBottomNavBar
+import com.veque.android.core.ui.VeQueBottomNavItem
 import com.veque.android.core.ui.VeQueFormatters
 
 private enum class StaffTripFilter(val apiValue: String?, val label: String) {
     ALL(null, "Tất cả"),
     OPEN("OPEN", "Đang mở"),
     FULL("FULL", "Hết chỗ"),
-    DRAFT("DRAFT", "Nháp"),
-    CLOSED("CLOSED", "Đã đóng"),
-    DEPARTED("DEPARTED", "Đã chạy"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +53,6 @@ fun StaffTripListScreen(
     onRefresh: () -> Unit,
     onOpenTrip: (String) -> Unit,
     onCreateTrip: () -> Unit = {},
-    onSwitchToCustomerMode: () -> Unit,
     onOpenAccount: () -> Unit,
     onOpenRequestsPlaceholder: () -> Unit,
     onOpenFinancePlaceholder: () -> Unit,
@@ -67,14 +61,6 @@ fun StaffTripListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Nhà xe · Chuyến xe") },
-                actions = {
-                    TextButton(
-                        onClick = onSwitchToCustomerMode,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text("Về khách")
-                    }
-                },
             )
         },
         bottomBar = {
@@ -95,7 +81,6 @@ fun StaffTripListScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -103,8 +88,18 @@ fun StaffTripListScreen(
                     FilterChip(
                         selected = state.selectedStatus == filter.apiValue,
                         onClick = { onSelectStatus(filter.apiValue) },
-                        label = { Text(filter.label) },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        label = {
+                            Text(
+                                text = filter.label,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp),
                     )
                 }
             }
@@ -122,14 +117,6 @@ fun StaffTripListScreen(
                             shape = RoundedCornerShape(10.dp),
                         ) {
                             Text("Thử lại")
-                        }
-                    } else {
-                        Button(
-                            onClick = onSwitchToCustomerMode,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text("Quay về chế độ Hành khách")
                         }
                     }
                 }
@@ -190,11 +177,6 @@ fun StaffTripListScreen(
                                     Text("+ Tạo chuyến mới")
                                 }
                             }
-                        }
-                        item {
-                            InfoBanner(
-                                "Số chỗ đã xác nhận lấy trực tiếp từ máy chủ. Yêu cầu chưa duyệt và báo giá chưa chốt không tính vào sức chứa.",
-                            )
                         }
                         items(state.items, key = { it.tripId }) { trip ->
                             StaffTripCard(
@@ -302,42 +284,38 @@ private fun StaffTripCard(
     }
 }
 
-enum class StaffTab { TRIPS, REQUESTS, FINANCE, ACCOUNT }
+enum class StaffTab { TRIPS, REQUESTS, ACCOUNT }
 
 @Composable
 fun StaffBottomBar(
     selectedTab: StaffTab,
     onSelectTrips: () -> Unit,
     onSelectRequests: () -> Unit,
-    onSelectFinance: () -> Unit,
+    onSelectFinance: () -> Unit = {},
     onSelectAccount: () -> Unit,
 ) {
-    NavigationBar {
-        NavigationBarItem(
-            selected = selectedTab == StaffTab.TRIPS,
-            onClick = onSelectTrips,
-            icon = { Text("🚌") },
-            label = { Text("Chuyến xe") },
-        )
-        NavigationBarItem(
-            selected = selectedTab == StaffTab.REQUESTS,
-            onClick = onSelectRequests,
-            icon = { Text("📋") },
-            label = { Text("Yêu cầu") },
-        )
-        NavigationBarItem(
-            selected = selectedTab == StaffTab.FINANCE,
-            onClick = onSelectFinance,
-            icon = { Text("₫") },
-            label = { Text("Tài chính") },
-        )
-        NavigationBarItem(
-            selected = selectedTab == StaffTab.ACCOUNT,
-            onClick = onSelectAccount,
-            icon = { Text("👤") },
-            label = { Text("Tài khoản") },
-        )
-    }
+    VeQueBottomNavBar(
+        items = listOf(
+            VeQueBottomNavItem(
+                symbol = "🚌",
+                label = "Chuyến xe",
+                selected = selectedTab == StaffTab.TRIPS,
+                onClick = onSelectTrips,
+            ),
+            VeQueBottomNavItem(
+                symbol = "📋",
+                label = "Yêu cầu",
+                selected = selectedTab == StaffTab.REQUESTS,
+                onClick = onSelectRequests,
+            ),
+            VeQueBottomNavItem(
+                symbol = "👤",
+                label = "Tài khoản",
+                selected = selectedTab == StaffTab.ACCOUNT,
+                onClick = onSelectAccount,
+            ),
+        ),
+    )
 }
 
 internal fun tripStatusLabel(status: String): String = when (status) {

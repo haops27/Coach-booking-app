@@ -83,6 +83,12 @@ data class QuoteResponseRequest(
 )
 
 @Serializable
+data class CancelBookingRequest(
+    val expectedRowVersion: Int,
+    val reason: String,
+)
+
+@Serializable
 data class BookingTripSnapshotDto(
     val tripId: String,
     val code: String,
@@ -93,6 +99,7 @@ data class BookingTripSnapshotDto(
     val departureAt: String,
     val arrivalEstimateAt: String? = null,
     val tripStatus: String,
+    val baseFareVnd: Long = 0L,
     val policyId: String,
     val childRules: String,
     val luggageRules: String,
@@ -172,6 +179,7 @@ data class BookingSummaryDto(
     val departureAt: String,
     val seatCount: Int,
     val passengerCount: Int,
+    val totalFareVnd: Long = 0L,
     val moneySummary: MoneySummaryDto = MoneySummaryDto(),
     val nextStepText: String,
     val updatedAt: String,
@@ -197,6 +205,7 @@ data class BookingDetailDto(
     val latestReview: BookingReviewDto? = null,
     val currentQuote: QuoteDto? = null,
     val quoteHistory: List<QuoteDto> = emptyList(),
+    val totalFareVnd: Long = 0L,
     val moneySummary: MoneySummaryDto = MoneySummaryDto(),
     val nextStepText: String,
     val fetchedAt: String,

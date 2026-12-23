@@ -56,7 +56,6 @@ fun StaffTripFormScreen(
     state: StaffTripFormUiState,
     onBack: () -> Unit,
     onRetryLoad: () -> Unit,
-    onSwitchToCustomerMode: () -> Unit,
     onSelectOperator: (String) -> Unit,
     onSelectRoute: (String) -> Unit,
     onCodeChange: (String) -> Unit,
@@ -102,7 +101,7 @@ fun StaffTripFormScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(if (state.isEditMode) "Sửa chuyến & Chính sách" else "Tạo chuyến mới")
+                    Text(if (state.isEditMode) "Sửa chuyến" else "Tạo chuyến mới")
                 },
                 navigationIcon = {
                     TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -125,15 +124,8 @@ fun StaffTripFormScreen(
                 )
                 EmptyState(
                     title = "Không có quyền quản lý chuyến",
-                    description = "Dữ liệu trên biểu mẫu đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe hoặc quay về chế độ Hành khách.",
+                    description = "Dữ liệu trên biểu mẫu đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe.",
                 )
-                Button(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Chuyển về chế độ Hành khách")
-                }
             }
             return@Scaffold
         }
@@ -455,102 +447,6 @@ fun StaffTripFormScreen(
                 }
             }
 
-            // Section 3: Policy
-            val policyHeading = if (state.isEditMode) {
-                val nextVer = (state.policyVersionNo ?: 1) + 1
-                "3. Ban hành chính sách mới (v$nextVer · bất biến)"
-            } else {
-                "3. Chính sách chuyến (v1)"
-            }
-            TripFormSectionCard(title = policyHeading) {
-                if (state.isEditMode) {
-                    InfoBanner(
-                        message = "Ban hành chính sách mới tạo phiên bản bất biến v+1 cho đơn mới và không ghi đè báo giá khách đã đồng ý.",
-                    )
-                }
-
-                VeQueTextField(
-                    value = state.childRules,
-                    onValueChange = onChildRulesChange,
-                    label = "Quy tắc trẻ em",
-                    singleLine = false,
-                    errorText = state.fieldErrors["policy.childRules"],
-                    enabled = inputsEnabled,
-                )
-                VeQueTextField(
-                    value = state.luggageRules,
-                    onValueChange = onLuggageRulesChange,
-                    label = "Quy tắc hành lý",
-                    singleLine = false,
-                    errorText = state.fieldErrors["policy.luggageRules"],
-                    enabled = inputsEnabled,
-                )
-                VeQueTextField(
-                    value = state.changeCancelRules,
-                    onValueChange = onChangeCancelRulesChange,
-                    label = "Quy tắc đổi / hủy",
-                    singleLine = false,
-                    errorText = state.fieldErrors["policy.changeCancelRules"],
-                    enabled = inputsEnabled,
-                )
-
-                HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
-
-                state.fieldErrors["policy.paymentMethods"]?.let { ErrorBanner(it) }
-                state.fieldErrors["policy.prepayRequired"]?.let { ErrorBanner(it) }
-
-                PolicyToggleRow(
-                    title = "Cho phép trả tiền mặt khi lên xe",
-                    checked = state.allowCashOnBoard,
-                    enabled = inputsEnabled,
-                    onCheckedChange = onAllowCashOnBoardChange,
-                )
-                PolicyToggleRow(
-                    title = "Cho phép chuyển khoản ngân hàng",
-                    checked = state.allowBankTransfer,
-                    enabled = inputsEnabled,
-                    onCheckedChange = onAllowBankTransferChange,
-                )
-                PolicyToggleRow(
-                    title = "Yêu cầu trả trước / đặt cọc",
-                    checked = state.prepayRequired,
-                    enabled = inputsEnabled && state.allowBankTransfer,
-                    onCheckedChange = onPrepayRequiredChange,
-                )
-
-                HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
-                Text("Thông tin tài khoản nhận chuyển khoản", style = MaterialTheme.typography.labelLarge)
-                VeQueTextField(
-                    value = state.payeeName,
-                    onValueChange = onPayeeNameChange,
-                    label = "Tên người nhận",
-                    enabled = inputsEnabled,
-                )
-                VeQueTextField(
-                    value = state.payeeAccount,
-                    onValueChange = onPayeeAccountChange,
-                    label = "Số tài khoản",
-                    enabled = inputsEnabled,
-                )
-                VeQueTextField(
-                    value = state.bankName,
-                    onValueChange = onBankNameChange,
-                    label = "Ngân hàng",
-                    enabled = inputsEnabled,
-                )
-
-                if (state.isEditMode) {
-                    LoadingButton(
-                        label = "Ban hành chính sách mới v${(state.policyVersionNo ?: 1) + 1}",
-                        loading = state.sendState == SendState.SENDING,
-                        loadingLabel = "Đang ban hành chính sách…",
-                        enabled = state.canSubmit,
-                        onClick = onSubmitPublishPolicy,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-
             if (!state.isEditMode) {
                 LoadingButton(
                     label = if (state.publishImmediately) "Tạo chuyến & Công bố" else "Tạo chuyến nháp",
@@ -641,7 +537,6 @@ private fun StaffTripFormCreatePreview() {
             ),
             onBack = {},
             onRetryLoad = {},
-            onSwitchToCustomerMode = {},
             onSelectOperator = {},
             onSelectRoute = {},
             onCodeChange = {},
@@ -710,7 +605,6 @@ private fun StaffTripFormEditPreview() {
             ),
             onBack = {},
             onRetryLoad = {},
-            onSwitchToCustomerMode = {},
             onSelectOperator = {},
             onSelectRoute = {},
             onCodeChange = {},

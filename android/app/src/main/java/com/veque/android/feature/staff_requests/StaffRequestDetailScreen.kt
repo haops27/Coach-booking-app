@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -39,9 +41,11 @@ import com.veque.android.core.ui.MoneyBreakdownCard
 import com.veque.android.core.ui.SendStateBanner
 import com.veque.android.core.ui.StatusBadge
 import com.veque.android.core.ui.VeQueFormatters
+import com.veque.android.core.ui.VeQueTextField
 import com.veque.android.core.ui.VeQueTheme
 import com.veque.android.core.ui.VeQueThemeTokens
 import com.veque.android.core.ui.WarningBanner
+import com.veque.android.core.ui.bookingStatusPresentation
 import com.veque.android.feature.auth.StaffPermissionsDto
 import com.veque.android.feature.booking.BookingRevisionDto
 import com.veque.android.feature.booking.BookingTripSnapshotDto
@@ -57,7 +61,6 @@ fun StaffRequestDetailScreen(
     state: StaffRequestDetailUiState,
     onBack: () -> Unit,
     onRefresh: () -> Unit,
-    onSwitchToCustomerMode: () -> Unit,
     onOpenReviewDialog: () -> Unit,
     onDismissReviewDialog: () -> Unit,
     onSelectOverallDecision: (String) -> Unit,
@@ -80,37 +83,89 @@ fun StaffRequestDetailScreen(
     onDirectReceiptReceivedAtChange: (String) -> Unit = {},
     onSubmitDirectReceipt: () -> Unit = {},
     onCheckPendingDirectReceiptResult: () -> Unit = {},
+    onOpenAcceptDecision: () -> Unit = {},
+    onOpenRejectDecision: () -> Unit = {},
+    onDismissDecisionDialog: () -> Unit = {},
+    onDecisionReasonChange: (String) -> Unit = {},
+    onSubmitDecision: () -> Unit = {},
+    onCheckPendingDecisionResult: () -> Unit = {},
 ) {
-    LuggageReviewDialog(
-        state = state.reviewDialog,
-        submitting = state.sendState == SendState.SENDING,
-        onSelectOverallDecision = onSelectOverallDecision,
-        onReasonChange = onReviewReasonChange,
-        onSelectLuggageDecision = onSelectLuggageDecision,
-        onLuggagePiecesChange = onLuggagePiecesChange,
-        onLuggageNoteChange = onLuggageNoteChange,
-        onSubmit = onSubmitReview,
-        onDismiss = onDismissReviewDialog,
-    )
-
-    if (state.showConfirmSeatsDialog && state.detail != null) {
-        ConfirmSeatsDialog(
-            detail = state.detail,
-            onConfirm = onConfirmSeats,
-            onDismiss = onDismissConfirmSeatsDialog,
+    if (state.decisionDialog.visible && state.detail != null) {
+        val d = state.detail
+        val isAccept = state.decisionDialog.decision == "ACCEPT"
+        val availableSeats = (d.tripSellableCapacity - d.tripConfirmedSeats).coerceAtLeast(0)
+        val totalFare = d.totalFareVnd.takeIf { it > 0L }
+            ?: (d.trip.baseFareVnd * d.currentRevision.seatCount)
+        AlertDialog(
+            onDismissRequest = onDismissDecisionDialog,
+            title = {
+                Text(if (isAccept) "Chấp nhận yêu cầu ${d.code}?" else "Từ chối yêu cầu ${d.code}?")
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    state.decisionDialog.submitError?.let { ErrorBanner(it) }
+                    if (isAccept) {
+                        Text(
+                            text = "Xác nhận cấp ${d.currentRevision.seatCount} chỗ cho ${d.currentRevision.contactName} (chuyến hiện còn $availableSeats/${d.tripSellableCapacity} chỗ).",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        if (totalFare > 0L) {
+                            Text(
+                                text = "Tổng giá vé công khai: ${VeQueFormatters.formatVnd(totalFare)}",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "Nhập lý do từ chối gửi tới khách hàng. Yêu cầu sẽ không chiếm chỗ.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        VeQueTextField(
+                            value = state.decisionDialog.reason,
+                            onValueChange = onDecisionReasonChange,
+                            label = "Lý do từ chối",
+                            errorText = state.decisionDialog.reasonError,
+                            singleLine = false,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = onSubmitDecision,
+                    enabled = state.decisionSendState != SendState.SENDING,
+                    colors = if (isAccept) {
+                        ButtonDefaults.buttonColors()
+                    } else {
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
+                        )
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        when {
+                            state.decisionSendState == SendState.SENDING -> "Đang xử lý…"
+                            isAccept -> "Chấp nhận"
+                            else -> "Từ chối"
+                        },
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = onDismissDecisionDialog,
+                    enabled = state.decisionSendState != SendState.SENDING,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text("Đóng")
+                }
+            },
         )
     }
-
-    RecordReceiptDialog(
-        state = state.receiptDialog,
-        onDismiss = onDismissDirectReceiptDialog,
-        onAmountChange = onDirectReceiptAmountChange,
-        onMethodChange = onDirectReceiptMethodChange,
-        onReferenceChange = onDirectReceiptReferenceChange,
-        onReceivedAtChange = onDirectReceiptReceivedAtChange,
-        onSubmit = onSubmitDirectReceipt,
-        onCheckPendingResult = onCheckPendingDirectReceiptResult,
-    )
 
     Scaffold(
         topBar = {
@@ -144,15 +199,8 @@ fun StaffRequestDetailScreen(
                 )
                 EmptyState(
                     title = "Không có quyền xem yêu cầu này",
-                    description = "Dữ liệu chi tiết đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe hoặc chuyển về chế độ Hành khách.",
+                    description = "Dữ liệu chi tiết đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe.",
                 )
-                Button(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Chuyển về chế độ Hành khách")
-                }
             }
             return@Scaffold
         }
@@ -205,22 +253,11 @@ fun StaffRequestDetailScreen(
                 ErrorBanner(state.error)
             }
 
-            if (state.sendState != SendState.NOT_SENT || state.pendingOperation != null) {
+            if (state.decisionSendState != SendState.NOT_SENT || state.pendingDecisionOperation != null) {
                 SendStateBanner(
-                    sendState = state.sendState,
-                    errorMessage = state.actionError,
-                    onCheckResult = if (state.sendState == SendState.UNKNOWN) onCheckPendingResult else null,
-                    onRetry = null,
-                )
-            }
-
-            if (!state.receiptDialog.visible &&
-                (state.receiptDialog.sendState == SendState.UNKNOWN || state.receiptDialog.pendingOperation != null)
-            ) {
-                SendStateBanner(
-                    sendState = state.receiptDialog.sendState,
-                    errorMessage = state.receiptDialog.submitError,
-                    onCheckResult = onCheckPendingDirectReceiptResult,
+                    sendState = state.decisionSendState,
+                    errorMessage = state.decisionError,
+                    onCheckResult = if (state.decisionSendState == SendState.UNKNOWN) onCheckPendingDecisionResult else null,
                     onRetry = null,
                 )
             }
@@ -238,7 +275,7 @@ fun StaffRequestDetailScreen(
                         modifier = Modifier.fillMaxWidth().padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        StatusBadge(label = "Đã xác nhận chỗ (CONFIRMED)", tone = BadgeTone.SUCCESS)
+                        StatusBadge(label = "Đã chấp nhận & xác nhận chỗ", tone = BadgeTone.SUCCESS)
                         detail.confirmationCode?.takeIf { it.isNotBlank() }?.let { code ->
                             Text(
                                 text = "Mã xác nhận chỗ: $code",
@@ -255,7 +292,7 @@ fun StaffRequestDetailScreen(
                             )
                         }
                         Text(
-                            text = "Sức chứa chuyến cập nhật: ${detail.tripConfirmedSeats}/${detail.tripSellableCapacity} chỗ đã xác nhận (còn $availableAfterConfirm chỗ).",
+                            text = "Sức chứa chuyến: ${detail.tripConfirmedSeats}/${detail.tripSellableCapacity} chỗ đã xác nhận (còn $availableAfterConfirm chỗ).",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             color = semantic.successFg,
@@ -263,42 +300,21 @@ fun StaffRequestDetailScreen(
                     }
                 }
             } else {
-                InfoBanner("Duyệt ở bước này chưa phân bổ chỗ. Sức chứa chuyến chỉ giảm khi xác nhận chỗ nguyên tử ở bước N06/N07.")
-            }
-
-            if (!detail.myPermissions.canReview) {
-                WarningBanner("Tài khoản nhân viên hiện chưa được cấp quyền duyệt yêu cầu và lập báo giá.")
-            }
-
-            FourStatusPanel(
-                bookingStatus = detail.status,
-                luggageStatus = detail.luggageStatus,
-                quoteStatus = detail.quoteStatus,
-                moneySummary = detail.moneySummary,
-                isOffline = false,
-                fetchedAtMillis = VeQueFormatters.parseIsoInstant(detail.fetchedAt)?.toEpochMilli(),
-                hasPendingReconcile = state.pendingOperation != null ||
-                    state.pendingConfirmOperation != null ||
-                    state.receiptDialog.pendingOperation != null,
-                confirmationCode = if (detail.status == "CONFIRMED") detail.confirmationCode else null,
-            )
-
-            // Checklist N07 & atomic seat confirmation (N06, N07, SD11)
-            if (detail.status == "WAITING_CONFIRMATION" ||
-                detail.confirmationChecklist != null ||
-                state.confirmError != null ||
-                state.pendingConfirmOperation != null
-            ) {
-                ConfirmationChecklistCard(
-                    checklist = detail.confirmationChecklist,
-                    bookingStatus = detail.status,
-                    canConfirmSeatsPermission = detail.myPermissions.canConfirmSeats,
-                    canOpenConfirmSeats = state.canOpenConfirmSeats,
-                    confirmSendState = state.confirmSendState,
-                    confirmError = state.confirmError,
-                    onOpenConfirmSeatsDialog = onOpenConfirmSeatsDialog,
-                    onCheckPendingConfirmResult = onCheckPendingConfirmResult,
-                )
+                val pres = bookingStatusPresentation(detail.status, null)
+                StaffDetailCard(title = "Trạng thái yêu cầu") {
+                    StatusBadge(label = pres.label, tone = pres.tone)
+                    if (detail.status == "REJECTED") {
+                        detail.latestReview?.reason?.takeIf { it.isNotBlank() }?.let { reason ->
+                            ErrorBanner("Lý do từ chối: $reason")
+                        }
+                    } else {
+                        Text(
+                            text = "Yêu cầu chưa giữ chỗ cho đến khi nhà xe bấm Chấp nhận.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
 
             // Trip capacity & customer contact
@@ -345,13 +361,10 @@ fun StaffRequestDetailScreen(
                 )
             }
 
-            // Passengers & seats
-            StaffDetailCard(title = "Hành khách & Số chỗ (${detail.currentRevision.seatCount} chỗ)") {
-                Text(
-                    text = "Phiên bản yêu cầu #${detail.currentRevision.revisionNo} · ${detail.currentRevision.passengers.size} hành khách",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            // Passengers & published fare
+            val totalFareVnd = detail.totalFareVnd.takeIf { it > 0L }
+                ?: (detail.trip.baseFareVnd * detail.currentRevision.seatCount)
+            StaffDetailCard(title = "Hành khách (${detail.currentRevision.seatCount} người)") {
                 detail.currentRevision.passengers.forEach { pax ->
                     val booker = if (pax.isBooker) " · Người đặt" else ""
                     Text(
@@ -359,140 +372,37 @@ fun StaffRequestDetailScreen(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-            }
-
-            // Luggage + latest review decisions
-            StaffDetailCard(title = "Hành lý & Kết quả duyệt gần nhất") {
-                val decisionsById = detail.latestReview?.luggageDecisions
-                    ?.associateBy { it.luggageItemId }
-                    .orEmpty()
-                if (detail.currentRevision.luggageItems.isEmpty()) {
+                if (totalFareVnd > 0L) {
+                    HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
                     Text(
-                        text = "Đơn này không có hành lý ký gửi.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = "Tổng giá vé công khai: ${VeQueFormatters.formatVnd(totalFareVnd)}",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
                     )
-                } else {
-                    detail.currentRevision.luggageItems.forEach { item ->
-                        val dec = decisionsById[item.id]
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp),
-                            color = VeQueThemeTokens.semantic.surfaceSubtle,
-                            border = BorderStroke(1.dp, VeQueThemeTokens.semantic.borderDefault),
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Text(
-                                    text = "${item.description} (${item.pieceCount} kiện)",
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                when (dec?.decision) {
-                                    "ACCEPTED" -> StatusBadge("Chấp nhận đủ (${dec.acceptedPieces}/${item.pieceCount} kiện)", tone = BadgeTone.SUCCESS)
-                                    "PARTIAL" -> {
-                                        StatusBadge("Một phần (${dec.acceptedPieces}/${item.pieceCount} kiện)", tone = BadgeTone.WARNING)
-                                        dec.note?.let { Text("Ghi chú: $it", style = MaterialTheme.typography.bodySmall) }
-                                    }
-                                    "REJECTED" -> {
-                                        StatusBadge("Từ chối (0/${item.pieceCount} kiện)", tone = BadgeTone.ERROR)
-                                        dec.note?.let { Text("Lý do: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                                    }
-                                    else -> StatusBadge("Chờ duyệt", tone = BadgeTone.NEUTRAL)
-                                }
-                            }
-                        }
-                    }
                 }
             }
 
-            if (detail.myPermissions.canReceiveMoney) {
-                OutlinedButton(
-                    onClick = onOpenDirectReceiptDialog,
-                    enabled = state.canOpenDirectReceipt,
+            // Primary direct actions: Accept or Reject
+            if (detail.status in StaffRequestDetailUiState.ACTIONABLE_STATUSES) {
+                Button(
+                    onClick = onOpenAcceptDecision,
+                    enabled = state.canAcceptDirect,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(10.dp),
                 ) {
-                    Text("Ghi thu tiền trực tiếp")
+                    Text("Chấp nhận yêu cầu")
                 }
-            }
-
-            // Primary actions
-            Button(
-                onClick = onOpenReviewDialog,
-                enabled = state.canOpenReview,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Text("Duyệt chỗ & hành lý")
-            }
-
-            OutlinedButton(
-                onClick = { onOpenQuoteBuilder(detail.bookingId) },
-                enabled = state.canOpenQuote,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Text("Lập / Sửa báo giá")
-            }
-
-            if (
-                detail.myPermissions.canReview &&
-                detail.status in StaffRequestDetailUiState.QUOTABLE_STATUSES &&
-                !state.hasAcceptedReviewForCurrentRevision
-            ) {
-                Text(
-                    text = "Cần duyệt ACCEPTED cho phiên bản yêu cầu hiện tại trước khi lập hoặc sửa báo giá.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = VeQueThemeTokens.semantic.warningFg,
-                )
-            }
-
-            // History: quotes (including DRAFT internal), revisions, reviews
-            val allQuotes = buildList {
-                detail.currentQuote?.let { add(it) }
-                detail.quoteHistory.forEach { q ->
-                    if (none { it.quoteId == q.quoteId }) add(q)
+                OutlinedButton(
+                    onClick = onOpenRejectDecision,
+                    enabled = state.canRejectDirect,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Text("Từ chối yêu cầu", color = MaterialTheme.colorScheme.error)
                 }
-            }.sortedByDescending { it.versionNo }
-
-            if (allQuotes.isNotEmpty()) {
-                StaffDetailCard(title = "Báo giá & Lịch sử báo giá (${allQuotes.size})") {
-                    allQuotes.forEach { quote ->
-                        if (quote.status == "DRAFT") {
-                            StatusBadge(
-                                label = "Bản nháp nội bộ — chưa gửi khách",
-                                tone = BadgeTone.WARNING,
-                            )
-                        }
-                        MoneyBreakdownCard(
-                            lines = quote.lines,
-                            totalVnd = quote.totalVnd,
-                            prepayVnd = quote.prepayVnd,
-                            title = if (quote.status == "DRAFT") "Báo giá nháp nội bộ" else "Báo giá",
-                            versionNo = quote.versionNo,
-                            quoteStatus = quote.status,
-                        )
-                    }
-                }
-            }
-
-            if (detail.revisionHistory.isNotEmpty() || detail.reviewHistory.isNotEmpty()) {
-                StaffDetailCard(title = "Lịch sử phiên bản & duyệt") {
-                    detail.revisionHistory.forEach { rev ->
-                        Text(
-                            text = "• Revision #${rev.revisionNo}: ${rev.seatCount} chỗ, ${rev.passengers.size} người, ${rev.luggageItems.size} nhóm đồ (${VeQueFormatters.formatIsoDateTimeVn(rev.submittedAt)})",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    detail.reviewHistory.forEach { revw ->
-                        val reasonPart = revw.reason?.takeIf { it.isNotBlank() }?.let { " — $it" }.orEmpty()
-                        Text(
-                            text = "• Review #${revw.reviewNo}: ${revw.decision}$reasonPart (${VeQueFormatters.formatIsoDateTimeVn(revw.createdAt)})",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
+                if (!detail.myPermissions.canConfirmSeats && !detail.myPermissions.canReview) {
+                    WarningBanner("Tài khoản nhân viên hiện chưa được cấp quyền duyệt hoặc xác nhận chỗ.")
                 }
             }
         }
@@ -578,7 +488,6 @@ private fun StaffRequestDetailScreenPreview() {
             ),
             onBack = {},
             onRefresh = {},
-            onSwitchToCustomerMode = {},
             onOpenReviewDialog = {},
             onDismissReviewDialog = {},
             onSelectOverallDecision = {},

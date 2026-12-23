@@ -215,29 +215,6 @@ fun CancelTripSummaryCard(
             HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
             SummaryMetricFlow("Số đơn bị ảnh hưởng", "${summary.affectedBookingCount} đơn")
             SummaryMetricFlow("Số chỗ đã giải phóng", "${summary.releasedSeatCount} chỗ")
-            SummaryMetricFlow("Nghĩa vụ hoàn tiền đã mở", "${summary.createdRefundObligationCount} nghĩa vụ")
-            SummaryMetricFlow(
-                label = "Tổng số tiền phải hoàn",
-                value = VeQueFormatters.formatVnd(summary.totalAuthorizedRefundVnd),
-                highlight = true,
-            )
-            WarningBanner(
-                message = "Các nghĩa vụ hoàn tiền đang ở trạng thái Đang mở. Vui lòng thực hiện chi hoàn thủ công ở mục Hoàn tiền.",
-            )
-            OutlinedButton(
-                onClick = onOpenRefunds,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Text("Mở mục Hoàn tiền")
-            }
-            OutlinedButton(
-                onClick = onOpenChanges,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Text("Xem hồ sơ hủy chuyến")
-            }
             TextButton(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),

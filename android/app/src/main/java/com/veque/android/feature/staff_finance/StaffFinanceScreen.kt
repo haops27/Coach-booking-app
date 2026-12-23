@@ -86,7 +86,6 @@ fun StaffFinanceScreen(
     onReviewNoteChange: (String) -> Unit,
     onSubmitReviewClaim: () -> Unit,
     onCheckPendingReviewResult: () -> Unit,
-    onSwitchToCustomerMode: () -> Unit,
     bottomBar: @Composable () -> Unit,
     initialSection: StaffFinanceSection = StaffFinanceSection.RECEIPTS,
     requestedSection: StaffFinanceSection? = null,
@@ -170,15 +169,8 @@ fun StaffFinanceScreen(
                 )
                 EmptyState(
                     title = "Không có quyền truy cập Tài chính nhà xe",
-                    description = "Dữ liệu tài chính đã được xóa khỏi bộ nhớ. Liên hệ quản trị nhà xe hoặc chuyển về chế độ Hành khách.",
+                    description = "Dữ liệu tài chính đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe.",
                 )
-                Button(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Chuyển về chế độ Hành khách")
-                }
             }
             return@Scaffold
         }
@@ -257,7 +249,6 @@ fun StaffFinanceScreen(
                         onRefundPaidAtChange = onRefundPaidAtChange,
                         onSubmitRecordRefund = onSubmitRecordRefund,
                         onCheckPendingResult = onCheckPendingRefundResult,
-                        onSwitchToCustomerMode = onSwitchToCustomerMode,
                     )
                 }
 
@@ -656,7 +647,6 @@ private fun StaffFinanceScreenPreview() {
             onReviewNoteChange = {},
             onSubmitReviewClaim = {},
             onCheckPendingReviewResult = {},
-            onSwitchToCustomerMode = {},
             bottomBar = {},
             refundState = previewStaffRefundState(),
         )
@@ -689,7 +679,6 @@ private fun StaffFinanceScreenRefundsPreview() {
             onReviewNoteChange = {},
             onSubmitReviewClaim = {},
             onCheckPendingReviewResult = {},
-            onSwitchToCustomerMode = {},
             bottomBar = {},
             initialSection = StaffFinanceSection.REFUNDS,
             refundState = previewStaffRefundState(),

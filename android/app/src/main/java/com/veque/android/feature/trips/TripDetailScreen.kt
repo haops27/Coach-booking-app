@@ -119,7 +119,7 @@ fun TripDetailScreen(
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            trip.fareNote,
+                            "Giá vé công khai / người",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -159,25 +159,6 @@ fun TripDetailScreen(
                     }
                 }
 
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                ) {
-                    val p = trip.policy
-                    val payMethods = buildList {
-                        if (p.allowCashOnBoard) add("Trả khi lên xe")
-                        if (p.allowBankTransfer) add("Chuyển khoản")
-                    }.joinToString(" / ")
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Chính sách chuyến (Phiên bản ${p.versionNo})", style = MaterialTheme.typography.titleMedium)
-                        Text("• Trẻ em: ${p.childRules}", style = MaterialTheme.typography.bodyMedium)
-                        Text("• Hành lý: ${p.luggageRules}", style = MaterialTheme.typography.bodyMedium)
-                        Text("• Thanh toán: $payMethods (${if (p.prepayRequired) "yêu cầu trả trước" else "không bắt buộc trả trước"})", style = MaterialTheme.typography.bodyMedium)
-                        Text("• Đổi / hủy: ${p.changeCancelRules}", style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-
                 val isTripOpen = trip.status == "OPEN"
                 Button(
                     onClick = onRequestBookingClick,
@@ -197,7 +178,7 @@ fun TripDetailScreen(
                     when {
                         !isTripOpen -> "Chuyến hiện ở trạng thái ${trip.status}, không thể tạo yêu cầu đặt chỗ mới."
                         !isLoggedIn -> "Chưa đăng nhập vẫn xem được toàn bộ chuyến. Bấm nút trên sẽ mở Đăng nhập rồi chuyển thẳng tới biểu mẫu gửi yêu cầu (AND01)."
-                        else -> "Gửi yêu cầu đặt chỗ chưa phải vé và chưa giữ chỗ cho đến khi nhà xe duyệt, bạn đồng ý báo giá và nhà xe xác nhận chỗ."
+                        else -> "Gửi yêu cầu đặt chỗ chưa giữ chỗ cho đến khi nhà xe kiểm tra chỗ trống và xác nhận."
                     }
                 )
             }

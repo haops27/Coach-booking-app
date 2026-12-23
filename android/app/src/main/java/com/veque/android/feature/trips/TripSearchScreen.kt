@@ -35,10 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.veque.android.core.ui.BadgeTone
 import com.veque.android.core.ui.ErrorBanner
-import com.veque.android.core.ui.InfoBanner
 import com.veque.android.core.ui.LoadingButton
 import com.veque.android.core.ui.OfflineFreshnessBanner
 import com.veque.android.core.ui.StatusBadge
@@ -51,7 +51,7 @@ import java.time.ZoneOffset
 @Composable
 fun TripSearchScreen(
     state: TripSearchUiState,
-    greetingBadge: String,
+    greetingBadge: String? = null,
     isLoggedIn: Boolean,
     hasStaffRole: Boolean,
     onRetryLocations: () -> Unit,
@@ -63,7 +63,6 @@ fun TripSearchScreen(
     onQuickLogin: () -> Unit,
     onQuickRegister: () -> Unit,
     onSwitchToStaff: () -> Unit,
-    onOpenHealthCheck: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
@@ -116,20 +115,25 @@ fun TripSearchScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("VỀ QUÊ", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            StatusBadge(
-                label = greetingBadge,
-                tone = if (isLoggedIn) BadgeTone.SUCCESS else BadgeTone.INFO,
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Chuyến về quê,\nan tâm hơn.", style = MaterialTheme.typography.displaySmall)
             Text(
-                "Xem giá cơ sở và chính sách trước khi gửi yêu cầu đặt chỗ.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = "VỀ QUÊ",
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.primary,
             )
+            if (!greetingBadge.isNullOrBlank()) {
+                StatusBadge(
+                    label = greetingBadge,
+                    tone = if (isLoggedIn) BadgeTone.SUCCESS else BadgeTone.INFO,
+                )
+            }
         }
+        Text(
+            text = "Chuyến về quê, an tâm hơn.",
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
 
         if (state.isOffline) {
             OfflineFreshnessBanner(fetchedAt = state.fetchedAt)
@@ -218,8 +222,6 @@ fun TripSearchScreen(
             }
         }
 
-        InfoBanner("Chiều quay lại sẽ được đặt độc lập khi bạn sẵn sàng — không ép mua khứ hồi.")
-
         if (!isLoggedIn) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -248,14 +250,6 @@ fun TripSearchScreen(
             ) {
                 Text("Chuyển sang giao diện Nhà xe")
             }
-        }
-
-        OutlinedButton(
-            onClick = onOpenHealthCheck,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            shape = RoundedCornerShape(10.dp),
-        ) {
-            Text("Kiểm tra kết nối máy chủ (/health)")
         }
     }
 }

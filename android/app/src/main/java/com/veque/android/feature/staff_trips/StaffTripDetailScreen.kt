@@ -283,39 +283,6 @@ fun StaffTripDetailScreen(
                         }
                     }
 
-                    trip.policy?.let { policy ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        ) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Chính sách đang áp dụng (v${policy.versionNo})", style = MaterialTheme.typography.titleMedium)
-                                Text("Trẻ em: ${policy.childRules}")
-                                Text("Hành lý: ${policy.luggageRules}")
-                                Text("Đổi / hủy: ${policy.changeCancelRules}")
-                            }
-                        }
-                    }
-
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Quyền của tôi trên chuyến này", style = MaterialTheme.typography.titleMedium)
-                            val p = trip.myPermissions
-                            StaffPermissionRow("Quản lý chuyến", p.canManageTrips)
-                            StaffPermissionRow("Duyệt yêu cầu & báo giá", p.canReview)
-                            StaffPermissionRow("Xác nhận chỗ", p.canConfirmSeats)
-                            StaffPermissionRow("Xác nhận thu tiền", p.canReceiveMoney)
-                            StaffPermissionRow("Ghi nhận hoàn tiền", p.canRefund)
-                            StaffPermissionRow("Xử lý đổi / hủy", p.canProcessChanges)
-                            StaffPermissionRow("Cập nhật chuyến", p.canUpdateTrip)
-                        }
-                    }
-
                     if (trip.myPermissions.canManageTrips) {
                         Button(
                             onClick = { onEditTrip(trip.tripId) },
@@ -323,7 +290,7 @@ fun StaffTripDetailScreen(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             shape = RoundedCornerShape(10.dp),
                         ) {
-                            Text("Sửa chuyến & Cập nhật chính sách")
+                            Text("Sửa chuyến")
                         }
 
                         if (trip.status == "DRAFT" || trip.status == "CLOSED") {
@@ -371,20 +338,5 @@ fun StaffTripDetailScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun StaffPermissionRow(label: String, allowed: Boolean) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        StatusBadge(
-            label = if (allowed) "Có" else "Không",
-            tone = if (allowed) BadgeTone.SUCCESS else BadgeTone.NEUTRAL,
-        )
     }
 }

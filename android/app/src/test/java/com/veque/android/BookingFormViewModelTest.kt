@@ -141,7 +141,7 @@ class BookingFormViewModelTest {
     }
 
     @Test
-    fun prefillsContactFromProfileAndAllowsSeatMismatchWithPassengers() = runTest {
+    fun prefillsContactFromProfileAndSyncsSeatCountWithPassengers() = runTest {
         val bookingGateway = FakeBookingGateway()
         val vm = BookingFormViewModel(bookingGateway, StubTripGateway(demoTrip), StubAuthGateway(demoProfile))
 
@@ -150,22 +150,18 @@ class BookingFormViewModelTest {
 
         assertEquals("Nguyễn Thị Hương", vm.state.value.contactName)
         assertEquals("0912345678", vm.state.value.contactPhone)
-        assertEquals(demoTrip.policy.childRules, vm.state.value.childRules)
 
-        // 3 passengers (1 adult + 2 children), 2 seats
+        // Direct booking flow: 3 passengers => 3 seats automatically
         vm.addPassenger()
         vm.addPassenger()
-        vm.incrementSeatCount()
         val pax = vm.state.value.passengers
-        vm.updatePassengerName(pax[1].localId, "Bé Minh")
-        vm.updatePassengerAgeBand(pax[1].localId, "CHILD_UNDER_6")
-        vm.updatePassengerName(pax[2].localId, "Bé An")
-        vm.updatePassengerAgeBand(pax[2].localId, "CHILD_6_11")
+        vm.updatePassengerName(pax[1].localId, "Hành khách 2")
+        vm.updatePassengerName(pax[2].localId, "Hành khách 3")
         advanceUntilIdle()
 
-        assertEquals(2, vm.state.value.seatCount)
+        assertEquals(3, vm.state.value.seatCount)
         assertEquals(3, vm.state.value.passengers.size)
-        assertTrue(vm.state.value.seatMismatchWithPassengers)
+        assertFalse(vm.state.value.seatMismatchWithPassengers)
         assertTrue(vm.proceedToReview())
         assertEquals(2, vm.state.value.step)
     }
@@ -178,9 +174,9 @@ class BookingFormViewModelTest {
         vm1.initCreate(demoTrip.tripId)
         advanceUntilIdle()
         vm1.onContactNameChange("Trần Văn Minh")
-        vm1.incrementSeatCount()
-        vm1.addLuggageItem()
-        vm1.setNoLuggage(true)
+        vm1.addPassenger()
+        val secondPax = vm1.state.value.passengers[1]
+        vm1.updatePassengerName(secondPax.localId, "Trần Văn Hùng")
         advanceUntilIdle()
 
         // Simulate process death by creating a fresh ViewModel reading from the same BookingGateway draft store
@@ -191,7 +187,8 @@ class BookingFormViewModelTest {
         assertTrue(vm2.state.value.draftRestoredNotice)
         assertEquals("Trần Văn Minh", vm2.state.value.contactName)
         assertEquals(2, vm2.state.value.seatCount)
-        assertFalse(vm2.state.value.noLuggage)
+        assertEquals(2, vm2.state.value.passengers.size)
+        assertTrue(vm2.state.value.noLuggage)
         assertTrue(vm2.state.value.luggageItems.isEmpty())
 
         assertTrue(vm2.proceedToReview())
@@ -221,9 +218,10 @@ class BookingFormViewModelTest {
         assertTrue(st.showEditInvalidationWarning)
         assertEquals(FakeBookingGateway.BOOKING_ID_QUOTE_READY, st.bookingId)
         assertEquals(4, st.expectedRowVersion)
-        assertEquals(2, st.seatCount)
+        assertEquals(3, st.seatCount)
         assertEquals(3, st.passengers.size)
-        assertEquals(3, st.luggageItems.size)
+        assertTrue(st.noLuggage)
+        assertTrue(st.luggageItems.isEmpty())
     }
 
     @Test

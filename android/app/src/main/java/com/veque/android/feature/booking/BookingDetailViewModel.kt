@@ -39,7 +39,22 @@ data class BookingDetailUiState(
     val showQuoteHistory: Boolean = false,
     val paymentClaim: PaymentClaimDialogState = PaymentClaimDialogState(),
     val notifyRefreshBookingsEvent: Boolean = false,
+    val showCancelDialog: Boolean = false,
+    val cancelReason: String = "",
+    val cancelReasonError: String? = null,
+    val cancelSendState: SendState = SendState.NOT_SENT,
+    val cancelError: String? = null,
+    val pendingCancelOperation: PendingOperationEntity? = null,
 ) {
+    val canCancelBooking: Boolean
+        get() {
+            val d = detail ?: return false
+            return d.status in CANCELLABLE_BOOKING_STATUSES &&
+                d.trip.tripStatus != "CANCELLED" &&
+                !isOffline &&
+                cancelSendState != SendState.SENDING &&
+                cancelSendState != SendState.UNKNOWN
+        }
     val hasIncompleteQuote: Boolean
         get() {
             val q = detail?.currentQuote ?: return false
@@ -95,7 +110,15 @@ data class BookingDetailUiState(
             "WAITING_CONFIRMATION",
             "CONFIRMED",
         )
+        val CANCELLABLE_BOOKING_STATUSES = setOf(
+            "PENDING_REVIEW",
+            "NEEDS_EDIT",
+            "WAITING_CUSTOMER",
+            "WAITING_CONFIRMATION",
+            "CONFIRMED",
+        )
         const val OP_CREATE_PAYMENT_CLAIM = "CREATE_PAYMENT_CLAIM"
+        const val OP_CUSTOMER_CANCEL_BOOKING = "CUSTOMER_CANCEL_BOOKING"
     }
 }
 
@@ -160,6 +183,12 @@ class BookingDetailViewModel internal constructor(
                         it.sendState == SendState.UNKNOWN.name &&
                         PendingOperationMatcher.matchesBookingId(it, bookingId)
                 }
+            val pendingCancelOp = bookingGateway.listPendingOperations()
+                .firstOrNull {
+                    it.operationType == BookingDetailUiState.OP_CUSTOMER_CANCEL_BOOKING &&
+                        it.sendState == SendState.UNKNOWN.name &&
+                        PendingOperationMatcher.matchesBookingId(it, bookingId)
+                }
 
             val (result, fallbackErr) = bookingGateway.getBookingDetail(bookingId)
             when (result) {
@@ -191,6 +220,12 @@ class BookingDetailViewModel internal constructor(
                         error = fallbackErr?.message,
                         pendingOperation = pendingQuoteOp,
                         sendState = nextSendState,
+                        pendingCancelOperation = pendingCancelOp,
+                        cancelSendState = when {
+                            pendingCancelOp != null -> SendState.UNKNOWN
+                            preserveActionError && cur.cancelError != null -> SendState.FAILED
+                            else -> SendState.NOT_SENT
+                        },
                         paymentClaim = nextPaymentClaim,
                     )
                 }
@@ -713,6 +748,152 @@ class BookingDetailViewModel internal constructor(
         }
         if (bookingId.isNotBlank()) {
             load(bookingId)
+        }
+    }
+
+    fun openCancelDialog() {
+        val cur = _state.value
+        if (!cur.canCancelBooking) return
+        _state.update {
+            it.copy(
+                showCancelDialog = true,
+                cancelReasonError = null,
+                cancelError = null,
+            )
+        }
+    }
+
+    fun dismissCancelDialog() {
+        if (_state.value.cancelSendState == SendState.SENDING) return
+        _state.update {
+            it.copy(
+                showCancelDialog = false,
+                cancelReasonError = null,
+            )
+        }
+    }
+
+    fun onCancelReasonChange(reason: String) {
+        _state.update {
+            it.copy(
+                cancelReason = reason,
+                cancelReasonError = null,
+                cancelError = null,
+            )
+        }
+    }
+
+    fun submitCancelBooking(): Boolean {
+        val cur = _state.value
+        val detail = cur.detail ?: return false
+        if (!cur.canCancelBooking) return false
+
+        val trimmed = cur.cancelReason.trim()
+        if (trimmed.length !in 2..300) {
+            _state.update { it.copy(cancelReasonError = "Vui lòng nhập lý do hủy (2–300 ký tự).") }
+            return false
+        }
+
+        val req = CancelBookingRequest(
+            expectedRowVersion = detail.rowVersion,
+            reason = trimmed,
+        )
+        _state.update {
+            it.copy(
+                cancelSendState = SendState.SENDING,
+                cancelReasonError = null,
+                cancelError = null,
+            )
+        }
+        actionJob?.cancel()
+        actionJob = viewModelScope.launch {
+            when (val outcome = bookingGateway.cancelBooking(detail.bookingId, req)) {
+                is OperationOutcome.Succeeded -> _state.update {
+                    it.copy(
+                        detail = outcome.data,
+                        showCancelDialog = false,
+                        cancelReason = "",
+                        cancelReasonError = null,
+                        cancelSendState = SendState.SYNCED,
+                        cancelError = null,
+                        pendingCancelOperation = null,
+                        notifyRefreshBookingsEvent = true,
+                    )
+                }
+                is OperationOutcome.UnknownOutcome -> {
+                    val saved = bookingGateway.listPendingOperations()
+                        .firstOrNull { it.clientKey == outcome.clientKey }
+                    _state.update {
+                        it.copy(
+                            showCancelDialog = false,
+                            cancelSendState = SendState.UNKNOWN,
+                            pendingCancelOperation = saved,
+                            cancelError = outcome.message,
+                        )
+                    }
+                }
+                is OperationOutcome.Failed -> {
+                    val err = outcome.error
+                    _state.update {
+                        it.copy(
+                            cancelSendState = SendState.FAILED,
+                            cancelError = err.message,
+                            cancelReasonError = (err as? AppError.Validation)?.fields?.get("reason"),
+                        )
+                    }
+                    if (err is AppError.VersionConflict) {
+                        _state.update { it.copy(showCancelDialog = false) }
+                        load(detail.bookingId, preserveActionError = true)
+                    }
+                }
+                OperationOutcome.StaleSession -> _state.update { it.copy(cancelSendState = SendState.NOT_SENT) }
+            }
+        }
+        return true
+    }
+
+    fun checkPendingCancelResult() {
+        val pending = _state.value.pendingCancelOperation ?: return
+        if (_state.value.cancelSendState == SendState.SENDING) return
+        _state.update { it.copy(cancelSendState = SendState.SENDING, cancelError = null) }
+        actionJob?.cancel()
+        actionJob = viewModelScope.launch {
+            when (val outcome = bookingGateway.reconcilePendingOperation(pending)) {
+                is OperationOutcome.Succeeded -> {
+                    val resolved = outcome.data
+                    if (resolved != null) {
+                        _state.update {
+                            it.copy(
+                                detail = resolved,
+                                cancelSendState = SendState.SYNCED,
+                                pendingCancelOperation = null,
+                                cancelError = null,
+                                cancelReason = "",
+                                notifyRefreshBookingsEvent = true,
+                            )
+                        }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                cancelSendState = SendState.NOT_SENT,
+                                pendingCancelOperation = null,
+                                cancelError = "Máy chủ chưa ghi nhận yêu cầu hủy trước đó. Bạn có thể thực hiện lại.",
+                            )
+                        }
+                    }
+                }
+                is OperationOutcome.UnknownOutcome -> _state.update {
+                    it.copy(cancelSendState = SendState.UNKNOWN, cancelError = outcome.message)
+                }
+                is OperationOutcome.Failed -> _state.update {
+                    it.copy(
+                        cancelSendState = SendState.FAILED,
+                        pendingCancelOperation = null,
+                        cancelError = outcome.error.message,
+                    )
+                }
+                OperationOutcome.StaleSession -> _state.update { it.copy(cancelSendState = SendState.NOT_SENT) }
+            }
         }
     }
 

@@ -1,8 +1,12 @@
 package com.veque.android.feature.staff_trips
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -12,6 +16,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.veque.android.app.SessionHeaderViewModel
+import com.veque.android.feature.auth.ProfileScreen
+import com.veque.android.feature.auth.ProfileViewModel
 import com.veque.android.feature.staff_changes.StaffChangeDetailScreen
 import com.veque.android.feature.staff_changes.StaffChangeDetailViewModel
 import com.veque.android.feature.staff_changes.StaffChangeRequestsScreen
@@ -38,6 +44,7 @@ private const val STAFF_REQUEST_QUOTE_PATTERN = "staff/requests/{bookingId}/quot
 private const val STAFF_FINANCE_ROUTE = "staff/finance"
 private const val STAFF_CHANGES_ROUTE = "staff/changes"
 private const val STAFF_CHANGE_DETAIL_PATTERN = "staff/changes/{changeRequestId}"
+const val STAFF_ACCOUNT_ROUTE = "staff/account"
 internal const val KEY_REFRESH_STAFF_DETAIL = "refresh_staff_detail"
 internal const val KEY_REFRESH_STAFF_REQUESTS = "refresh_staff_requests"
 internal const val KEY_REFRESH_STAFF_TRIPS = "refresh_staff_trips"
@@ -49,9 +56,11 @@ private const val KEY_FINANCE_SECTION = "finance_section"
 
 fun NavGraphBuilder.staffNavGraph(
     navController: NavHostController,
-    onSwitchToCustomerMode: () -> Unit,
-    onOpenAccount: () -> Unit,
+    onLoggedOut: () -> Unit,
 ) {
+    val openStaffAccount: () -> Unit = {
+        navController.navigate(STAFF_ACCOUNT_ROUTE) { launchSingleTop = true }
+    }
     navigation(startDestination = STAFF_TRIPS_ROUTE, route = STAFF_GRAPH_ROUTE) {
         composable(STAFF_TRIPS_ROUTE) { entry ->
             val sessionObserver: SessionHeaderViewModel = hiltViewModel()
@@ -83,8 +92,7 @@ fun NavGraphBuilder.staffNavGraph(
                 onRefresh = vm::refresh,
                 onOpenTrip = { tripId -> navController.navigate("staff/trips/${Uri.encode(tripId)}") },
                 onCreateTrip = { navController.navigate(STAFF_TRIP_NEW_ROUTE) },
-                onSwitchToCustomerMode = onSwitchToCustomerMode,
-                onOpenAccount = onOpenAccount,
+                onOpenAccount = openStaffAccount,
                 onOpenRequestsPlaceholder = {
                     navController.navigate(STAFF_REQUESTS_ROUTE) { launchSingleTop = true }
                 },
@@ -111,7 +119,6 @@ fun NavGraphBuilder.staffNavGraph(
                 state = state,
                 onBack = { navController.popBackStack() },
                 onRetryLoad = vm::retryLoad,
-                onSwitchToCustomerMode = onSwitchToCustomerMode,
                 onSelectOperator = vm::selectOperator,
                 onSelectRoute = vm::selectRoute,
                 onCodeChange = vm::onCodeChange,
@@ -260,7 +267,6 @@ fun NavGraphBuilder.staffNavGraph(
                 state = state,
                 onBack = { navController.popBackStack() },
                 onRetryLoad = vm::retryLoad,
-                onSwitchToCustomerMode = onSwitchToCustomerMode,
                 onSelectOperator = vm::selectOperator,
                 onSelectRoute = vm::selectRoute,
                 onCodeChange = vm::onCodeChange,
@@ -341,14 +347,13 @@ fun NavGraphBuilder.staffNavGraph(
                 onOpenDetail = { bookingId ->
                     navController.navigate("staff/requests/${Uri.encode(bookingId)}")
                 },
-                onSwitchToCustomerMode = onSwitchToCustomerMode,
                 bottomBar = {
                     StaffBottomBar(
                         selectedTab = StaffTab.REQUESTS,
                         onSelectTrips = { navController.popBackStack(STAFF_TRIPS_ROUTE, false) },
                         onSelectRequests = {},
                         onSelectFinance = { navController.navigate(STAFF_FINANCE_ROUTE) { launchSingleTop = true } },
-                        onSelectAccount = onOpenAccount,
+                        onSelectAccount = openStaffAccount,
                     )
                 },
             )
@@ -404,7 +409,6 @@ fun NavGraphBuilder.staffNavGraph(
                 state = state,
                 onBack = { navController.popBackStack() },
                 onRefresh = vm::refresh,
-                onSwitchToCustomerMode = onSwitchToCustomerMode,
                 onOpenReviewDialog = vm::openReviewDialog,
                 onDismissReviewDialog = vm::dismissReviewDialog,
                 onSelectOverallDecision = vm::selectOverallDecision,
@@ -429,6 +433,12 @@ fun NavGraphBuilder.staffNavGraph(
                 onDirectReceiptReceivedAtChange = vm::onDirectReceiptReceivedAtChange,
                 onSubmitDirectReceipt = { vm.submitDirectReceipt() },
                 onCheckPendingDirectReceiptResult = vm::checkPendingDirectReceiptResult,
+                onOpenAcceptDecision = vm::openAcceptDecisionDialog,
+                onOpenRejectDecision = vm::openRejectDecisionDialog,
+                onDismissDecisionDialog = vm::dismissDecisionDialog,
+                onDecisionReasonChange = vm::onDecisionReasonChange,
+                onSubmitDecision = { vm.submitDecision() },
+                onCheckPendingDecisionResult = vm::checkPendingDecisionResult,
             )
         }
 
@@ -453,7 +463,6 @@ fun NavGraphBuilder.staffNavGraph(
                 state = state,
                 onBack = { navController.popBackStack() },
                 onRetryLoad = { if (bookingId.isNotBlank()) vm.load(bookingId) },
-                onSwitchToCustomerMode = onSwitchToCustomerMode,
                 onAddLine = vm::addLine,
                 onRemoveLine = vm::removeLine,
                 onUpdateLineKind = vm::updateLineKind,
@@ -552,14 +561,13 @@ fun NavGraphBuilder.staffNavGraph(
                 onReviewNoteChange = vm::onReviewNoteChange,
                 onSubmitReviewClaim = { vm.submitReviewClaim() },
                 onCheckPendingReviewResult = vm::checkPendingReviewResult,
-                onSwitchToCustomerMode = onSwitchToCustomerMode,
                 bottomBar = {
                     StaffBottomBar(
-                        selectedTab = StaffTab.FINANCE,
+                        selectedTab = StaffTab.TRIPS,
                         onSelectTrips = { navController.popBackStack(STAFF_TRIPS_ROUTE, false) },
                         onSelectRequests = { navController.navigate(STAFF_REQUESTS_ROUTE) { launchSingleTop = true } },
                         onSelectFinance = {},
-                        onSelectAccount = onOpenAccount,
+                        onSelectAccount = openStaffAccount,
                     )
                 },
                 onOpenChangeRequests = {
@@ -622,10 +630,9 @@ fun NavGraphBuilder.staffNavGraph(
                 onOpenDetail = { id ->
                     navController.navigate("staff/changes/${Uri.encode(id)}")
                 },
-                onSwitchToCustomerMode = onSwitchToCustomerMode,
                 bottomBar = {
                     StaffBottomBar(
-                        selectedTab = StaffTab.FINANCE,
+                        selectedTab = StaffTab.TRIPS,
                         onSelectTrips = { navController.popBackStack(STAFF_TRIPS_ROUTE, false) },
                         onSelectRequests = { navController.navigate(STAFF_REQUESTS_ROUTE) { launchSingleTop = true } },
                         onSelectFinance = {
@@ -633,7 +640,7 @@ fun NavGraphBuilder.staffNavGraph(
                                 navController.navigate(STAFF_FINANCE_ROUTE) { launchSingleTop = true }
                             }
                         },
-                        onSelectAccount = onOpenAccount,
+                        onSelectAccount = openStaffAccount,
                     )
                 },
             )
@@ -700,8 +707,59 @@ fun NavGraphBuilder.staffNavGraph(
                 onRejectReasonChange = vm::onRejectReasonChange,
                 onSubmitReject = { vm.submitReject() },
                 onCheckPendingResult = vm::checkPendingResult,
-                onSwitchToCustomerMode = onSwitchToCustomerMode,
             )
+        }
+
+        composable(STAFF_ACCOUNT_ROUTE) {
+            val sessionObserver: SessionHeaderViewModel = hiltViewModel()
+            val principal by sessionObserver.principal.collectAsStateWithLifecycle()
+            val vm: ProfileViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+
+            LaunchedEffect(principal?.authSubject) {
+                if (principal != null) {
+                    vm.loadProfile()
+                }
+            }
+
+            Scaffold(
+                bottomBar = {
+                    StaffBottomBar(
+                        selectedTab = StaffTab.ACCOUNT,
+                        onSelectTrips = {
+                            if (!navController.popBackStack(STAFF_TRIPS_ROUTE, false)) {
+                                navController.navigate(STAFF_TRIPS_ROUTE) { launchSingleTop = true }
+                            }
+                        },
+                        onSelectRequests = {
+                            navController.navigate(STAFF_REQUESTS_ROUTE) { launchSingleTop = true }
+                        },
+                        onSelectFinance = {
+                            navController.navigate(STAFF_FINANCE_ROUTE) { launchSingleTop = true }
+                        },
+                        onSelectAccount = {},
+                    )
+                },
+            ) { padding ->
+                Box(Modifier.padding(padding)) {
+                    ProfileScreen(
+                        state = state,
+                        onRefresh = vm::loadProfile,
+                        onDisplayNameChange = vm::onDisplayNameChange,
+                        onPhoneChange = vm::onPhoneChange,
+                        onSave = vm::saveProfile,
+                        onSwitchToStaff = {},
+                        onRequestLogout = vm::requestLogout,
+                        onDismissLogout = vm::dismissLogoutDialog,
+                        onConfirmLogout = vm::confirmLogout,
+                        onLoggedOut = {
+                            vm.consumeLoggedOut()
+                            onLoggedOut()
+                        },
+                        showSwitchToStaffButton = false,
+                    )
+                }
+            }
         }
     }
 }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -45,6 +46,7 @@ import com.veque.android.core.ui.VeQueTextField
 import com.veque.android.core.ui.VeQueTheme
 import com.veque.android.core.ui.VeQueThemeTokens
 import com.veque.android.core.ui.WarningBanner
+import com.veque.android.core.ui.bookingStatusPresentation
 import com.veque.android.feature.change.ChangeRequestSummaryDto
 import com.veque.android.feature.change.RefundSummaryDto
 import com.veque.android.feature.change.changeRequestKindLabel
@@ -86,8 +88,62 @@ fun BookingDetailScreen(
     onCheckPendingPaymentClaim: () -> Unit = {},
     onCreateChangeRequest: (String) -> Unit = {},
     onOpenChangeRequestDetail: (String) -> Unit = {},
+    onOpenCancelDialog: () -> Unit = {},
+    onDismissCancelDialog: () -> Unit = {},
+    onCancelReasonChange: (String) -> Unit = {},
+    onSubmitCancelBooking: () -> Unit = {},
+    onCheckPendingCancelResult: () -> Unit = {},
 ) {
     val detail = state.detail
+
+    if (state.showCancelDialog && detail != null) {
+        AlertDialog(
+            onDismissRequest = onDismissCancelDialog,
+            title = { Text("Hủy đặt chỗ ${detail.code}?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    state.cancelError?.let { ErrorBanner(it) }
+                    Text(
+                        text = if (detail.status == "CONFIRMED") {
+                            "Chỗ đã xác nhận của bạn sẽ được giải phóng ngay sau khi hủy."
+                        } else {
+                            "Yêu cầu đặt chỗ đang chờ duyệt sẽ bị hủy."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    VeQueTextField(
+                        value = state.cancelReason,
+                        onValueChange = onCancelReasonChange,
+                        label = "Lý do hủy",
+                        errorText = state.cancelReasonError,
+                        singleLine = false,
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = onSubmitCancelBooking,
+                    enabled = state.cancelSendState != SendState.SENDING,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(if (state.cancelSendState == SendState.SENDING) "Đang hủy…" else "Xác nhận hủy")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = onDismissCancelDialog,
+                    enabled = state.cancelSendState != SendState.SENDING,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text("Đóng")
+                }
+            },
+        )
+    }
 
     if (state.paymentClaim.isOpen) {
         PaymentClaimDialog(
@@ -261,107 +317,101 @@ fun BookingDetailScreen(
                 )
             }
 
-            if (!state.paymentClaim.isOpen &&
-                (state.paymentClaim.sendState == SendState.UNKNOWN || state.paymentClaim.pendingOperation != null)
-            ) {
+            if (state.cancelSendState != SendState.NOT_SENT || state.pendingCancelOperation != null) {
                 SendStateBanner(
-                    sendState = state.paymentClaim.sendState,
-                    errorMessage = state.paymentClaim.submitError,
-                    onCheckResult = onCheckPendingPaymentClaim,
+                    sendState = state.cancelSendState,
+                    errorMessage = state.cancelError,
+                    onCheckResult = if (state.cancelSendState == SendState.UNKNOWN) onCheckPendingCancelResult else null,
                     onRetry = null,
                 )
             }
 
             // 0a. Prominent banner when operator cancelled the trip (OPERATOR_CANCEL / SD16)
             if (detail.trip.tripStatus == "CANCELLED") {
-                OperatorCancelledTripBanner(
-                    reason = detail.tripCancellationReason,
-                    onOpenChangeDetail = { onOpenChangeRequestDetail(detail.bookingId) },
-                )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = "Nhà xe đã hủy chuyến",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        detail.tripCancellationReason?.takeIf { it.isNotBlank() }?.let { reason ->
+                            Text(
+                                text = "Lý do: $reason",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
+                    }
+                }
             }
 
-            // 0b. Active change/cancel request banner (U13)
-            detail.activeChangeRequest?.let { activeChange ->
-                ActiveChangeRequestBanner(
-                    summary = activeChange,
-                    onOpenChangeDetail = { onOpenChangeRequestDetail(detail.bookingId) },
-                )
-            }
-
-            // 0. Confirmed ticket card — STRICTLY shown only when status == CONFIRMED (U12, AND02, AT03, AT04)
+            // 0. Confirmed ticket card — STRICTLY shown only when status == CONFIRMED
             if (detail.status == "CONFIRMED") {
                 ConfirmedTicketCard(detail = detail)
             }
 
-            // 1. 4 independent statuses
-            FourStatusPanel(
-                bookingStatus = detail.status,
-                luggageStatus = detail.luggageStatus,
-                quoteStatus = detail.quoteStatus,
-                moneySummary = detail.moneySummary,
-                isOffline = state.isOffline,
-                fetchedAtMillis = state.fetchedAt?.toEpochMilli(),
-                hasPendingReconcile = state.pendingOperation != null || state.paymentClaim.pendingOperation != null,
-                confirmationCode = if (detail.status == "CONFIRMED") detail.confirmationCode else null,
+            // 1. Booking status card (simplified direct workflow — no luggage/quote/payment states)
+            val bookingPres = bookingStatusPresentation(
+                detail.status,
+                if (detail.status == "CONFIRMED") detail.confirmationCode else null,
             )
-
-            // Banner for WAITING_CONFIRMATION — explicitly NOT a ticket yet
-            if (detail.status == "WAITING_CONFIRMATION") {
-                InfoBanner(
-                    "Đã đồng ý báo giá — chưa phải vé và chưa giữ chỗ. Chờ nhà xe kiểm tra điều kiện và xác nhận chỗ.",
+            DetailCard(title = "Trạng thái yêu cầu") {
+                StatusBadge(label = bookingPres.label, tone = bookingPres.tone)
+                Text(
+                    text = detail.nextStepText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (detail.status == "REJECTED") {
+                    detail.latestReview?.reason?.takeIf { it.isNotBlank() }?.let { reason ->
+                        ErrorBanner("Lý do từ chối: $reason")
+                    }
+                }
             }
 
-            // 1b. 5-metric Money Summary + Payment Claims + Verified Receipts (U11, U12, AT03, AT04)
-            val showMoneySection = detail.moneySummary.dueVnd > 0L ||
-                detail.moneySummary.netFundsVnd > 0L ||
-                detail.moneySummary.pendingClaimVnd > 0L ||
-                detail.paymentClaims.isNotEmpty() ||
-                detail.paymentReceipts.isNotEmpty() ||
-                detail.status in BookingDetailUiState.PAYMENT_CLAIM_ELIGIBLE_STATUSES
-            if (showMoneySection) {
-                MoneySummaryFiveCard(
-                    moneySummary = detail.moneySummary,
-                    remainingLabel = resolveRemainingMoneyLabel(detail, state.paymentClaim.payments),
-                    showClaimAction = detail.status in BookingDetailUiState.PAYMENT_CLAIM_ELIGIBLE_STATUSES,
-                    canOpenClaimAction = state.canOpenPaymentClaim,
-                    onOpenPaymentClaimDialog = onOpenPaymentClaimDialog,
-                )
-                PaymentClaimsSection(claims = detail.paymentClaims)
-                PaymentReceiptsSection(receipts = detail.paymentReceipts)
-            }
-
-            // 1c. Separated Refund Summary card (BR09)
-            detail.refundSummary?.let { refund ->
-                RefundSummarySectionCard(
-                    summary = refund,
-                    onOpenChangeDetail = { onOpenChangeRequestDetail(detail.bookingId) },
-                )
-            }
-
-            // 1d. Entry action to create a change/cancel request (U13)
-            if (detail.status in BookingDetailUiState.PAYMENT_CLAIM_ELIGIBLE_STATUSES &&
-                detail.activeChangeRequest == null &&
-                detail.trip.tripStatus != "CANCELLED"
-            ) {
-                ChangeRequestActionCard(
-                    enabled = !state.isOffline,
-                    onCreateChangeRequest = { onCreateChangeRequest(detail.bookingId) },
-                )
-            }
-
-            // 1e. Shortcut to view resolved change/cancel history for zero-refund CANCELLED bookings
-            if (detail.status == "CANCELLED" &&
-                detail.refundSummary == null &&
-                detail.activeChangeRequest == null &&
-                detail.trip.tripStatus == "OPEN"
-            ) {
-                OutlinedButton(
-                    onClick = { onOpenChangeRequestDetail(detail.bookingId) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
+            // 1b. Published fixed fare card
+            val totalFareVnd = detail.totalFareVnd.takeIf { it > 0L }
+                ?: (detail.trip.baseFareVnd * detail.currentRevision.seatCount).takeIf { it > 0L }
+                ?: detail.moneySummary.dueVnd
+            DetailCard(title = "Giá vé công khai") {
+                if (detail.trip.baseFareVnd > 0L) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text("Giá vé / người", style = MaterialTheme.typography.bodyMedium)
+                        Text(VeQueFormatters.formatVnd(detail.trip.baseFareVnd), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Xem lịch sử đổi / hủy")
+                    Text("Số hành khách", style = MaterialTheme.typography.bodyMedium)
+                    Text("${detail.currentRevision.seatCount} người", style = MaterialTheme.typography.bodyMedium)
+                }
+                HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("Tổng cộng", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = VeQueFormatters.formatVnd(totalFareVnd),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
             }
 
@@ -403,7 +453,7 @@ fun BookingDetailScreen(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    text = "Số chỗ yêu cầu: ${detail.currentRevision.seatCount} chỗ · ${detail.currentRevision.passengers.size} hành khách (Phiên bản đơn #${detail.currentRevision.revisionNo})",
+                    text = "Số hành khách: ${detail.currentRevision.seatCount} người",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 detail.currentRevision.passengers.forEach { pax ->
@@ -416,171 +466,27 @@ fun BookingDetailScreen(
                 }
             }
 
-            // 3. Luggage & per-group review decisions
-            DetailCard(title = "Hành lý & Kết quả duyệt") {
-                val decisionsByItemId = detail.latestReview?.luggageDecisions
-                    ?.associateBy { it.luggageItemId }
-                    .orEmpty()
-                if (detail.currentRevision.luggageItems.isEmpty()) {
-                    Text(
-                        text = "Không có hành lý khai báo.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    detail.currentRevision.luggageItems.forEach { item ->
-                        val dec = decisionsByItemId[item.id]
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp),
-                            color = VeQueThemeTokens.semantic.surfaceSubtle,
-                            border = BorderStroke(1.dp, VeQueThemeTokens.semantic.borderDefault),
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Text(
-                                    text = "${item.description} (${item.pieceCount} kiện)",
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                when (dec?.decision) {
-                                    "ACCEPTED" -> StatusBadge(
-                                        label = "Chấp nhận đủ (${dec.acceptedPieces}/${item.pieceCount} kiện)",
-                                        tone = BadgeTone.SUCCESS,
-                                    )
-                                    "PARTIAL" -> {
-                                        StatusBadge(
-                                            label = "Chấp nhận một phần (${dec.acceptedPieces}/${item.pieceCount} kiện)",
-                                            tone = BadgeTone.WARNING,
-                                        )
-                                        dec.note?.takeIf { it.isNotBlank() }?.let { note ->
-                                            Text(
-                                                text = "Ghi chú nhà xe: $note",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                    "REJECTED" -> {
-                                        StatusBadge(
-                                            label = "Từ chối (0/${item.pieceCount} kiện)",
-                                            tone = BadgeTone.ERROR,
-                                        )
-                                        dec.note?.takeIf { it.isNotBlank() }?.let { note ->
-                                            Text(
-                                                text = "Lý do từ chối: $note",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.error,
-                                            )
-                                        }
-                                    }
-                                    else -> StatusBadge(label = "Chờ nhà xe duyệt", tone = BadgeTone.NEUTRAL)
-                                }
-                            }
-                        }
-                    }
-                }
-                detail.latestReview?.reason?.takeIf { it.isNotBlank() }?.let { reason ->
-                    Text(
-                        text = "Nhận xét chung của nhà xe: $reason",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            // 4. Current Quote + termsSnapshot + superseded history
-            val quote = detail.currentQuote
-            if (quote != null) {
-                MoneyBreakdownCard(
-                    lines = quote.lines,
-                    totalVnd = quote.totalVnd,
-                    prepayVnd = quote.prepayVnd,
-                    title = "Báo giá hiện hành",
-                    versionNo = quote.versionNo,
-                    quoteStatus = quote.status,
-                )
-
-                val termsText = formatTermsSummary(quote.termsSnapshot)
-                if (termsText.isNotEmpty()) {
-                    DetailCard(title = "Điều khoản & Thông tin thanh toán (báo giá v${quote.versionNo})") {
-                        termsText.forEach { line ->
-                            Text(
-                                text = "• $line",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-
-                if (state.hasIncompleteQuote && detail.status == "WAITING_CUSTOMER") {
-                    WarningBanner(
-                        "Báo giá hiện còn khoản phí chưa xác định. Nút Đồng ý bị vô hiệu hóa cho đến khi nhà xe điền đủ mọi khoản.",
-                    )
-                }
-            } else {
-                InfoBanner("Chưa có báo giá được phát hành cho phiên bản yêu cầu hiện tại.")
-            }
-
-            // Superseded quote history
-            val oldQuotes = detail.quoteHistory.filter { it.quoteId != quote?.quoteId }
-            if (oldQuotes.isNotEmpty()) {
-                OutlinedButton(
-                    onClick = onToggleQuoteHistory,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text(
-                        if (state.showQuoteHistory) {
-                            "Ẩn lịch sử báo giá cũ (${oldQuotes.size})"
-                        } else {
-                            "Xem lịch sử báo giá cũ (${oldQuotes.size})"
-                        },
-                    )
-                }
-                if (state.showQuoteHistory) {
-                    oldQuotes.forEach { oldQ ->
-                        MoneyBreakdownCard(
-                            lines = oldQ.lines,
-                            totalVnd = oldQ.totalVnd,
-                            prepayVnd = oldQ.prepayVnd,
-                            title = "Báo giá cũ",
-                            versionNo = oldQ.versionNo,
-                            quoteStatus = oldQ.status,
-                        )
-                    }
-                }
-            }
-
-            // 5. Action buttons
-            if (detail.status == "WAITING_CUSTOMER" && quote != null) {
-                LoadingButton(
-                    label = "Đồng ý báo giá v${quote.versionNo}",
-                    loading = state.sendState == SendState.SENDING,
-                    loadingLabel = "Đang gửi phản hồi…",
-                    enabled = state.canAcceptQuote,
-                    onClick = onOpenAcceptDialog,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedButton(
-                    onClick = onOpenRequestEditDialog,
-                    enabled = state.canRequestQuoteEdit,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Yêu cầu điều chỉnh báo giá")
-                }
-            }
-
             if (state.canEditBooking) {
                 OutlinedButton(
                     onClick = { onEditBooking(detail.bookingId) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(10.dp),
                 ) {
-                    Text("Sửa yêu cầu (R03)")
+                    Text("Sửa yêu cầu")
+                }
+            }
+
+            if (detail.status in BookingDetailUiState.CANCELLABLE_BOOKING_STATUSES &&
+                detail.trip.tripStatus != "CANCELLED"
+            ) {
+                OutlinedButton(
+                    onClick = onOpenCancelDialog,
+                    enabled = state.canCancelBooking,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text("Hủy đặt chỗ")
                 }
             }
         }

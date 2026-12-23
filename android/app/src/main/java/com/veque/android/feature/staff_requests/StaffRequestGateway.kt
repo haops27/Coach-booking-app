@@ -28,4 +28,10 @@ interface StaffRequestGateway {
         bookingId: String,
         request: CreateQuoteRequest,
     ): OperationOutcome<StaffBookingDetailDto>
+
+    suspend fun decideBooking(
+        bookingId: String,
+        request: BookingDecisionRequest,
+    ): OperationOutcome<StaffBookingDetailDto> =
+        throw UnsupportedOperationException("decideBooking is not implemented")
 }

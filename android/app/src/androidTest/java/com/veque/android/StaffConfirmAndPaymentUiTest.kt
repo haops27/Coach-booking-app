@@ -390,7 +390,6 @@ class StaffConfirmAndPaymentUiTest {
                         onReviewNoteChange = {},
                         onSubmitReviewClaim = {},
                         onCheckPendingReviewResult = {},
-                        onSwitchToCustomerMode = {},
                         bottomBar = {},
                     )
                 }
@@ -421,7 +420,6 @@ class StaffConfirmAndPaymentUiTest {
                     ),
                     onBack = {},
                     onRetryLoad = {},
-                    onSwitchToCustomerMode = {},
                     onSelectOperator = {},
                     onSelectRoute = {},
                     onCodeChange = {},

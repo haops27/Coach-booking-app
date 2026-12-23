@@ -39,7 +39,7 @@ class AuthAndTripsUiTest {
                     onSubmit = { error("Must not submit while loading") },
                     onNavigateRegister = {},
                     onBack = {},
-                    onLoginSuccess = {},
+                    onLoginSuccess = { _ -> },
                 )
             }
         }
@@ -62,7 +62,7 @@ class AuthAndTripsUiTest {
                         selectedDestinationId = "loc-2",
                         selectedDate = LocalDate.of(2027, 2, 4),
                     ),
-                    greetingBadge = "Chế độ công khai",
+                    greetingBadge = null,
                     isLoggedIn = false,
                     hasStaffRole = false,
                     onRetryLocations = {},
@@ -74,7 +74,6 @@ class AuthAndTripsUiTest {
                     onQuickLogin = {},
                     onQuickRegister = {},
                     onSwitchToStaff = {},
-                    onOpenHealthCheck = {},
                 )
             }
         }
@@ -172,7 +171,6 @@ class AuthAndTripsUiTest {
                     onPhoneChange = {},
                     onSave = {},
                     onSwitchToStaff = {},
-                    onOpenHealthCheck = {},
                     onRequestLogout = {},
                     onDismissLogout = {},
                     onConfirmLogout = {},

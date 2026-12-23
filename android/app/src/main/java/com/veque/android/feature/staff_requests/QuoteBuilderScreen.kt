@@ -74,7 +74,6 @@ fun QuoteBuilderScreen(
     state: QuoteBuilderUiState,
     onBack: () -> Unit,
     onRetryLoad: () -> Unit,
-    onSwitchToCustomerMode: () -> Unit,
     onAddLine: (String) -> Unit,
     onRemoveLine: (Int) -> Unit,
     onUpdateLineKind: (Int, String) -> Unit,
@@ -124,15 +123,8 @@ fun QuoteBuilderScreen(
                 ErrorBanner(state.error ?: "Quyền nhân viên đã bị thu hồi (403 FORBIDDEN).")
                 EmptyState(
                     title = "Không có quyền lập báo giá",
-                    description = "Dữ liệu đơn đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe hoặc chuyển về chế độ Hành khách.",
+                    description = "Dữ liệu đơn đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe.",
                 )
-                Button(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Chuyển về chế độ Hành khách")
-                }
             }
             return@Scaffold
         }
@@ -562,7 +554,6 @@ private fun QuoteBuilderDraftScreenPreview() {
             ),
             onBack = {},
             onRetryLoad = {},
-            onSwitchToCustomerMode = {},
             onAddLine = {},
             onRemoveLine = {},
             onUpdateLineKind = { _, _ -> },

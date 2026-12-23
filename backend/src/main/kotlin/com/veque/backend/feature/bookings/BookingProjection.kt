@@ -81,6 +81,7 @@ object BookingProjection {
             latestReview = latestReview,
             currentQuote = currentQuote,
             quoteHistory = quotes,
+            totalFareVnd = tripSnapshot.baseFareVnd * currentRevision.seatCount,
             moneySummary = money,
             nextStepText = buildNextStepText(header.status, currentQuote),
             fetchedAt = clock.instant().toString(),
@@ -139,7 +140,7 @@ object BookingProjection {
             """
             SELECT t.id, t.code, o.name AS operator_name, o.contact_phone,
                    lo.name AS origin_name, ld.name AS destination_name,
-                   t.departure_at, t.arrival_estimate_at, t.status,
+                   t.departure_at, t.arrival_estimate_at, t.status, t.base_fare_vnd,
                    p.id AS policy_id, p.child_rules, p.luggage_rules, p.change_cancel_rules
             FROM trips t
             JOIN operators o ON o.id = t.operator_id
@@ -164,6 +165,7 @@ object BookingProjection {
                     departureAt = row.getTimestamp("departure_at").toInstant().toString(),
                     arrivalEstimateAt = row.getTimestamp("arrival_estimate_at")?.toInstant()?.toString(),
                     tripStatus = row.getString("status"),
+                    baseFareVnd = row.getLong("base_fare_vnd"),
                     policyId = row.getObject("policy_id", UUID::class.java).toString(),
                     childRules = row.getString("child_rules"),
                     luggageRules = row.getString("luggage_rules"),
@@ -661,6 +663,7 @@ object BookingProjection {
             revisionHistory = revisions,
             reviewHistory = reviews,
             quoteHistory = base.quoteHistory,
+            totalFareVnd = base.totalFareVnd,
             moneySummary = base.moneySummary,
             fetchedAt = base.fetchedAt,
             confirmedAt = base.confirmedAt,
@@ -755,15 +758,11 @@ object BookingProjection {
     }
 
     fun buildNextStepText(status: String, currentQuote: QuoteDto?): String = when (status) {
-        "PENDING_REVIEW" -> if (currentQuote?.status == "OFFERED") {
-            "Bạn đã yêu cầu điều chỉnh báo giá. Đang chờ nhà xe phản hồi."
-        } else {
-            "Đã gửi yêu cầu — chưa giữ chỗ. Chờ nhà xe duyệt hành lý và báo giá."
-        }
-        "NEEDS_EDIT" -> "Nhà xe cần bạn điều chỉnh thông tin hoặc hành lý trước khi báo giá."
-        "WAITING_CUSTOMER" -> "Xem kỹ báo giá hiện hành và bấm Đồng ý hoặc Yêu cầu điều chỉnh."
-        "WAITING_CONFIRMATION" -> "Đã đồng ý báo giá — chưa phải vé. Chờ nhà xe kiểm tra điều kiện và xác nhận chỗ."
-        "CONFIRMED" -> "Chỗ đã được xác nhận. Theo dõi lịch trình và tình trạng thanh toán."
+        "PENDING_REVIEW" -> "Đã gửi yêu cầu — chưa giữ chỗ. Chờ nhà xe kiểm tra chỗ trống và xác nhận."
+        "NEEDS_EDIT" -> "Nhà xe yêu cầu bạn kiểm tra và chỉnh sửa lại thông tin đặt chỗ."
+        "WAITING_CUSTOMER" -> "Yêu cầu đang chờ phản hồi của bạn."
+        "WAITING_CONFIRMATION" -> "Chờ nhà xe kiểm tra chỗ trống và xác nhận."
+        "CONFIRMED" -> "Chỗ đã được xác nhận theo giá vé công khai. Theo dõi lịch trình chuyến đi."
         "REJECTED" -> "Yêu cầu đã bị từ chối. Xem lý do và chọn chuyến khác nếu cần."
         "CANCELLED" -> "Yêu cầu đã hủy."
         "COMPLETED" -> "Chuyến đi đã hoàn thành."

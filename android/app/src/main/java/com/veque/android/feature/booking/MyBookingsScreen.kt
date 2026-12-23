@@ -277,39 +277,17 @@ private fun BookingSummaryCard(
 
             HorizontalDivider(color = VeQueThemeTokens.semantic.borderDefault)
 
-            val moneyText = if (item.moneySummary.dueVnd > 0L) {
-                "Còn phải trả: ${VeQueFormatters.formatVnd(item.moneySummary.remainingVnd.coerceAtLeast(0L))}"
+            val totalFare = item.totalFareVnd.takeIf { it > 0L } ?: item.moneySummary.dueVnd
+            val moneyText = if (totalFare > 0L) {
+                "Tổng tiền: ${VeQueFormatters.formatVnd(totalFare)}"
             } else {
-                "Tiền: Chưa chốt"
+                "Theo giá vé công khai"
             }
-            if (item.moneySummary.pendingClaimVnd > 0L) {
-                Text(
-                    text = "Chờ kiểm tra tự khai: ${VeQueFormatters.formatVnd(item.moneySummary.pendingClaimVnd)} (chưa cộng vào thực nhận)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = VeQueThemeTokens.semantic.warningFg,
-                )
-            }
-            if (stackVertically) {
-                StatusBadge(label = luggagePres.label, tone = luggagePres.tone)
-                Text(
-                    text = moneyText,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    StatusBadge(label = luggagePres.label, tone = luggagePres.tone)
-                    Text(
-                        text = moneyText,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
+            Text(
+                text = moneyText,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
 
             Text(
                 text = item.nextStepText,

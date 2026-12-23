@@ -63,6 +63,14 @@ data class ReviewDialogState(
     val submitError: String? = null,
 )
 
+data class DecisionDialogState(
+    val visible: Boolean = false,
+    val decision: String = "ACCEPT", // ACCEPT | REJECT
+    val reason: String = "",
+    val reasonError: String? = null,
+    val submitError: String? = null,
+)
+
 data class StaffRequestDetailUiState(
     val bookingId: String = "",
     val loading: Boolean = false,
@@ -81,7 +89,28 @@ data class StaffRequestDetailUiState(
     val notifyRefreshStaffRequestsEvent: Boolean = false,
     val receiptDialog: RecordReceiptDialogState = RecordReceiptDialogState(),
     val notifyRefreshStaffFinanceEvent: Boolean = false,
+    val decisionDialog: DecisionDialogState = DecisionDialogState(),
+    val decisionSendState: SendState = SendState.NOT_SENT,
+    val decisionError: String? = null,
+    val pendingDecisionOperation: PendingOperationEntity? = null,
 ) {
+    val canAcceptDirect: Boolean
+        get() {
+            val d = detail ?: return false
+            return d.myPermissions.canConfirmSeats &&
+                d.status in ACTIONABLE_STATUSES &&
+                decisionSendState != SendState.SENDING &&
+                decisionSendState != SendState.UNKNOWN
+        }
+
+    val canRejectDirect: Boolean
+        get() {
+            val d = detail ?: return false
+            return d.myPermissions.canReview &&
+                d.status in ACTIONABLE_STATUSES &&
+                decisionSendState != SendState.SENDING &&
+                decisionSendState != SendState.UNKNOWN
+        }
     val canOpenReview: Boolean
         get() {
             val d = detail ?: return false
@@ -130,6 +159,7 @@ data class StaffRequestDetailUiState(
         }
 
     companion object {
+        val ACTIONABLE_STATUSES = setOf("PENDING_REVIEW", "NEEDS_EDIT", "WAITING_CUSTOMER", "WAITING_CONFIRMATION")
         val REVIEWABLE_STATUSES = setOf("PENDING_REVIEW", "NEEDS_EDIT", "WAITING_CUSTOMER")
         val QUOTABLE_STATUSES = setOf("PENDING_REVIEW", "WAITING_CUSTOMER", "WAITING_CONFIRMATION")
     }
@@ -165,6 +195,7 @@ class StaffRequestDetailViewModel internal constructor(
     private var reviewJob: Job? = null
     private var confirmJob: Job? = null
     private var receiptJob: Job? = null
+    private var decisionJob: Job? = null
 
     fun load(bookingId: String, preserveActionError: Boolean = false) {
         if (bookingId.isBlank()) return
@@ -196,11 +227,21 @@ class StaffRequestDetailViewModel internal constructor(
                     it.sendState == SendState.UNKNOWN.name &&
                     PendingOperationMatcher.matchesBookingId(it, bookingId)
             }
+            val pendingDecision = listPendingOps().firstOrNull {
+                it.operationType == OP_DECIDE_BOOKING &&
+                    it.sendState == SendState.UNKNOWN.name &&
+                    PendingOperationMatcher.matchesBookingId(it, bookingId)
+            }
             when (val result = requestGateway.getBookingDetail(bookingId)) {
                 is ApiResult.Success -> _state.update { cur ->
                     val nextSendState = when {
                         pending != null -> SendState.UNKNOWN
                         preserveActionError && cur.actionError != null -> SendState.FAILED
+                        else -> SendState.NOT_SENT
+                    }
+                    val nextDecisionSendState = when {
+                        pendingDecision != null -> SendState.UNKNOWN
+                        preserveActionError && cur.decisionError != null -> SendState.FAILED
                         else -> SendState.NOT_SENT
                     }
                     val nextConfirmSendState = when {
@@ -232,6 +273,8 @@ class StaffRequestDetailViewModel internal constructor(
                         sendState = nextSendState,
                         pendingConfirmOperation = pendingConfirm,
                         confirmSendState = nextConfirmSendState,
+                        pendingDecisionOperation = pendingDecision,
+                        decisionSendState = nextDecisionSendState,
                         receiptDialog = nextReceiptDialog,
                     )
                 }
@@ -1157,9 +1200,203 @@ class StaffRequestDetailViewModel internal constructor(
             else -> error.message
         }
 
+    fun openAcceptDecisionDialog() {
+        val cur = _state.value
+        if (!cur.canAcceptDirect) return
+        _state.update {
+            it.copy(
+                decisionError = null,
+                decisionDialog = DecisionDialogState(visible = true, decision = "ACCEPT"),
+            )
+        }
+    }
+
+    fun openRejectDecisionDialog() {
+        val cur = _state.value
+        if (!cur.canRejectDirect) return
+        _state.update {
+            it.copy(
+                decisionError = null,
+                decisionDialog = DecisionDialogState(visible = true, decision = "REJECT"),
+            )
+        }
+    }
+
+    fun dismissDecisionDialog() {
+        if (_state.value.decisionSendState == SendState.SENDING) return
+        _state.update { it.copy(decisionDialog = DecisionDialogState(visible = false)) }
+    }
+
+    fun onDecisionReasonChange(reason: String) {
+        _state.update {
+            it.copy(
+                decisionDialog = it.decisionDialog.copy(
+                    reason = reason,
+                    reasonError = null,
+                    submitError = null,
+                ),
+            )
+        }
+    }
+
+    fun submitDecision(): Boolean {
+        val cur = _state.value
+        val detail = cur.detail ?: return false
+        val dialog = cur.decisionDialog
+        if (cur.decisionSendState == SendState.SENDING || cur.decisionSendState == SendState.UNKNOWN) return false
+
+        val trimmedReason = dialog.reason.trim().takeIf { it.isNotEmpty() }
+        if (dialog.decision == "REJECT" && (trimmedReason == null || trimmedReason.length !in 2..500)) {
+            _state.update {
+                it.copy(
+                    decisionDialog = it.decisionDialog.copy(
+                        reasonError = "Vui lòng nhập lý do từ chối (2–500 ký tự).",
+                    ),
+                )
+            }
+            return false
+        }
+
+        val req = BookingDecisionRequest(
+            expectedRevisionId = detail.currentRevision.revisionId,
+            expectedRowVersion = detail.rowVersion,
+            decision = dialog.decision,
+            reason = trimmedReason,
+        )
+        _state.update {
+            it.copy(
+                decisionSendState = SendState.SENDING,
+                decisionError = null,
+                decisionDialog = it.decisionDialog.copy(submitError = null, reasonError = null),
+            )
+        }
+        decisionJob?.cancel()
+        decisionJob = viewModelScope.launch {
+            when (val outcome = requestGateway.decideBooking(detail.bookingId, req)) {
+                is OperationOutcome.Succeeded -> {
+                    _state.update {
+                        it.copy(
+                            detail = outcome.data,
+                            decisionSendState = SendState.SYNCED,
+                            decisionError = null,
+                            pendingDecisionOperation = null,
+                            decisionDialog = DecisionDialogState(visible = false),
+                            notifyRefreshStaffRequestsEvent = true,
+                        )
+                    }
+                }
+                is OperationOutcome.UnknownOutcome -> {
+                    val pendingOp = listPendingOps().firstOrNull {
+                        it.operationType == outcome.operationType && it.clientKey == outcome.clientKey
+                    }
+                    _state.update {
+                        it.copy(
+                            decisionSendState = SendState.UNKNOWN,
+                            decisionError = outcome.message,
+                            pendingDecisionOperation = pendingOp,
+                            decisionDialog = DecisionDialogState(visible = false),
+                        )
+                    }
+                }
+                is OperationOutcome.Failed -> {
+                    when (val err = outcome.error) {
+                        is AppError.Forbidden -> _state.update {
+                            it.copy(
+                                detail = null,
+                                permissionRevoked = true,
+                                error = err.message,
+                                decisionSendState = SendState.NOT_SENT,
+                                pendingDecisionOperation = null,
+                                decisionDialog = DecisionDialogState(visible = false),
+                            )
+                        }
+                        is AppError.VersionConflict -> {
+                            _state.update {
+                                it.copy(
+                                    decisionSendState = SendState.FAILED,
+                                    decisionError = err.message,
+                                    decisionDialog = DecisionDialogState(visible = false),
+                                )
+                            }
+                            load(detail.bookingId, preserveActionError = true)
+                        }
+                        is AppError.Validation -> _state.update {
+                            it.copy(
+                                decisionSendState = SendState.FAILED,
+                                decisionError = err.message,
+                                decisionDialog = it.decisionDialog.copy(
+                                    reasonError = err.fields["reason"],
+                                    submitError = err.message,
+                                ),
+                            )
+                        }
+                        else -> _state.update {
+                            it.copy(
+                                decisionSendState = SendState.FAILED,
+                                decisionError = err.message,
+                                decisionDialog = it.decisionDialog.copy(submitError = err.message),
+                            )
+                        }
+                    }
+                }
+                OperationOutcome.StaleSession -> _state.update {
+                    it.copy(decisionSendState = SendState.NOT_SENT)
+                }
+            }
+        }
+        return true
+    }
+
+    fun checkPendingDecisionResult() {
+        val pending = _state.value.pendingDecisionOperation ?: return
+        if (_state.value.decisionSendState == SendState.SENDING) return
+        _state.update { it.copy(decisionSendState = SendState.SENDING, decisionError = null) }
+        decisionJob?.cancel()
+        decisionJob = viewModelScope.launch {
+            when (val outcome = reconcilePendingOp(pending)) {
+                is OperationOutcome.Succeeded -> {
+                    val data = outcome.data
+                    if (data != null) {
+                        _state.update {
+                            it.copy(
+                                detail = data,
+                                decisionSendState = SendState.SYNCED,
+                                pendingDecisionOperation = null,
+                                decisionError = null,
+                                notifyRefreshStaffRequestsEvent = true,
+                            )
+                        }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                decisionSendState = SendState.NOT_SENT,
+                                pendingDecisionOperation = null,
+                                decisionError = "Máy chủ chưa ghi nhận thao tác trước đó. Bạn có thể thực hiện lại.",
+                            )
+                        }
+                    }
+                }
+                is OperationOutcome.UnknownOutcome -> _state.update {
+                    it.copy(decisionSendState = SendState.UNKNOWN, decisionError = outcome.message)
+                }
+                is OperationOutcome.Failed -> _state.update {
+                    it.copy(
+                        decisionSendState = SendState.FAILED,
+                        pendingDecisionOperation = null,
+                        decisionError = outcome.error.message,
+                    )
+                }
+                OperationOutcome.StaleSession -> _state.update {
+                    it.copy(decisionSendState = SendState.NOT_SENT)
+                }
+            }
+        }
+    }
+
     companion object {
         const val OP_REVIEW_BOOKING = "REVIEW_BOOKING"
         const val OP_CONFIRM_BOOKING_SEATS = "CONFIRM_BOOKING_SEATS"
+        const val OP_DECIDE_BOOKING = "DECIDE_BOOKING"
         private val VALID_OVERALL_DECISIONS = setOf("ACCEPTED", "NEEDS_EDIT", "REJECTED")
         private val VALID_LUGGAGE_DECISIONS = setOf("ACCEPTED", "PARTIAL", "REJECTED")
         private val LUGGAGE_FIELD_REGEX = Regex("""^luggageDecisions\[(\d+)]\.(.+)$""")

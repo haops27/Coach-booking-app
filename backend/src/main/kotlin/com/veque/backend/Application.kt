@@ -149,7 +149,8 @@ fun Application.module(source: DataSource, security: SecurityConfig, clock: Cloc
         operationRoutes(operationLookupService)
         customerBookingRoutes(customerBookingService)
         staffReviewRoutes(staffReviewService, seatConfirmationService)
-        paymentRoutes(paymentService)
+        // Payment & manual refund flows are temporarily disabled in the direct booking workflow.
+        // paymentRoutes(paymentService)
         changeRoutes(changeRequestService, cancelResolutionService, rescheduleResolutionService, refundService)
     }
 }

@@ -22,6 +22,7 @@ data class LoginUiState(
     val error: String? = null,
     val fieldErrors: Map<String, String> = emptyMap(),
     val succeeded: Boolean = false,
+    val isStaffAccount: Boolean = false,
 )
 
 data class RegisterUiState(
@@ -66,7 +67,13 @@ class LoginViewModel @Inject constructor(
             when (val result = authRepository.login(current.email, current.password)) {
                 is ApiResult.Success -> _state.update {
                     // Wipe password from UI state immediately after login succeeds.
-                    it.copy(password = "", loading = false, succeeded = true, error = null)
+                    it.copy(
+                        password = "",
+                        loading = false,
+                        succeeded = true,
+                        isStaffAccount = result.data.user.staffAssignments.isNotEmpty(),
+                        error = null,
+                    )
                 }
                 is ApiResult.Failure -> _state.update {
                     when (val err = result.error) {
@@ -80,7 +87,7 @@ class LoginViewModel @Inject constructor(
     }
 
     fun consumeSuccess() {
-        _state.update { it.copy(succeeded = false) }
+        _state.update { it.copy(succeeded = false, isStaffAccount = false) }
     }
 }
 

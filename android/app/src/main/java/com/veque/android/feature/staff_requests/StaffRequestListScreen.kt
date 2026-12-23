@@ -63,7 +63,6 @@ fun StaffRequestListScreen(
     onResetFilters: () -> Unit,
     onRefresh: () -> Unit,
     onOpenDetail: (String) -> Unit,
-    onSwitchToCustomerMode: () -> Unit,
     bottomBar: @Composable () -> Unit,
 ) {
     var tripMenuExpanded by remember { mutableStateOf(false) }
@@ -101,15 +100,8 @@ fun StaffRequestListScreen(
                 )
                 EmptyState(
                     title = "Không có quyền truy cập khu vực Nhà xe",
-                    description = "Dữ liệu yêu cầu phía nhà xe đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe hoặc chuyển về chế độ Hành khách.",
+                    description = "Dữ liệu yêu cầu phía nhà xe đã được xóa khỏi bộ nhớ. Hãy liên hệ quản trị nhà xe.",
                 )
-                Button(
-                    onClick = onSwitchToCustomerMode,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text("Chuyển về chế độ Hành khách")
-                }
                 return@Column
             }
 
@@ -373,13 +365,18 @@ private fun StaffRequestSummaryCard(
                 }
             }
 
+            val fareLabel = if (item.totalFareVnd > 0L) VeQueFormatters.formatVnd(item.totalFareVnd) else "Giá công khai"
             if (stackVertically) {
                 Text(
-                    text = "${item.seatCount} chỗ · ${item.passengerCount} hành khách · ${item.luggagePieceCount} kiện",
+                    text = "${item.seatCount} hành khách",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                StatusBadge(label = luggagePres.label, tone = luggagePres.tone)
+                Text(
+                    text = fareLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -387,12 +384,16 @@ private fun StaffRequestSummaryCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "${item.seatCount} chỗ · ${item.passengerCount} người · ${item.luggagePieceCount} kiện",
+                        text = "${item.seatCount} hành khách",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f).padding(end = 8.dp),
                     )
-                    StatusBadge(label = luggagePres.label, tone = luggagePres.tone)
+                    Text(
+                        text = fareLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
             }
         }
@@ -457,7 +458,6 @@ private fun StaffRequestListScreenPreview() {
             onResetFilters = {},
             onRefresh = {},
             onOpenDetail = {},
-            onSwitchToCustomerMode = {},
             bottomBar = {},
         )
     }
